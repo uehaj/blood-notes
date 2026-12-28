@@ -51,12 +51,23 @@ header.searching .quick { display:none; }
   main { top:0; left:240px; }
 }
 @media (min-width:761px) and (prefers-color-scheme:dark) { header .quick b { --c:hsl(var(--h) 65% 70%); } }
-@media (max-width:760px) { header .quick { display:none; } .dis { padding:0; flex-basis:100%; } #hits { max-height:50vh; overflow-y:auto; } }
+#qb { display:none; }
+@media (max-width:760px) {
+  header .quick, .dis, header:not(.find) #q { display:none; }
+  header { gap:.4rem .6rem; padding:.35rem .7rem; }
+  header select { flex:1 1 0; min-width:0; max-width:none; font-size:16px; }
+  #qb { display:grid; place-items:center; width:44px; height:40px; margin-right:-.4rem; padding:0; border:0; border-radius:6px; background:none; color:var(--accent); }
+  #qb svg { width:22px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
+  header.find #qb { background:var(--border); }
+  #q { flex-basis:100%; margin:0 0 .2rem; }
+  #hits { max-height:50vh; overflow-y:auto; }
+}
 </style></head>
 <body>
 <header id="hd">
   <span class="title"><svg class="drop" viewBox="0 0 24 29" aria-hidden="true" style="height:.95em;width:auto;margin-right:.3em;vertical-align:-.1em"><path d="M12 1.5C12 1.5 3.5 12.6 3.5 19.2a8.5 8.5 0 0 0 17 0C20.5 12.6 12 1.5 12 1.5Z" fill="#dc2440"/><path d="M8 19.5a4.2 4.2 0 0 0 3.2 4" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/></svg>Blood ノート</span>
   <select id="sel" aria-label="文書の選択"><option value="home">目次</option><optgroup label="第1部　まず動かす"><option value="tutorial">チュートリアル</option><option value="tutorial/_2">　作るもの</option><option value="tutorial/1">　1. プロジェクトを作って動かす</option><option value="tutorial/2-1">　2. 1行を分ける</option><option value="tutorial/3">　3. 分類ごとに足す</option><option value="tutorial/4">　4. ファイルを読んで、表示する</option><option value="tutorial/5">　5. 動かす</option><option value="tutorial/6">　6. 練習問題</option><option value="tutorial/7">　7. つまずきやすい点</option><option value="tutorial/_3">　次に読むもの</option></optgroup><optgroup label="第2部　値と型を作る"><option value="shapes">struct・enum・match</option><option value="text">文字列と数</option><option value="containers">Vec・Map・Set</option><option value="closures">クロージャ</option><option value="traits">トレイト</option></optgroup><optgroup label="第3部　持ち主と借用"><option value="borrow">借りる、あげる</option><option value="cleanup">後片付け</option></optgroup><optgroup label="第4部　失敗と外の世界"><option value="failures">失敗の扱い</option><option value="effects">型付きエフェクト</option><option value="files">ファイルと JSON</option><option value="packages">外部パッケージ</option><option value="concurrency">並行処理とチャンネル</option></optgroup><optgroup label="第5部　間違いを見つける"><option value="refinement">refinement 型</option><option value="contracts">requires と ensures</option><option value="const">コンパイル時の計算</option><option value="testing">テストの書き方と技法</option><option value="chart">状態遷移図の作り方</option><option value="statechart">鍵のステートチャート</option></optgroup><optgroup label="第6部　画面を作る"><option value="ui">pkg/ui の解説</option></optgroup><optgroup label="ほかの言語から来た人へ"><option value="args">Rust とのちがい</option><option value="missing">まだないもの</option></optgroup><optgroup label="早見表"><option value="attributes">@ の一覧</option><option value="clauses">関数に付ける言葉</option><option value="symbols">記号とキーワード</option><option value="errors">エラー名</option><option value="when">いつ、どのコマンドで分かるか</option><option value="library">ライブラリ</option></optgroup></select>
+  <button id="qb" type="button" aria-label="検索" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
   <a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>
   <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">
   <div id="hits" role="status" hidden></div>
@@ -5893,6 +5904,17 @@ $ blood pkg add github:owner/repo@v1.0.0    # GitHub にあるもの&lt;/pre&gt;
     if (e.isComposing) return;
     if (e.key === 'Enter') { var a = hits.querySelector('a'); if (a) a.click(); }
     if (e.key === 'Escape') { q.value = ''; search(); } });
+  // スマホでは、虫めがねを押したときだけ検索窓を出す
+  var qb = document.getElementById('qb');
+  function find(open){
+    document.getElementById('hd').classList.toggle('find', open);
+    qb.setAttribute('aria-expanded', open);
+    if (open) q.focus(); else q.value = '';
+    search();
+  }
+  qb.addEventListener('click', function(){ find(qb.getAttribute('aria-expanded') !== 'true'); });
+  hits.addEventListener('click', function(e){ if (e.target.closest('a') && qb.offsetParent) find(false); });
+  q.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !e.isComposing && qb.offsetParent) { find(false); qb.focus(); } });
   sel.addEventListener('change', function(){ show(sel.value); });
   window.addEventListener('hashchange', function(){ show(location.hash.slice(1)); });
   window.addEventListener('message', function(e){

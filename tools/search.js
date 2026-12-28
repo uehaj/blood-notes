@@ -52,3 +52,14 @@
     if (e.isComposing) return;
     if (e.key === 'Enter') { var a = hits.querySelector('a'); if (a) a.click(); }
     if (e.key === 'Escape') { q.value = ''; search(); } });
+  // スマホでは、虫めがねを押したときだけ検索窓を出す
+  var qb = document.getElementById('qb');
+  function find(open){
+    document.getElementById('hd').classList.toggle('find', open);
+    qb.setAttribute('aria-expanded', open);
+    if (open) q.focus(); else q.value = '';
+    search();
+  }
+  qb.addEventListener('click', function(){ find(qb.getAttribute('aria-expanded') !== 'true'); });
+  hits.addEventListener('click', function(e){ if (e.target.closest('a') && qb.offsetParent) find(false); });
+  q.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !e.isComposing && qb.offsetParent) { find(false); qb.focus(); } });

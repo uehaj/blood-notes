@@ -73,7 +73,7 @@ for p in pages:
         o = re.search(rf'<option value="{pid}"[^>]*>[^<]*</option>', t)[0]
         rep(o, o + "".join(f'<option value="{pid}/{h}">　{x}</option>' for h, x in subs[pid]))
 
-rep('<nav class="quick">', '<a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>\n  <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">\n  <div id="hits" role="status" hidden></div>\n  <nav class="quick" aria-label="記事">')
+rep('<nav class="quick">', '<button id="qb" type="button" aria-label="検索" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>\n  <a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>\n  <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">\n  <div id="hits" role="status" hidden></div>\n  <nav class="quick" aria-label="記事">')
 rep("if (e.data && e.data.fnNav) show(String(e.data.fnNav)); });", "if (e.data && e.data.fnNav) { var n = String(e.data.fnNav); location.hash = n.charAt(0) === '#' ? cur + '/' + n.slice(1) : n; } });")
 
 a = t.rindex("  function show(id){")
@@ -140,7 +140,17 @@ header.searching .quick { display:none; }
   main { top:0; left:240px; }
 }
 @media (min-width:761px) and (prefers-color-scheme:dark) { header .quick b { --c:hsl(var(--h) 65% 70%); } }
-@media (max-width:760px) { header .quick { display:none; } .dis { padding:0; flex-basis:100%; } #hits { max-height:50vh; overflow-y:auto; } }
+#qb { display:none; }
+@media (max-width:760px) {
+  header .quick, .dis, header:not(.find) #q { display:none; }
+  header { gap:.4rem .6rem; padding:.35rem .7rem; }
+  header select { flex:1 1 0; min-width:0; max-width:none; font-size:16px; }
+  #qb { display:grid; place-items:center; width:44px; height:40px; margin-right:-.4rem; padding:0; border:0; border-radius:6px; background:none; color:var(--accent); }
+  #qb svg { width:22px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
+  header.find #qb { background:var(--border); }
+  #q { flex-basis:100%; margin:0 0 .2rem; }
+  #hits { max-height:50vh; overflow-y:auto; }
+}
 """ + t[i:]
 OUT.write_text(t, encoding="utf-8")
 SITE.mkdir(exist_ok=True)
