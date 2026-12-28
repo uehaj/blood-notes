@@ -7,7 +7,7 @@
       if (id === 'home') return;
       var f = document.getElementById('pg-' + id);
       var d = new DOMParser().parseFromString(f.getAttribute('srcdoc'), 'text/html');
-      d.querySelectorAll('script,style,svg').forEach(function(x){ x.remove(); });
+      d.querySelectorAll('script,style,svg,.share').forEach(function(x){ x.remove(); });
       var now = {hash: id, page: f.title, head: '', text: ''}; out.push(now);
       var w = d.createTreeWalker(d.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT), n;
       while ((n = w.nextNode())) {

@@ -113,16 +113,6 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <pre class="err">syntax_error: inside a function a constant is a `let`: `let x = 1`</pre>
 <p>その <code>let</code> は書き換えられます。決まった値なら、関数の外に出して <code>const</code> にします。引数や入力で変わる値は、<code>const</code> にはできません。</p>
 
-<h2>動かす前に調べる方法は、2つある</h2>
-<p>「<a href="blood-refinement.html">refinement 型</a>」のページでは、<code>if n &lt;= 100</code> の後なら <code>n</code> を割引率として渡せました。<code>const</code> とは、調べ方が違います。</p>
-<div class="scroll"><table><thead><tr><th></th><th>範囲を追う</th><th>計算してみる</th></tr></thead><tbody>
-<tr><td>使う場面</td><td>ふつうのコードの <code>if</code> や計算</td><td><code>const</code></td></tr>
-<tr><td>値が決まっている必要</td><td>ない。「0から100のどれか」で足りる</td><td>ある</td></tr>
-<tr><td>扱える条件</td><td>符号なし整数の、ひと続きの範囲</td><td>関数で書ける条件。文字列でもよい</td></tr>
-<tr><td>例</td><td><code>if n &lt;= 100 { discount(price, n) }</code></td><td><code>const HALF: Percent = Percent(50)</code></td></tr>
-</tbody></table></div>
-<p>どちらでも調べられない値もあります。利用者が入力した文字列は、コンパイル中には存在しません。そのような値は、動かしたときに入口で検査します。</p>
-
 <h2>試していないこと</h2>
 <ul>
 <li>重い計算を <code>const</code> に書いたときの、コンパイルの時間と、計算量の上限。</li>

@@ -81,8 +81,8 @@ ROUTES = [  # (あなたが, 読む順番)
 
 # 目次の先頭に出す、言語の説明と来歴。事実は公式の README、変更履歴、GitHub の記録（2026-12-28 時点）による。
 INTRO = """<section class="intro">
-<p><b>Blood は、ネイティブコードと WebAssembly にコンパイルする、システムプログラミング言語です。</b>公式の説明によると、ガベージコレクタを使わず、値の持ち主をコンパイル時に調べて、メモリの安全を守ります（0.0.23 の検査には漏れがあることも、開発元が書いています）。関数が使う外の機能（ファイルや時計など）と、起こりうる失敗は、関数の宣言に書きます。検査とテストは、前回の結果を使い回すしくみです。</p>
-<p class="past"><b>来歴：</b>AI コーディングツール <a href="https://github.com/anomalyco/opencode">OpenCode</a> の開発元 Anomaly が作り、MIT License で<a href="https://github.com/anomalyco/blood">公開</a>しています。GitHub の記録では、変更の数が一番多いのは Kit Langton です（2026年12月28日時点。プロフィールの所属は Anomaly）。最初の公開版は、2026年12月22日（協定世界時）の <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.19">0.0.19</a> です。その後も続けて新しい版が出ていて、このノートは 0.0.23 のものです。コンパイラも Blood で書かれています。まだ 1.0 より前の早い段階で、版が変わると書き方も変わることがあります。</p>
+<p><b>Blood は、ネイティブコードと WebAssembly にコンパイルする、システムプログラミング言語です。</b>公式の説明によると、ガベージコレクタを使わず、値の持ち主をコンパイル時に調べて、メモリの安全を守ります（0.0.23 の検査には漏れがあることも、開発元が書いています）。文法は Rust によく似ていますが、借用の期限を表す印（<code>&#39;a</code>）は書きません。一方で、関数が使う外の機能（ファイルや時計など）は、起こりうる失敗とともに、関数の宣言に書きます。</p>
+<p class="past"><b>来歴：</b><a href="https://github.com/anomalyco/opencode">OpenCode</a> の開発元 Anomaly が、2026年12月に<a href="https://github.com/anomalyco/blood">公開</a>しました。まだ 1.0 より前で、書き方は変わることがあります。</p>
 </section>"""
 
 CSS = """<style>

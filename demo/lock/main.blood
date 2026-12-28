@@ -1,19 +1,24 @@
 /// 「pkg/ui の解説」の章の、触って試せる鍵。2人が1つの鍵を取り合う。
 namespace lock_ui
 
-/// 1つのプロセスの状態。並び順は、画面の格子の行と列の順でもある。
+/// 1人の状態。
 @derive(Copy, Eq)
 pub enum Phase { Idle, Waiting, Using }
 
 @derive(Copy, Eq)
 pub enum Act { AskA, EnterA, LeaveA, AskB, EnterB, LeaveB }
 
-/// Broken は相手を見ずに入る。Simple は空いていれば入る。
+/// Broken は、鍵が壁になくても入る。Simple は、部屋が空いていれば入る。
 @derive(Copy, Eq)
 pub enum Lock { Broken, Simple }
 
+/// 鍵のある場所。先に入った人が持ち、出るときに壁へ戻す。
+@derive(Copy, Eq)
+pub enum Key { Hook, A, B }
+
 pub struct State {
     lock: Lock = .Simple
+    key: Key = .Hook
     a: Phase = .Idle
     b: Phase = .Idle
     /// B が待っているあいだに、A が使い始めた回数。
@@ -53,15 +58,23 @@ fn step(mut s: State, act: Act) {
         .AskA => s.a = .Waiting
         .EnterA => {
             s.a = .Using
+            if s.key == .Hook { s.key = .A }
             if s.b == .Waiting { s.passed += 1 }
         }
-        .LeaveA => s.a = .Idle
+        .LeaveA => {
+            s.a = .Idle
+            if s.key == .A { s.key = .Hook }
+        }
         .AskB => s.b = .Waiting
         .EnterB => {
             s.b = .Using
+            if s.key == .Hook { s.key = .B }
             s.passed = 0
         }
-        .LeaveB => s.b = .Idle
+        .LeaveB => {
+            s.b = .Idle
+            if s.key == .B { s.key = .Hook }
+        }
     }
     s.trail.push(act)
 }
@@ -95,7 +108,7 @@ pub fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> 
         }
         .Tick { run } => if s.auto && run == s.run {
             step(mut s, next_a(s))
-            cmds.after(std.time.millis(500), .Tick { run })
+            cmds.after(std.time.millis(800), .Tick { run })
         }
     }
     move cmds
@@ -128,22 +141,78 @@ fn words(mut v: ui.View<Msg>, key: str, text: str, size: f32, ink: u32) {
     v.text_box(key, text, .Fill, .Hug, st)
 }
 
-/// 3つ並ぶマスとボタンの幅。狭い画面では縮める。
+/// 3つ並ぶボタンの幅。狭い画面では縮める。
 fn third(mut v: ui.View<Msg>) -> f32 { std.num.clamp((v.width() - 72.0) / 3.0, 60.0, 120.0) }
 
-/// 格子の1マス。行が A、列が B の状態。
-fn cell(mut v: ui.View<Msg>, s: State, a: Phase, b: Phase) {
-    let here = s.a == a && s.b == b
-    let bad = a == .Using && b == .Using
-    let fill: u32 = if here && bad { 0xD9363E } else if here { 0x2F6FED } else if bad { 0x3A2024 } else { 0x23262D }
-    let ink: u32 = if here { 0xFFFFFF } else { 0x9AA3B2 }
-    let st = v.style(ui.Style { bg: .Some(rgb(fill)), radius: 10.0 })
-    let key = "${phase_name(a)}-${phase_name(b)}"
-    let wide = third(mut v)
-    let t = v.style(ui.Style { font: ui.Font.aligned(14.0, ui.FACE_REGULAR, .Center), color: .Some(rgb(ink)) })
-    v.col(key, ui.Box { style: st, w: .Fixed(wide), h: .Fixed(64.0), gap: 4.0, justify: .Center }) { mut v =>
-        v.text_box("a", "A ${phase_name(a)}", .Fill, .Hug, t)
-        v.text_box("b", "B ${phase_name(b)}", .Fill, .Hug, t)
+fn walk() -> ui.motion.Token {
+    let pace = ui.motion.Spring { duration: 0.6, bounce: 0.0 }
+    ui.motion.Token { enter: pace, exit: pace }
+}
+
+/// 場面の中の (x, y) に置く。stack は子を左上にそろえて重ねるので、余白で位置を決める。
+fn at(mut v: ui.View<Msg>, key: str, x: f32, y: f32, body: |mut ui.View<Msg>| -> ()) {
+    v.col(key, ui.Box { h: .Fill, pad: ui.Insets { left: x, top: y, right: 0.0, bottom: 0.0 } }) { mut v => body(mut v) }
+}
+
+fn block(mut v: ui.View<Msg>, key: str, x: f32, y: f32, w: f32, h: f32, radius: f32, hex: u32) {
+    let st = v.style(ui.Style { bg: .Some(rgb(hex)), radius })
+    at(mut v, key, x, y) { mut v => v.rect("r", ui.Box { style: st, w: .Fixed(w), h: .Fixed(h) }) }
+}
+
+fn note(mut v: ui.View<Msg>, key: str, x: f32, y: f32, w: f32, size: f32, text: str, ink: u32) {
+    let st = v.style(ui.Style { font: ui.Font.aligned(size, ui.FACE_REGULAR, .Center), color: .Some(rgb(ink)) })
+    at(mut v, key, x, y) { mut v => v.text_box("t", text, .Fixed(w), .Hug, st) }
+}
+
+/// 部屋の左の壁の位置。左が廊下、右が部屋。
+fn wall(wide: f32) -> f32 { wide * 0.56 }
+
+/// 人の立つ位置。休みは廊下の奥、待ちは扉の前、使用中は部屋の中。
+fn stand(wide: f32, p: Phase) -> f32 {
+    match p {
+        .Idle => wide * 0.05
+        .Waiting => wall(wide) - 46.0
+        .Using => wall(wide) + (wide - wall(wide) - 32.0) / 2.0
+    }
+}
+
+fn person(mut v: ui.View<Msg>, name: str, x: f32, y: f32, p: Phase, hex: u32) {
+    block(mut v, "$name-head", x + 8.0, y, 16.0, 16.0, 8.0, hex)
+    block(mut v, "$name-body", x, y + 18.0, 32.0, 26.0, 9.0, hex)
+    note(mut v, "$name-name", x, y + 22.0, 32.0, 14.0, name, 0xFFFFFF)
+    note(mut v, "$name-phase", x - 10.0, y + 46.0, 52.0, 11.0, phase_name(p), 0xC4CAD6)
+}
+
+/// 廊下と部屋。人と鍵の位置は spring が毎こま返す途中の値なので、滑らかに動く。
+fn room(mut v: ui.View<Msg>, s: State, wide: f32) {
+    let top_a: f32 = 58.0
+    let top_b: f32 = 130.0
+    let edge = wall(wide)
+    let ax = v.spring("ax", stand(wide, s.a), walk())
+    let bx = v.spring("bx", stand(wide, s.b), walk())
+    let (key_x, key_y): (f32, f32) = match s.key {
+        .Hook => (edge - 42.0, 12.0)
+        .A => (stand(wide, s.a) + 28.0, top_a + 14.0)
+        .B => (stand(wide, s.b) + 28.0, top_b + 14.0)
+    }
+    let kx = v.spring("kx", key_x, walk())
+    let ky = v.spring("ky", key_y, walk())
+    // Simple は、誰かが中にいる間は扉を閉める。Broken の扉は閉まらない
+    let shut = s.lock == .Simple && s.key != .Hook
+    let door = v.spring("door", if shut { 146.0 } else { 0.0 }, ui.motion.CAMERA)
+    let floor: u32 = if both_using(s) { 0x7A2430 } else { 0x2B3040 }
+    v.stack("scene", ui.Box { w: .Fixed(wide), h: .Fixed(216.0) }) { mut v =>
+        block(mut v, "hall", 0.0, 0.0, wide, 216.0, 12.0, 0x1F2229)
+        block(mut v, "floor", edge, 0.0, wide - edge, 216.0, 12.0, floor)
+        block(mut v, "wall-top", edge - 3.0, 0.0, 6.0, 52.0, 2.0, 0x8A93A6)
+        block(mut v, "wall-bottom", edge - 3.0, 198.0, 6.0, 18.0, 2.0, 0x8A93A6)
+        if door > 1.0 { block(mut v, "door", edge - 3.0, 52.0, 6.0, door, 2.0, 0xE0A94A) }
+        block(mut v, "hook", edge - 48.0, 8.0, 36.0, 32.0, 8.0, 0x333845)
+        note(mut v, "hall-name", 8.0, 10.0, 60.0, 12.0, "廊下", 0x9AA3B2)
+        note(mut v, "room-name", edge + (wide - edge - 60.0) / 2.0, 10.0, 60.0, 12.0, "部屋", 0xC4CAD6)
+        person(mut v, "A", ax, top_a, s.a, 0x2F6FED)
+        person(mut v, "B", bx, top_b, s.b, 0xC2601A)
+        note(mut v, "key", kx, ky, 24.0, 17.0, "🔑", 0xFFD76A)
     }
 }
 
@@ -171,7 +240,6 @@ fn tool(mut v: ui.View<Msg>, key: str, label: str, wide: f32, move msg: Msg) {
 }
 
 pub fn draw(s: State, mut v: ui.View<Msg>) {
-    let phases: [Phase; 3] = [.Idle, .Waiting, .Using]
     let acts_a: [Act; 3] = [.AskA, .EnterA, .LeaveA]
     let acts_b: [Act; 3] = [.AskB, .EnterB, .LeaveB]
     let page = v.style(ui.Style { bg: .Some(rgb(0x17181B)), pad: ui.Insets.all(24.0) })
@@ -182,13 +250,7 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
         ui.kit.segments(mut v, "lock", ["Broken", "Simple"], choice, wide, .Dark) { i =>
             Msg.Pick { lock: if i == 0 { .Broken } else { .Simple } }
         }
-        v.col("grid", ui.Box { gap: 12.0 }) { mut v =>
-            for a in phases {
-                v.row(phase_name(a), ui.Box { gap: 12.0 }) { mut v =>
-                    for b in phases { cell(mut v, s, a, b) }
-                }
-            }
-        }
+        room(mut v, s, wide)
         let (text, ink) = verdict(s)
         let narrow = v.width() < 432.0
         words(mut v, "verdict", text, if narrow { 13.0 } else { 16.0 }, ink)
@@ -235,4 +297,12 @@ test "auto run starves b and stale ticks do nothing" {
     let n = s.trail.len()
     cmds = on(mut s, .Tick { run: old }, move cmds)
     assert s.trail.len() == n
+}
+
+test "the first one in holds the key until leaving" {
+    let s = play(.Broken, [.AskA, .EnterA, .AskB, .EnterB])
+    assert s.key == .A
+    let t = play(.Broken, [.AskA, .EnterA, .AskB, .EnterB, .LeaveA])
+    assert t.key == .Hook && t.b == .Using
+    assert play(.Simple, [.AskB, .EnterB]).key == .B
 }
