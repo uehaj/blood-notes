@@ -58,6 +58,7 @@ pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--panel);border:1p
 .pair b{display:block;padding:5px 14px;color:var(--ink);background:var(--line)}.pair pre{border:0;border-radius:0}
 .pair .bd{border-color:#a3213a}.pair .bd b{background:#a3213a;color:#fff}
 @media(prefers-color-scheme:dark){.pair .bd{border-color:#ff93a6}.pair .bd b{background:#ff93a6;color:#2a1018}}
+.col{margin:22px 0;padding:14px 18px 6px;background:var(--take-b);border-left:6px solid var(--take);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col p,.col li{color:var(--ink)}.col .scroll{margin:0 0 14px}
 </style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style>
 </head>
@@ -121,8 +122,7 @@ f(s)
 <p>変数を「書き換えない」と宣言する方法は、見つけていません。関数の中に <code>const n: u64 = 1</code> と書くと、<code>let</code> で書くように、というエラーになりました。</p>
 <p class="gap">引数の意味を決めるのは、関数の宣言です。宣言が <code>move</code> の関数は、呼ぶ側で <code>take(s)</code> と省いても通り、<code>s</code> は移動しました。呼び出しだけを見ても移動が分かるように、資料は <code>take(move s)</code> と書くよう勧めています。<code>mut</code> は、呼ぶ側で省くとエラーになります。</p>
 
-<div style="border:1px solid var(--line,#e0d3d2);border-left-width:6px;border-radius:10px;padding:16px 20px;margin:22px 0">
-<h3 style="margin-top:0">コラム：変数は自由に、共有は意識して</h3>
+<aside class="col"><h3>コラム：変数は自由に、共有は意識して</h3>
 <p>このコラムの理由づけは私の解釈で、開発元の説明ではありません。</p>
 <p>関数が引数を書き換えることは、読むだけに比べると少ないと、私は思います。Blood では、<b class="in">何も書かなければ、読むだけの借用（共有借用）</b>になります。借用とは、持ち主を変えずに、値を一時的に使わせてもらうことです。よく使うほうがデフォルトなので、Rust の <code>&amp;</code> にあたる印も要りません。</p>
 <p>一方、変数は <code>let</code> だけで書き換えられます。「変数はなるべく書き換えない」とよく言われるのに、これでよいのでしょうか。</p>
@@ -149,7 +149,7 @@ f(s)
 </tbody></table></div>
 <p>可変借用の <code>mut</code> は、「ここから先は、ほかの関数もこの値を変える」という目印です。宣言と呼び出しの両方に書くので、意図しない書き換えに気づけます。宣言で書き忘れると <code>cannot_mutate_immutable_borrow</code>、呼び出しで書き忘れると <code>convention_mismatch</code> というエラーになります。<code>move</code> は、宣言にあれば呼び出しで省いても通り、黙って移動します。あげたことが読んで分かるように、呼び出しにも書くのがおすすめです。スレッドの間のことは「<a href="blood-concurrency.html">並行処理とチャンネル</a>」にあります。</p>
 <p>Rust も、共有と書き換えが重なることを借用の規則で防ぎます。違うのは、Rust が変数の書き換えにも <code>let mut</code> という印を求めることです。Blood は、その印を関数に渡すところに絞りました。</p>
-</div>
+</aside>
 
 <h2>2. 変数を書き換える</h2>
 <p>Blood の <code>let</code> は、最初から書き換えられます。</p>
@@ -342,8 +342,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 <tr><td>11. メソッドとトレイト</td><td><code>impl Square { … }</code> と <code>impl Area for Square</code></td><td><code>fn Square.area(…)</code> と <code>impl Area for Square</code></td></tr>
 </tbody></table></div>
 
-<div style="border:1px solid var(--line,#e0d3d2);border-left-width:6px;border-radius:10px;padding:16px 20px;margin:22px 0">
-<h3 style="margin-top:0">コラム：記号が減った所と、その理由</h3>
+<aside class="col"><h3>コラム：記号が減った所と、その理由</h3>
 <p>同じことを書くと、Blood のほうが記号が少なくなる所があります。理由は1つではなく、<b class="in">デフォルトの選択で減ったもの</b>と、別の理由で減ったものがあります。</p>
 <div class="scroll"><table><thead><tr><th>書かなくてよいもの</th><th>減った理由</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
 <tr><td>貸す印 <code>&amp;</code></td><td>デフォルトの選択</td><td><code>read(&amp;s)</code></td><td><code>read(s)</code></td></tr>
@@ -360,7 +359,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 <li><b class="in">見えにくくなった動き</b>：<code>move</code> は、呼び出しで省いても通り、黙って移動します。<code>let w = v</code> は、後で <code>w</code> を書き換えるかどうかで、借用か移動かが変わります。文字列の一部を入れた変数に足すと、黙って複製になります。</li>
 <li><b class="in">増えた言葉</b>：<code>needs { … }</code> や <code>fails { … }</code> を、関数の宣言に書きます。関数の中の記号は減っても、宣言は長くなることがあります。</li>
 </ul>
-</div>
+</aside>
 
 <h2>変わらないこと</h2>
 <ul>

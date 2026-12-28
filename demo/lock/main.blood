@@ -1,0 +1,238 @@
+/// 「pkg/ui の解説」の章の、触って試せる鍵。2人が1つの鍵を取り合う。
+namespace lock_ui
+
+/// 1つのプロセスの状態。並び順は、画面の格子の行と列の順でもある。
+@derive(Copy, Eq)
+pub enum Phase { Idle, Waiting, Using }
+
+@derive(Copy, Eq)
+pub enum Act { AskA, EnterA, LeaveA, AskB, EnterB, LeaveB }
+
+/// Broken は相手を見ずに入る。Simple は空いていれば入る。
+@derive(Copy, Eq)
+pub enum Lock { Broken, Simple }
+
+pub struct State {
+    lock: Lock = .Simple
+    a: Phase = .Idle
+    b: Phase = .Idle
+    /// B が待っているあいだに、A が使い始めた回数。
+    passed: u64 = 0
+    trail: Vec<Act> = []
+    auto: bool = false
+    /// 自動運転を止めた後に届く、古い Tick を見分ける番号。
+    run: u64 = 0
+}
+
+@derive(Copy, Eq)
+pub enum Msg {
+    Do { act: Act }
+    Pick { lock: Lock }
+    Reset
+    Auto
+    Tick { run: u64 }
+}
+
+fn both_using(s: State) -> bool { s.a == .Using && s.b == .Using }
+
+/// いまの状態で、この動作は起こりうるか。
+pub fn can(s: State, act: Act) -> bool {
+    match act {
+        .AskA => s.a == .Idle
+        .EnterA => s.a == .Waiting && (s.lock == .Broken || s.b != .Using)
+        .LeaveA => s.a == .Using
+        .AskB => s.b == .Idle
+        .EnterB => s.b == .Waiting && (s.lock == .Broken || s.a != .Using)
+        .LeaveB => s.b == .Using
+    }
+}
+
+fn step(mut s: State, act: Act) {
+    if !can(s, act) { return }
+    match act {
+        .AskA => s.a = .Waiting
+        .EnterA => {
+            s.a = .Using
+            if s.b == .Waiting { s.passed += 1 }
+        }
+        .LeaveA => s.a = .Idle
+        .AskB => s.b = .Waiting
+        .EnterB => {
+            s.b = .Using
+            s.passed = 0
+        }
+        .LeaveB => s.b = .Idle
+    }
+    s.trail.push(act)
+}
+
+/// 自動運転で次に選ぶ動作。A だけを動かし、B には順番を回さない。
+fn next_a(s: State) -> Act {
+    match s.a {
+        .Idle => .AskA
+        .Waiting => .EnterA
+        .Using => .LeaveA
+    }
+}
+
+fn restart(mut s: State, lock: Lock) {
+    let run = s.run + 1
+    s = State { lock, run }
+}
+
+pub fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match move msg {
+        .Do { act } => step(mut s, act)
+        .Pick { lock } => restart(mut s, lock)
+        .Reset => {
+            let lock = s.lock
+            restart(mut s, lock)
+        }
+        .Auto => {
+            s.auto = !s.auto
+            s.run += 1
+            if s.auto { cmds.send(.Tick { run: s.run }) }
+        }
+        .Tick { run } => if s.auto && run == s.run {
+            step(mut s, next_a(s))
+            cmds.after(std.time.millis(500), .Tick { run })
+        }
+    }
+    move cmds
+}
+
+fn act_name(act: Act) -> str {
+    match act {
+        .AskA => "A が頼む"
+        .EnterA => "A が入る"
+        .LeaveA => "A が出る"
+        .AskB => "B が頼む"
+        .EnterB => "B が入る"
+        .LeaveB => "B が出る"
+    }
+}
+
+fn phase_name(p: Phase) -> str {
+    match p {
+        .Idle => "休み"
+        .Waiting => "待ち"
+        .Using => "使用中"
+    }
+}
+
+fn rgb(hex: u32) -> ui.Color { ui.Color.from_rgb(hex, 1.0) }
+
+// Web 版は文字の幅が近似なので、幅を文字に合わせる（Hug）と末尾が切れる。Fill で広く取る
+fn words(mut v: ui.View<Msg>, key: str, text: str, size: f32, ink: u32) {
+    let st = v.style(ui.Style { font: ui.Font.sized(size, ui.FACE_REGULAR), color: .Some(rgb(ink)) })
+    v.text_box(key, text, .Fill, .Hug, st)
+}
+
+/// 3つ並ぶマスとボタンの幅。狭い画面では縮める。
+fn third(mut v: ui.View<Msg>) -> f32 { std.num.clamp((v.width() - 72.0) / 3.0, 60.0, 120.0) }
+
+/// 格子の1マス。行が A、列が B の状態。
+fn cell(mut v: ui.View<Msg>, s: State, a: Phase, b: Phase) {
+    let here = s.a == a && s.b == b
+    let bad = a == .Using && b == .Using
+    let fill: u32 = if here && bad { 0xD9363E } else if here { 0x2F6FED } else if bad { 0x3A2024 } else { 0x23262D }
+    let ink: u32 = if here { 0xFFFFFF } else { 0x9AA3B2 }
+    let st = v.style(ui.Style { bg: .Some(rgb(fill)), radius: 10.0 })
+    let key = "${phase_name(a)}-${phase_name(b)}"
+    let wide = third(mut v)
+    let t = v.style(ui.Style { font: ui.Font.aligned(14.0, ui.FACE_REGULAR, .Center), color: .Some(rgb(ink)) })
+    v.col(key, ui.Box { style: st, w: .Fixed(wide), h: .Fixed(64.0), gap: 4.0, justify: .Center }) { mut v =>
+        v.text_box("a", "A ${phase_name(a)}", .Fill, .Hug, t)
+        v.text_box("b", "B ${phase_name(b)}", .Fill, .Hug, t)
+    }
+}
+
+fn act_button(mut v: ui.View<Msg>, s: State, act: Act) {
+    let ok = can(s, act)
+    let st = v.style(ui.Style {
+        bg: .Some(rgb(if ok { 0x3B4252 } else { 0x1E2026 }))
+        color: .Some(rgb(if ok { 0xFFFFFF } else { 0x5A6070 }))
+        radius: 8.0
+        font: ui.Font.aligned(14.0, ui.FACE_REGULAR, .Center)
+    })
+    let wide = third(mut v)
+    v.button_box(act_name(act), act_name(act), .Fixed(wide), .Fixed(36.0), st, .Do { act })
+}
+
+fn verdict(s: State) -> (str, u32) {
+    if both_using(s) { return ("同時に使っています。鍵が壊れています。", 0xFF6B72) }
+    if s.passed >= 3 { return ("B は待ったまま、A に ${s.passed} 回抜かれました。", 0xFFC24B) }
+    ("問題は起きていません。", 0x7BD88F)
+}
+
+fn tool(mut v: ui.View<Msg>, key: str, label: str, wide: f32, move msg: Msg) {
+    let st = v.style(ui.Style { bg: .Some(rgb(0x2A2E37)), color: .Some(rgb(0xFFFFFF)), radius: 8.0, font: ui.Font.aligned(13.0, ui.FACE_REGULAR, .Center) })
+    v.button_box(key, label, .Fixed(wide), .Fixed(34.0), st, move msg)
+}
+
+pub fn draw(s: State, mut v: ui.View<Msg>) {
+    let phases: [Phase; 3] = [.Idle, .Waiting, .Using]
+    let acts_a: [Act; 3] = [.AskA, .EnterA, .LeaveA]
+    let acts_b: [Act; 3] = [.AskB, .EnterB, .LeaveB]
+    let page = v.style(ui.Style { bg: .Some(rgb(0x17181B)), pad: ui.Insets.all(24.0) })
+    let wide = third(mut v) * 3.0 + 24.0
+    v.col("root", ui.Box { gap: 14.0, h: .Fill, style: page }) { mut v =>
+        words(mut v, "title", "鍵を手で動かす", 22.0, 0xFFFFFF)
+        let choice: u64 = if s.lock == .Broken { 0 } else { 1 }
+        ui.kit.segments(mut v, "lock", ["Broken", "Simple"], choice, wide, .Dark) { i =>
+            Msg.Pick { lock: if i == 0 { .Broken } else { .Simple } }
+        }
+        v.col("grid", ui.Box { gap: 12.0 }) { mut v =>
+            for a in phases {
+                v.row(phase_name(a), ui.Box { gap: 12.0 }) { mut v =>
+                    for b in phases { cell(mut v, s, a, b) }
+                }
+            }
+        }
+        let (text, ink) = verdict(s)
+        let narrow = v.width() < 432.0
+        words(mut v, "verdict", text, if narrow { 13.0 } else { 16.0 }, ink)
+        v.row("acts-a", ui.Box { gap: 12.0 }) { mut v =>
+            for act in acts_a { act_button(mut v, s, act) }
+        }
+        v.row("acts-b", ui.Box { gap: 12.0 }) { mut v =>
+            for act in acts_b { act_button(mut v, s, act) }
+        }
+        v.row("tools", ui.Box { gap: 12.0 }) { mut v =>
+            tool(mut v, "auto", if s.auto { "止める" } else { "A だけ自動で動かす" }, 164.0, .Auto)
+            tool(mut v, "reset", "最初から", 88.0, .Reset)
+        }
+        let shown: u64 = if narrow { 4 } else { 6 }
+        let from = if s.trail.len() > shown { s.trail.len() - shown } else { 0 }
+        let recent = s.trail.slice(from, s.trail.len())
+        words(mut v, "trail", std.text.join(recent.map { a => act_name(a) }, " → "), 12.0, 0x9AA3B2)
+    }
+}
+
+priv fn play(lock: Lock, acts: Vec<Act>) -> State {
+    let s = State { lock }
+    let cmds = ui.Cmds.new<Msg>()
+    for act in acts { cmds = on(mut s, .Do { act }, move cmds) }
+    s
+}
+
+test "broken lock lets both in and simple lock refuses" {
+    let acts: Vec<Act> = [.AskA, .EnterA, .AskB, .EnterB]
+    assert both_using(play(.Broken, acts))
+    let s = play(.Simple, acts)
+    assert !both_using(s) && s.b == .Waiting && s.trail.len() == 3
+}
+
+test "auto run starves b and stale ticks do nothing" {
+    let s = play(.Simple, [.AskB])
+    let cmds = ui.Cmds.new<Msg>()
+    cmds = on(mut s, .Auto, move cmds)
+    for _ in 0..9 { let run = s.run
+        cmds = on(mut s, .Tick { run }, move cmds) }
+    assert s.passed == 3 && s.b == .Waiting
+    let old = s.run
+    cmds = on(mut s, .Auto, move cmds)
+    let n = s.trail.len()
+    cmds = on(mut s, .Tick { run: old }, move cmds)
+    assert s.trail.len() == n
+}

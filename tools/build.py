@@ -3,6 +3,7 @@
 記事を直し、bundle.json に登録してから実行する。blood-all.html は直接編集しない。"""
 import html, json, pathlib, re, subprocess, sys
 
+from deco import DROP, HOME, ICON, PAGE
 from home import home, parts
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -51,6 +52,7 @@ def each(m):
 
         d = re.sub(r"<h2([^>]*)>(.*?)</h2>", head, d, flags=re.S)
         subs[pid] = found
+    d = d.replace("</head>", (HOME if pid == "home" else PAGE) + "</head>", 1)
     return m[1] + m[3] + html.escape(d, quote=True) + '"'
 
 
@@ -107,6 +109,8 @@ t = t[:a] + """  var cur = '';
     var a = e.target.closest('a'); if (a && a.hash === location.hash) show(a.hash.slice(1)); });
 """ + (HERE / "search.js").read_text(encoding="utf-8") + t[b:]
 
+rep('<span class="title">', '<span class="title">' + DROP)
+t = t.replace("<title>", ICON + "\n<title>", 1)
 i = t.index("</style>")
 t = t[:i] + """header .quick b { display:none; }
 #q { width:100%; margin:.3rem 0 .4rem; padding:.45rem .6rem; font-size:16px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:6px; }

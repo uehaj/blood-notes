@@ -3,6 +3,8 @@ ART は記事ごとの小さな絵（128×64 の SVG）。新しい記事には�
 import html
 import pathlib
 
+from deco import DROP
+
 # クラス: l=線 f=塗り(薄い) s=塗り(濃い) d=点線 t=文字 w=濃い塗りの上の文字
 def box(x, y, w, h, c="f", r=5):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" class="{c}"/>'
@@ -123,7 +125,7 @@ def home(title, sub, pages, note):
     e = html.escape
     href = {p["id"]: pathlib.Path(p["file"]).name for p in pages}
     name = {p["id"]: p["label"] for p in pages}
-    out = [CSS, f'<div class="top"><h1>{e(title)}</h1><p>{e(sub)}</p></div>', note, '<div class="go">']
+    out = [CSS, f'<div class="top"><h1>{DROP}{e(title)}</h1><p>{e(sub)}</p></div>', note, '<div class="go">']
     for who, ids in ROUTES:
         steps = "".join(f'<li><a href="{href[i]}">{e(name[i])}</a></li>' for i in ids)
         out.append(f"<section><h2>{e(who)}</h2><ol>{steps}</ol></section>")

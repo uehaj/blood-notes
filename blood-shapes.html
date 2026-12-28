@@ -46,6 +46,7 @@ td,th{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:
 th{font-size:.86rem;color:var(--sub);font-weight:600}
 .scroll{overflow-x:auto}
 @media(max-width:760px){.two,.three{grid-template-columns:minmax(0,1fr)}main{padding-top:24px}}
+.col{margin:22px 0;padding:14px 18px 6px;background:var(--col-bg);border-left:6px solid var(--rect);border-radius:0 12px 12px 0}:root{--col-bg:#dcf2ea}@media(prefers-color-scheme:dark){:root{--col-bg:#143a30}}.col h3{color:var(--ink);margin:0 0 8px}.col b{font-size:inherit}.col p code{background:none;padding:0}.col .scroll{margin:0 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto}.col .scroll th,.col .scroll td{padding:10px 16px}.col .scroll tr:last-child td{border-bottom:0}.col .scroll code{background:none;padding:0}
 </style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style>
 </head>
@@ -111,7 +112,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
 </div>
 </div>
 
-<div class="panel" style="margin-top:20px"><h3>コラム：Blood の enum と struct は ADT（代数的データ型）</h3>
+<aside class="col"><h3>コラム：Blood の enum と struct は ADT（代数的データ型）</h3>
 <p><b>ADT</b>（algebraic data type、代数的データ型）は、「どれか1つ」と「全部まとめて」を組み合わせて作る型のことです。</p>
 <div class="scroll"><table><tr><th>Blood</th><th>理論での呼び名</th><th>値の種類の数</th></tr>
 <tr><td><code>enum</code></td><td>直和型（sum type）</td><td>足し算。2通りか3通りなら、2 + 3 で5通り</td></tr>
@@ -130,7 +131,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
 <span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">式を計算する</span><span class="hl-s">"</span> {
     <span class="hl-k">let</span> e: <span class="hl-t">Expr</span> = .<span class="hl-t">Add</span>(.<span class="hl-t">Num</span>(<span class="hl-n">1</span>), .<span class="hl-t">Add</span>(.<span class="hl-t">Num</span>(<span class="hl-n">2</span>), .<span class="hl-t">Num</span>(<span class="hl-n">3</span>)))
     <span class="hl-k">assert</span> calc(e) == <span class="hl-n">6</span>
-}</pre></div>
+}</pre></aside>
 
 <h2>match は、種類を見分けて中身を取り出す</h2>
 <p><code>.Square(side)</code> と書くと、「Square なら、中の数を <code>side</code> と呼ぶ」という意味になります。取り出した名前は <code>=&gt;</code> の右側で使えます。</p>

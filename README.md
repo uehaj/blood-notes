@@ -13,7 +13,7 @@ python3 -m venv .venv
 .venv/bin/python tools/build.py
 ```
 
-全ページと検索が入った `blood-all.html` ができます。ブラウザで開くだけで読めます。サーバーは要りません（「struct・enum・match」の触れる図だけは、公開先から読み込むので通信が要ります）。
+全ページと検索が入った `blood-all.html` ができます。ブラウザで開くだけで読めます。サーバーは要りません（「struct・enum・match」と「pkg/ui の解説」の触れる図だけは、公開先から読み込むので通信が要ります）。
 
 ## 公開
 
@@ -21,7 +21,7 @@ python3 -m venv .venv
 
 ## 触れる図（wasm）
 
-「struct・enum・match」の図は、`demo/shapes/` の Blood のコードを wasm にしたものです。直したら `sh demo/build.sh` で `docs/demo/shapes/` を作り直します。wasm をビルドしてデバッグ用の関数名を取り除き、`demo/shapes/web/` のファイル（Blood v0.0.23 の JavaScript と WGSL、`index.html`、ライセンス表示）を写します。Blood 0.0.23 と `wasm-ld`（`BLOOD_WASM_LD` で場所を指定）が要ります。
+「struct・enum・match」の図は `demo/shapes/`、「pkg/ui の解説」の鍵の図は `demo/lock/` の Blood のコードを wasm にしたものです。直したら `sh demo/build.sh` で `docs/demo/` を作り直します。wasm をビルドしてデバッグ用の関数名を取り除き、`demo/shapes/web/` のファイル（Blood v0.0.23 の JavaScript と WGSL、`index.html`、ライセンス表示）を写します。鍵の図は、JavaScript を図形の図と共有しています。Blood 0.0.23 と `wasm-ld`（`BLOOD_WASM_LD` で場所を指定）が要ります。
 記事は公開先の図を読み込むので、手元の変更は公開するまで記事に出ません。
 
 ## ライセンス
@@ -44,6 +44,7 @@ python3 -m venv .venv
 | `tools/build.py` | まとめて1枚にする |
 | `tools/home.py` | 目次の絵と読む順番 |
 | `tools/search.js` | 検索 |
+| `tools/deco.py` | 水滴と背景の飾り |
 | `demo/` | 触れる図のコード |
 | `docs/` | GitHub Pages で公開するもの。ビルドで作られる |
 | `lock/` | 鍵のモデル。「鍵のステートチャート」のもとになったコード。`cd lock && blood run` で動く |
