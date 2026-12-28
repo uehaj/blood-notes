@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Typed effects: write what a function touches in its type</title>
+<style>
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.path.map>div::before{content:none!important}
+.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}.col ul{margin:0 0 14px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
+<body><main>
+<h1>Typed effects: write what a function touches in its type</h1>
+
+<h2>What we want to do</h2>
+<p>We'll write a function that reads a name from a file and returns a greeting. Normally it reads a real file; in tests we want to try it without touching disk. And we don't want to rewrite the function's body to do that.</p>
+<div class="scroll"><table><thead><tr><th>What you write</th><th>What it means</th><th>Where you write it</th></tr></thead><tbody>
+<tr><td><code>needs { std.sys.Fs }</code></td><td>This function touches files</td><td>The function's declaration</td></tr>
+<tr><td><code>provide { std.sys.MemFs } { … }</code></td><td>Inside this, use a fake, in-memory file</td><td>The caller</td></tr>
+<tr><td><code>provide { std.sys.Host } { … }</code></td><td>Inside this, use the real implementation</td><td><code>main</code> or a test</td></tr>
+</tbody></table></div>
+<p>For standard capabilities like <code>Fs</code> or <code>Stdio</code>, writing them in <code>main</code>'s <code>needs</code> gets you the real implementation at runtime (the tutorial's <code>main</code> is written this way). For capabilities you make yourself, you either pass them with <code>provide</code> or set a default implementation. <code>provide { std.sys.Host }</code> is a way to use the whole real set inside <code>main</code> without writing <code>needs</code>.</p>
+
+<h2>needs: declare what you touch</h2>
+<div class="two"><pre><span class="hl-k">fn</span> <span class="hl-f">name</span>() -&gt; <span class="hl-t">str</span> <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Fs</span> } {
+    std.sys.<span class="hl-t">Fs</span>.read_text(<span class="hl-s">"</span><span class="hl-s">name.txt</span><span class="hl-s">"</span>) ?? <span class="hl-s">"</span><span class="hl-s">Guest</span><span class="hl-s">"</span>
+}</pre><pre><span class="hl-k">fn</span> <span class="hl-f">greet</span>() -&gt; <span class="hl-t">str</span> <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Fs</span> } {
+    <span class="hl-s">"</span><span class="hl-s">Hello, ${name()}</span><span class="hl-s">"</span>
+}</pre></div>
+<p class="gap"><code>name</code> reads a file, so its declaration includes <code>needs</code>. <code>greet</code> doesn't read one itself, but it calls <code>name</code>, so it has to declare <code>needs</code> too. Leave it out, and the compiler stops you.</p>
+<pre class="err">service_wiring: this call needs `std.sys.Fs`, which the enclosing definition does not hold</pre>
+<p class="gap">In other words, <b>you can tell which functions need file or network access just by looking at their declaration</b> (the exceptions are listed at the end). Whether that access is real or fake is up to whoever passes it in. On the other hand, you never need to thread "which file capability to use" through as an argument.</p>
+
+<h2>provide: decide real or fake</h2>
+<div class="two"><pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">greet with the name from a file</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">MemFs</span> } {
+        <span class="hl-k">assert</span> greet() == <span class="hl-s">"</span><span class="hl-s">Hello, Guest</span><span class="hl-s">"</span>
+        std.sys.write_text(<span class="hl-s">"</span><span class="hl-s">name.txt</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">Taro</span><span class="hl-s">"</span>)?
+        <span class="hl-k">assert</span> greet() == <span class="hl-s">"</span><span class="hl-s">Hello, Taro</span><span class="hl-s">"</span>
+    }
+}</pre><pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">main</span>() <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span> } {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Host</span> } {
+        <span class="hl-k">let</span> sample = demo()?
+        std.sys.<span class="hl-t">Stdio</span>.write_out(<span class="hl-s">"</span><span class="hl-s">${greet()}</span><span class="hl-s">\n</span><span class="hl-s">${sample}</span><span class="hl-s">\n</span><span class="hl-s">"</span>)?
+    }
+}</pre></div>
+<p class="gap">The test passes the fake; <code>main</code> passes the real one. Not a single character of <code>greet</code> or <code>name</code> changes.</p>
+
+<h2>The same function, a different implementation depending on the call path</h2>
+<p>The <code>main</code> above calls <code>greet</code> two ways: directly, and through the <code>demo</code> below.</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">demo</span>() -&gt; <span class="hl-t">str</span> <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span> } {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">MemFs</span> } {
+        std.sys.write_text(<span class="hl-s">"</span><span class="hl-s">name.txt</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">Sample</span><span class="hl-s">"</span>)?
+        greet()
+    }
+}</pre>
+<div class="two gap">
+<div class="card ok"><h3>Call directly</h3><div class="path"><div class="pv">main: provide Host</div><div>greet</div><div>name</div><div>the real name.txt</div></div><p>Hello, <b>Hanako</b></p></div>
+<div class="card run"><h3>Through demo</h3><div class="path"><div>main: provide Host</div><div class="pv">demo: provide MemFs</div><div>greet</div><div>name</div><div>the in-memory name.txt</div></div><p>Hello, <b>Sample</b></p></div>
+</div>
+<p class="gap">This is the result of running with "Hanako" written into the real <code>name.txt</code>. The nearest enclosing <code>provide</code> is the one that's used. After running, the real file still said "Hanako".</p>
+<p>Only "which implementation" changes. The <code>needs</code> that says "touches a file" stays the same on every path.</p>
+
+<h2>Think of it as passing a map</h2>
+<p>Everything so far can be explained with <b>a map (a dictionary) whose keys are capability names and whose values are implementations</b>. <code>provide</code> passes a map; <code>needs</code> declares "give me a map that has this key".</p>
+<div class="two">
+<div class="card run"><h3>provide { X.A, Y.B }</h3><div class="path map"><div>X → X.A</div><div>Y → Y.B</div></div><p>The map you pass</p></div>
+<div class="card ok"><h3>fn both() needs { X, Y }</h3><div class="path map"><div>Look up by X</div><div>Look up by Y</div></div><p>In your head, read this as <code>fn both(env: { X, Y })</code></p></div>
+</div>
+<p class="gap">Let's make a capability ourselves and try it. <code>service</code> is "what it can do"; <code>layer</code> is its implementation. The <code>: X</code> in <code>layer X.A: X</code> decides which key it goes into.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">service</span> <span class="hl-t">X</span> { <span class="hl-k">fn</span> <span class="hl-f">x</span>() -&gt; <span class="hl-t">str</span>; }
+<span class="hl-k">pub</span> <span class="hl-k">service</span> <span class="hl-t">Y</span> { <span class="hl-k">fn</span> <span class="hl-f">y</span>() -&gt; <span class="hl-t">str</span>; }
+
+<span class="hl-k">pub</span> <span class="hl-k">layer</span> <span class="hl-t">X</span>.<span class="hl-t">A</span>: <span class="hl-t">X</span> { <span class="hl-k">fn</span> <span class="hl-f">x</span>() -&gt; <span class="hl-t">str</span> { <span class="hl-s">"</span><span class="hl-s">a</span><span class="hl-s">"</span> } }
+<span class="hl-k">pub</span> <span class="hl-k">layer</span> <span class="hl-t">X</span>.<span class="hl-t">A2</span>: <span class="hl-t">X</span> { <span class="hl-k">fn</span> <span class="hl-f">x</span>() -&gt; <span class="hl-t">str</span> { <span class="hl-s">"</span><span class="hl-s">a2</span><span class="hl-s">"</span> } }
+<span class="hl-k">pub</span> <span class="hl-k">layer</span> <span class="hl-t">Y</span>.<span class="hl-t">B</span>: <span class="hl-t">Y</span> { <span class="hl-k">fn</span> <span class="hl-f">y</span>() -&gt; <span class="hl-t">str</span> { <span class="hl-s">"</span><span class="hl-s">b</span><span class="hl-s">"</span> } }
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">both</span>() -&gt; <span class="hl-t">str</span> <span class="hl-k">needs</span> { <span class="hl-t">X</span>, <span class="hl-t">Y</span> } { <span class="hl-s">"</span><span class="hl-s">${X.x()}${Y.y()}</span><span class="hl-s">"</span> }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">look up by key</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { <span class="hl-t">Y</span>.<span class="hl-t">B</span>, <span class="hl-t">X</span>.<span class="hl-t">A</span> } {                       <span class="hl-c">// order doesn't matter
+</span>        <span class="hl-k">assert</span> both() == <span class="hl-s">"</span><span class="hl-s">ab</span><span class="hl-s">"</span>
+        <span class="hl-k">provide</span> { <span class="hl-t">X</span>.<span class="hl-t">A2</span> } { <span class="hl-k">assert</span> both() == <span class="hl-s">"</span><span class="hl-s">a2b</span><span class="hl-s">"</span> }   <span class="hl-c">// override just X
+</span>        <span class="hl-k">assert</span> both() == <span class="hl-s">"</span><span class="hl-s">ab</span><span class="hl-s">"</span>                    <span class="hl-c">// back to the original once you leave the block
+</span>    }
+}</pre>
+<div class="scroll gap"><table><thead><tr><th>Behavior</th><th>In map terms</th></tr></thead><tbody>
+<tr><td>Changing the order doesn't matter</td><td>Because lookup is by key</td></tr>
+<tr><td>The inner <code>provide</code> wins</td><td>It copies the outer map, overwrites it, and uses that copy only inside</td></tr>
+<tr><td>Forgetting to pass <code>Y</code> is an error (<code>service_wiring</code>)</td><td>The key is missing</td></tr>
+<tr><td>Listing both <code>X.A</code> and <code>X.A2</code> is an error (<code>ambiguous_provider</code>)</td><td>Duplicate key</td></tr>
+</tbody></table></div>
+<p class="gap">There are differences from an ordinary map, too.</p>
+<ul>
+<li><b>A missing or duplicate key is caught before the program runs.</b></li>
+<li><b>Values get created and cleaned up.</b> <code>MemFs</code> creates an empty file store when it enters <code>provide</code>, and cleans it up when the block ends.</li>
+<li><b>You can also write an implementation that wraps the previous value.</b> A <code>layer</code> that writes the same capability in its own <code>needs</code> doesn't replace the previous one — it calls it and adds to it. We'll try that in the next section.</li>
+</ul>
+
+<h2>Wrap the original implementation and add to it</h2>
+<p>Say we want to add "!!" to the end of a greeting. We won't rewrite either the original <code>Plain</code> or the caller, <code>welcome</code>.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">service</span> <span class="hl-t">Greeter</span> { <span class="hl-k">fn</span> <span class="hl-f">greet</span>(name: <span class="hl-t">str</span>) -&gt; <span class="hl-t">str</span>; }
+
+<span class="hl-k">pub</span> <span class="hl-k">layer</span> <span class="hl-t">Greeter</span>.<span class="hl-t">Plain</span>: <span class="hl-t">Greeter</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">greet</span>(name: <span class="hl-t">str</span>) -&gt; <span class="hl-t">str</span> { <span class="hl-s">"</span><span class="hl-s">hi $name</span><span class="hl-s">"</span> }
+}
+
+<span class="hl-c">// call the original implementation, and add "!!"
+</span><span class="hl-k">pub</span> <span class="hl-k">layer</span> <span class="hl-t">Greeter</span>.<span class="hl-t">Loud</span>: <span class="hl-t">Greeter</span> <span class="hl-k">needs</span> { <span class="hl-t">Greeter</span> } {
+    <span class="hl-k">fn</span> <span class="hl-f">greet</span>(name: <span class="hl-t">str</span>) -&gt; <span class="hl-t">str</span> { <span class="hl-s">"</span><span class="hl-s">${Greeter.greet(name)}!!</span><span class="hl-s">"</span> }
+}
+
+<span class="hl-c">// call the original implementation, and wrap it in brackets
+</span><span class="hl-k">pub</span> <span class="hl-k">layer</span> <span class="hl-t">Greeter</span>.<span class="hl-t">Quoted</span>: <span class="hl-t">Greeter</span> <span class="hl-k">needs</span> { <span class="hl-t">Greeter</span> } {
+    <span class="hl-k">fn</span> <span class="hl-f">greet</span>(name: <span class="hl-t">str</span>) -&gt; <span class="hl-t">str</span> { <span class="hl-s">"</span><span class="hl-s">[${Greeter.greet(name)}]</span><span class="hl-s">"</span> }
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">welcome</span>() -&gt; <span class="hl-t">str</span> <span class="hl-k">needs</span> { <span class="hl-t">Greeter</span> } { <span class="hl-t">Greeter</span>.greet(<span class="hl-s">"</span><span class="hl-s">ann</span><span class="hl-s">"</span>) }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">stack wrapping implementations</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { <span class="hl-t">Greeter</span>.<span class="hl-t">Plain</span> } { <span class="hl-k">assert</span> welcome() == <span class="hl-s">"</span><span class="hl-s">hi ann</span><span class="hl-s">"</span> }
+    <span class="hl-k">provide</span> { <span class="hl-t">Greeter</span>.<span class="hl-t">Plain</span>, <span class="hl-t">Greeter</span>.<span class="hl-t">Loud</span> } { <span class="hl-k">assert</span> welcome() == <span class="hl-s">"</span><span class="hl-s">hi ann!!</span><span class="hl-s">"</span> }
+    <span class="hl-k">provide</span> { <span class="hl-t">Greeter</span>.<span class="hl-t">Plain</span>, <span class="hl-t">Greeter</span>.<span class="hl-t">Loud</span>, <span class="hl-t">Greeter</span>.<span class="hl-t">Quoted</span> } { <span class="hl-k">assert</span> welcome() == <span class="hl-s">"</span><span class="hl-s">[hi ann!!]</span><span class="hl-s">"</span> }
+    <span class="hl-k">provide</span> { <span class="hl-t">Greeter</span>.<span class="hl-t">Plain</span>, <span class="hl-t">Greeter</span>.<span class="hl-t">Quoted</span>, <span class="hl-t">Greeter</span>.<span class="hl-t">Loud</span> } { <span class="hl-k">assert</span> welcome() == <span class="hl-s">"</span><span class="hl-s">[hi ann]!!</span><span class="hl-s">"</span> }
+}</pre>
+<p class="gap"><code>Loud</code> writes <code>needs { Greeter }</code>, while itself being an implementation of <code>Greeter</code>. The <code>Greeter.greet</code> it calls inside reaches the implementation just before it.</p>
+<div class="scroll"><table><thead><tr><th>What you pass</th><th>Result</th><th>Call order</th></tr></thead><tbody>
+<tr><td><code>Plain</code></td><td><code>hi ann</code></td><td>Plain</td></tr>
+<tr><td><code>Plain, Loud</code></td><td><code>hi ann!!</code></td><td>Loud → Plain</td></tr>
+<tr><td><code>Plain, Loud, Quoted</code></td><td><code>[hi ann!!]</code></td><td>Quoted → Loud → Plain</td></tr>
+<tr><td><code>Plain, Quoted, Loud</code></td><td><code>[hi ann]!!</code></td><td>Loud → Quoted → Plain</td></tr>
+</tbody></table></div>
+<p class="gap">Among wrappers, <b>the one written later is the outer one</b>. The original implementation (<code>Plain</code>) is always innermost, wherever it's written. Pass <code>Loud</code> alone, and it has nothing to wrap, so it's an error before the program even runs.</p>
+<pre class="err">missing_provider: layer `hello.Greeter.Loud` needs `hello.Greeter`, which nothing provides here</pre>
+<p class="gap">This shape suits adding things later, like logging calls or caching results.</p>
+
+<h2>An ordinary function can't grant itself the real thing</h2>
+<p><code>demo</code> has no <code>needs</code>. It has already set up the fake inside, so it never touches the outside world. So could it sneak in a touch of the real file by setting up the real thing the same way?</p>
+<div class="two"><pre><span class="hl-k">fn</span> <span class="hl-f">hidden</span>() -&gt; <span class="hl-t">str</span> {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Host</span> } { greet() }
+}</pre><pre class="err">service_wiring: `std.sys.Host` is the whole machine, and only a program root grants it</pre></div>
+<p class="gap">No. Only <code>main</code> and tests can pass the whole real set (functions called from C are an exception).</p>
+
+<h2>caps: a limit per package</h2>
+<p><code>needs</code> can be freely expanded by whoever writes the code. A package you pulled in might suddenly start making network calls in an update. So the side that uses it sets a ceiling with <code>caps</code> in <code>package.blood</code>. This isn't a sandbox for containing malicious code (<a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">the maintainers' own explanation</a>). Inside your own workspace, a capability the caller passed in can be used even if it's not in <code>caps</code>. For a package pulled in from outside, though, the capabilities its functions require are also subject to permission.</p>
+<pre><span class="hl-t">Dep</span> { name: <span class="hl-s">"</span><span class="hl-s">http</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span>, caps: [.<span class="hl-t">Clock</span>, .<span class="hl-t">Fs</span>, .<span class="hl-t">Net</span>, .<span class="hl-t">Process</span>, .<span class="hl-t">Random</span>, .<span class="hl-t">Scheduler</span>] }</pre>
+<div class="scroll gap"><table><thead><tr><th></th><th>What it answers</th><th>Who writes it</th><th>Unit</th></tr></thead><tbody>
+<tr><td><code>needs</code></td><td>What's needed</td><td>The function's author</td><td>Function</td></tr>
+<tr><td><code>caps</code></td><td>How far it's allowed to go</td><td>The package's user, or its author</td><td>Package</td></tr>
+</tbody></table></div>
+<p class="gap">You can set this on your own package too. Set this example to <code>caps: [.Stdio]</code>, and screen output is allowed but files aren't, so <code>blood check</code> stopped it.</p>
+<pre class="err">cannot provide `std.sys.SystemFs`: package does not declare capability `.Fs`</pre>
+
+<aside class="col"><h3>Aside: how far the word "effect" reaches</h3>
+<p>Functional languages like Koka and OCaml 5 have <b>algebraic effects</b> and their handlers: a mechanism that can pause processing partway through, hand control to an outer scope, and resume it later. Blood's <code>provide</code> swaps implementations; I found no mention of resuming in the bundled guide.</p>
+<ul>
+<li><code>needs</code> is a mechanism for tracking effects in the type.</li>
+<li><code>provide</code> is close to dependency injection (DI: passing in the parts a function uses from outside). Unlike a DI container that looks up parts at runtime, the parts a function needs show up in the declaration not just of the function that uses them directly, but of every function that calls it (except for whatever got supplied by a <code>provide</code> along the way).</li>
+<li>Failure is written separately, in <code>fails { … }</code>.</li>
+</ul>
+</aside>
+
+<h2>What doesn't show up in the declaration</h2>
+<ul>
+<li><code>std.perf.now_ns()</code> reads the clock, but doesn't need <code>.Clock</code> permission. <code>dbg</code> prints to the screen, but doesn't need <code>.Stdio</code> permission.</li>
+<li>The compiler can't see inside code written in C or similar languages. Whether to allow it is decided per package with <code>allow_ffi</code>. Once allowed, that code can do anything the whole program can.</li>
+<li>Rewriting an argument is marked with <code>mut</code>, not <code>needs</code>.</li>
+<li>Omit <code>caps</code> in your own package, and everything is allowed. For a package pulled in from outside it's the opposite: anything not explicitly allowed is an error (see "<a href="blood-packages.html">External packages</a>").</li>
+</ul>
+<p class="sub gap">I checked, tested, and ran the code in this chapter with Blood 0.0.23, and I actually triggered the errors shown. Some error text has been trimmed. The spec descriptions follow the bundled <code>blood guide effects</code> and <code>blood guide packages</code>. The <code>Greeter</code> example is close to one in the <a href="https://github.com/anomalyco/blood/blob/v0.0.23/skills/blood/references/language.md">official language reference</a> (MIT License). Koka is covered in its <a href="https://koka-lang.github.io/koka/doc/book.html">official book</a>, OCaml in its <a href="https://ocaml.org/manual/5.3/effects.html">official manual</a>.</p>
+</main></body></html>

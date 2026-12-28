@@ -190,7 +190,7 @@ def build(manifest_path: Path, out_path: Path) -> None:
     initial = manifest.get("initial", "home")
 
     shell = f"""<!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8">
+<html lang="{manifest.get("lang", "ja")}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{H.escape(manifest["title"])}</title>
 <style>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refinement types: what they can do</title>
+<style>
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.col{margin:32px 0 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col h4{font-size:1rem;margin:22px 0 6px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style>
+</head>
+<body><main>
+<h1>Refinement types: what they can do</h1>
+<p class="sub">A summary based on running Blood 0.0.23 and the official docs.</p>
+
+<h2>What we want to do</h2>
+<p>We want to compute a discounted price. The discount rate should be 0-100%, but if we take it as a plain integer, nothing stops someone from passing 150.</p>
+<div class="two">
+<div class="card ng"><h3>Taking a plain integer</h3><pre><span class="hl-k">fn</span> <span class="hl-f">discount</span>(price: <span class="hl-t">u64</span>, percent: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> {
+    price - price * percent / <span class="hl-n">100</span>
+}</pre><p style="margin:10px 0 0"><code>discount(1000, 150)</code> makes the result negative, which doesn't fit in <code>u64</code>, so <b>it stops at runtime</b>.</p></div>
+<div class="card ok"><h3>Accepting only values up to 100, through a type</h3><pre><span class="hl-k">type</span> <span class="hl-t">Percent</span> = <span class="hl-t">u64</span> <span class="hl-k">where</span> self &lt;= <span class="hl-n">100</span>
+
+<span class="hl-k">fn</span> <span class="hl-f">discount</span>(price: <span class="hl-t">u64</span>, percent: <span class="hl-t">Percent</span>) -&gt; <span class="hl-t">u64</span> {
+    price - price * percent / <span class="hl-n">100</span>
+}</pre><p style="margin:10px 0 0"><code>discount(1000, 150)</code> is <b>a compile error, before it ever runs</b>.</p></div>
+</div>
+<p style="margin-top:14px">A type like <code>Percent</code>, restricted to "only values that satisfy this condition," is a refinement type. In Japanese this is also called 篩型 (furui-gata, "sieve type"). It removes the need to re-check the range inside the function; mistakes are caught on the caller's side instead.</p>
+
+<h2>Checking happens at one of two times</h2>
+<div class="two">
+<div class="card ok"><h3>Proved before running</h3><p>A contiguous range on an unsigned integer. You can pass it without writing a conversion.</p><pre><span class="hl-k">if</span> n &lt;= <span class="hl-n">100</span> {
+    discount(<span class="hl-n">1000</span>, n)
+}</pre></div>
+<div class="card run"><h3>Checked at runtime</h3><p>Any other condition. You build a value of the type by passing a check.</p><pre><span class="hl-t">Percent</span>(n)          <span class="hl-c">// stops if it fails
+</span><span class="hl-t">Percent</span>.check(n)    <span class="hl-c">// .None if it fails</span></pre></div>
+</div>
+<p style="margin-top:14px">Either way, <b>passing an unchecked value is a compile error</b>. Forgetting the check is caught before running. The exception, covered below, is writing a number literal directly into a <code>let</code> with a type annotation.</p>
+
+<h2>What conditions you can write</h2>
+<div class="scroll"><table>
+<thead><tr><th>Underlying type</th><th>Example condition</th><th>Checking a variable's value</th></tr></thead>
+<tbody>
+<tr><td>Unsigned integer</td><td><code>self &lt;= 100</code></td><td><span class="tag ok">Before running</span></td></tr>
+<tr><td>Signed integer</td><td><code>self &gt;= -50 &amp;&amp; self &lt;= 60</code></td><td><span class="tag run">At runtime</span></td></tr>
+<tr><td>Float</td><td><code>self &gt;= 0.0 &amp;&amp; self &lt;= 1.0</code></td><td><span class="tag run">At runtime</span></td></tr>
+<tr><td>A non-range condition</td><td><code>self % 2 == 0</code></td><td><span class="tag run">At runtime</span></td></tr>
+<tr><td>A range with a gap</td><td><code>self &lt; 10 || self &gt; 20</code></td><td><span class="tag run">At runtime</span></td></tr>
+<tr><td>String</td><td><code>is_ja(self)</code></td><td><span class="tag run">At runtime</span></td></tr>
+</tbody></table></div>
+<p class="sub" style="margin-top:12px">For an even-number type like <code>Even</code>, or for signed types, passing a number literal directly, as in <code>f(4)</code>, is still an error. Putting it in a <code>let</code> with a type annotation, as in <code>let e: Even = 4</code>, does work, but the check happens at runtime: <code>let e: Even = 3</code> stops when it runs. <code>.check</code> isn't supported for strings.</p>
+
+<h2>Ranges are tracked through arithmetic</h2>
+<p>You can pass something to <code>Percent</code> when its band stays inside the dashed line (100).</p>
+<div class="bars">
+<div class="row scale"><span>Value passed</span><div class="track"><b style="left:0">0</b><b style="left:50%">100</b><b style="left:100%">200</b></div><span>Result</span></div>
+<div class="row ok"><span><code>n</code> (<code>n &lt;= 50</code>)</span><div class="track"><i style="width:25%"></i></div><span class="tag">OK</span></div>
+<div class="row ok"><span><code>a + b</code> (both at most 50)</span><div class="track"><i style="width:50%"></i></div><span class="tag">OK</span></div>
+<div class="row ok"><span><code>a / 2</code> (<code>a &lt;= 200</code>)</span><div class="track"><i style="width:50%"></i></div><span class="tag">OK</span></div>
+<div class="row ok"><span><code>a % 101</code></span><div class="track"><i style="width:50%"></i></div><span class="tag">OK</span></div>
+<div class="row ok"><span><code>100 - a</code> (<code>a &lt;= 100</code>)</span><div class="track"><i style="width:50%"></i></div><span class="tag">OK</span></div>
+<div class="row ng"><span><code>p + 1</code> (<code>p</code> is a Percent)</span><div class="track"><i style="left:.5%;width:50%"></i></div><span class="tag">Error</span></div>
+<div class="row ng"><span><code>n</code> (<code>n &lt;= 200</code>)</span><div class="track"><i style="width:100%"></i></div><span class="tag">Error</span></div>
+</div>
+<p class="sub" style="margin-top:12px"><code>p + 1</code> can reach 101 at most, one over the limit.</p>
+
+<aside class="col"><h3>Aside: Can "a Japanese-only string" be proved?</h3>
+<p>I wanted a function that takes a name to accept only Japanese strings. Since conditions can be attached to strings too, <b>I did get as far as making the type</b>.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">type</span> <span class="hl-t">Ja</span> = <span class="hl-t">str</span> <span class="hl-k">where</span> is_ja(self)     <span class="hl-c">// is_ja is a function we wrote that checks whether every character is Japanese
+</span>
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">greet</span>(name: <span class="hl-t">Ja</span>) -&gt; <span class="hl-t">str</span> { … }</pre>
+<p style="margin-top:14px">What we hoped for was something like <code>Percent</code>: a case that's obvious on sight, judged before running. <b>The ordinary way of passing a value didn't work</b>.</p>
+<div class="scroll"><table><thead><tr><th>What we wrote</th><th>Expectation</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>greet("花子")</code></td><td>Should pass; it's Japanese</td><td><span class="tag ng">Error</span> can't be proved to satisfy the condition</td></tr>
+<tr><td><code>if is_ja(s) { greet(s) }</code></td><td>Should pass; it's already checked</td><td><span class="tag ng">Error</span> checking with our own function isn't used as proof</td></tr>
+<tr><td><code>Ja.check(s)</code></td><td>Should return <code>.None</code> if it doesn't match</td><td><span class="tag ng">Error</span> not supported for strings</td></tr>
+<tr><td><code>Ja("hello")</code></td><td>Should be rejected before running</td><td><span class="tag run">Stops at runtime</span></td></tr>
+</tbody></table></div>
+<h4>The function used in a condition has limits too</h4>
+<p>If the function that checks the condition never finishes, there's no way to decide whether the value matches the type. So Blood only allows functions in a <code>where</code> clause that the compiler can confirm will <b>always run to completion and return an answer</b>. A loop is allowed only when its number of iterations is fixed before it starts.</p>
+<div class="scroll"><table><thead><tr><th>How the loop is written</th><th>Result</th><th>Reason</th></tr></thead><tbody>
+<tr><td><code>for i in 0..s.len()</code></td><td><span class="tag ok">OK</span></td><td>The count is fixed before the loop starts</td></tr>
+<tr><td><code>while i &lt; s.len()</code></td><td><span class="tag ng">Error</span></td><td>The compiler can't tell it always terminates</td></tr>
+<tr><td><code>for c in s.chars()</code></td><td><span class="tag ng">Error</span></td><td>Same reason: a form that pulls characters out one at a time isn't among the allowed shapes</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px">Looking at them, a person can see that all of these terminate. Even so, the third one, <code>s.chars()</code>, can't be used. So we rewrote it in the first form, indexing by number. In that form, what you read is bytes, not characters. Hiragana, katakana, and most kanji are 3 bytes per character in UTF-8, so <b>we read 3 bytes at a time and assembled them into a character</b>.</p>
+<h4>Using const resolves it before running</h4>
+<p>A <code>const</code> value is computed during compilation, and the condition check runs along with it. For a string whose contents are fixed, this let us check it before running.</p>
+<pre><span class="hl-k">const</span> <span class="hl-t">HANAKO</span>: <span class="hl-t">Ja</span> = <span class="hl-t">Ja</span>(<span class="hl-s">"</span><span class="hl-s">花子</span><span class="hl-s">"</span>)    <span class="hl-c">// OK. You can pass it as greet(HANAKO)
+</span><span class="hl-k">const</span> <span class="hl-t">X</span>: <span class="hl-t">Ja</span> = <span class="hl-t">Ja</span>(<span class="hl-s">"</span><span class="hl-s">hello</span><span class="hl-s">"</span>)        <span class="hl-c">// compile error</span></pre>
+<p style="margin-top:14px">An ordinary expression can't be proved this way because the compiler only tracks ranges; it doesn't actually run the function. Knowing that a function always terminates is a different matter from knowing it evaluates to <code>true</code> for this value. See "<a href="blood-const.html">Compile-time computation</a>" for more.</p>
+<h4>Check an input string once, at the entry point</h4>
+<p>A string a user types in doesn't exist during compilation. So we made a single function that checks it and builds a <code>Ja</code>.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">to_ja</span>(s: <span class="hl-t">str</span>) -&gt; <span class="hl-t">Ja</span> <span class="hl-k">fails</span> { <span class="hl-t">NotJapanese</span> } {
+    <span class="hl-k">if</span> !is_ja(s) { <span class="hl-k">fail</span> <span class="hl-t">NotJapanese</span> {} }
+    <span class="hl-t">Ja</span>(s.clone())
+}
+
+greet(to_ja(<span class="hl-s">"</span><span class="hl-s">花子</span><span class="hl-s">"</span>)?)     <span class="hl-c">// OK
+</span>greet(to_ja(<span class="hl-s">"</span><span class="hl-s">hello</span><span class="hl-s">"</span>)?)    <span class="hl-c">// fails with NotJapanese</span></pre>
+<p style="margin-top:14px">The check happens at runtime. Still, <b>forgetting the check is a compile error</b>, so there's no need to re-check inside <code>greet</code>. What you get isn't "proof that it's Japanese," but "a mark that it passed the check."</p>
+<p>How reliable that mark is depends on how correct <code>is_ja</code> is. With the range used here (<code>0x3041</code> to <code>0x9FFF</code>), "佐々木" is judged not to be Japanese, because "々" falls outside the range. Conversely, the Hangul letter "ㄱ" falls inside the range, so it passes. This is a simplified check for illustration, not something fit for real use.</p>
+<p>On the other hand, if you handle characters one at a time as numbers (unsigned integers), you can write <code>type JaChar = u32 where self &gt;= 0x3041 &amp;&amp; self &lt;= 0x9FFF</code>, and after checking it with <code>if</code> you can pass it straight through. Whether the proof works turned out to depend not on what the condition means, but mainly on <b>whether it's a contiguous range of integers</b>. Even so, a range can still fail to be proved depending on how it's written or the path the computation takes. With <code>const</code>, this limitation doesn't apply.</p>
+</aside>
+
+<h2>Where it can be used, and what it can't do</h2>
+<div class="two">
+<div class="card ok"><h3>Where it can be used</h3><ul>
+<li>Arguments and return values</li><li>Struct fields</li><li><code>Vec</code> elements</li><li>Used directly in arithmetic, as the underlying type (<code>u64</code>, etc.)</li><li>Passed to another refinement type whose range it fits inside</li></ul></div>
+<div class="card ng"><h3>What it can't do</h3><ul>
+<li>A condition that depends on another value (like <code>self &lt; n</code>)</li>
+<li>Inferring from a relation between variables: even with <code>a &lt; b &amp;&amp; b &lt;= 100</code>, <code>a</code> isn't proved to be at most 100</li>
+<li>An <code>if</code> on a condition that's been stored in a variable first</li>
+<li>Proving the range of <code>i</code> in <code>for i in 0..100</code></li>
+<li>Proving "not zero" from <code>n != 0</code>; <code>n &gt; 0</code> does work</li>
+<li>A loop inside the condition that can't be confirmed to always terminate</li></ul></div>
+</div>
+
+<h2>Where it fits well</h2>
+<p>Values like percentages, months, or counts: <b>unsigned integers with an upper or lower bound</b>. Every refinement type we found in the standard library and official packages was an unsigned integer too. That said, some are written in a form, like <code>self != 0</code>, where proving it with <code>if</code> doesn't work.</p>
+<pre><span class="hl-k">type</span> std.<span class="hl-t">NonZeroU64</span> = <span class="hl-t">u64</span> <span class="hl-k">where</span> self != <span class="hl-n">0</span>
+<span class="hl-k">type</span> std.time.<span class="hl-t">Month</span> = <span class="hl-t">u8</span>  <span class="hl-k">where</span> self &gt;= <span class="hl-n">1</span> &amp;&amp; self &lt;= <span class="hl-n">12</span>
+<span class="hl-k">type</span> std.time.<span class="hl-t">Hour</span>  = <span class="hl-t">u8</span>  <span class="hl-k">where</span> self &lt; <span class="hl-n">24</span></pre>
+
+<h2>How it differs from similar features</h2>
+<div class="scroll"><table>
+<thead><tr><th>Feature</th><th>What the condition attaches to</th><th>When it's checked</th></tr></thead>
+<tbody>
+<tr><td><code>where</code></td><td>A type, when you reuse the same condition repeatedly</td><td>Before running for unsigned integer ranges, at runtime otherwise</td></tr>
+<tr><td><code>requires</code> / <code>ensures</code></td><td>A function, when you write a relation between its arguments</td><td>Mostly at runtime</td></tr>
+</tbody></table></div>
+<p class="sub" style="margin-top:12px">Tools like Liquid Haskell use an automated proof tool called an SMT solver to prove even relations between variables. I found no sign of an SMT solver in Blood's docs or executables. I didn't check the compiler's source.</p>
+</main></body></html>

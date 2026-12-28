@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Blood differs from Rust</title>
+<style>
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--read:#1f5fd0;--read-b:#e6eefc;--edit:#96590a;--edit-b:#fbefd9;--take:#0b7a5c;--take-b:#dcf2ea}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--read:#82aefc;--read-b:#1b2f52;--edit:#f0b860;--edit-b:#3d2e14;--take:#5fcfa9;--take-b:#143a30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:36px 20px 64px}
+h1{font-size:1.7rem;line-height:1.4;margin:0 0 8px}
+p{margin:0 0 20px;color:var(--sub);max-width:46em}
+code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.92em;white-space:nowrap}
+.pre{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 32px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:20px}
+.note{font-size:.86rem;margin:10px 0 0}
+h2{font-size:1.05rem;margin:0 0 10px}
+.pre>div{overflow-x:auto}
+svg{width:100%;max-width:420px}
+svg text{fill:var(--ink);font-size:13px}
+svg .n,svg .ch{font:700 15px ui-monospace,Menlo,monospace}
+svg .v{fill:var(--read)}
+svg rect{fill:var(--panel);stroke:var(--line)}
+svg rect.in{fill:var(--read-b);stroke:var(--read)}
+.own,.see{fill:none;stroke:var(--ink);stroke-width:2}.see{stroke:var(--read)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{text-align:left;padding:12px 16px;border-top:1px solid var(--line);vertical-align:middle}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+tbody th{vertical-align:top;font-weight:400;background:var(--b);border-left:6px solid var(--c)}
+tbody tr:first-child>*{border-top:2px solid var(--c)}
+.k{display:block;font-weight:700;color:var(--c);font-size:1.05rem;margin-bottom:8px}
+.k small,td small{font-size:.82rem;font-weight:600}
+td small{color:var(--sub);font-weight:400}
+.d{display:grid;grid-template-columns:3.4em auto;gap:4px 8px;align-items:baseline}
+.d span{color:var(--sub);font-size:.82rem}
+.read{--c:var(--read);--b:var(--read-b)}.edit{--c:var(--edit);--b:var(--edit-b)}.take{--c:var(--take);--b:var(--take-b)}
+b{color:var(--c)}
+
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:0 0 20px}
+.ways>div{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:14px 16px}
+.ways>div>span{display:block;margin-top:8px;font-size:.94rem}
+main>h2{font-size:1.2rem;margin:32px 0 8px}
+/* highlight the Blood column */
+.scroll:not(.plain) tr>:last-child{background:#fae6ea;border-left:2px solid #a3213a;border-right:2px solid #a3213a}
+.scroll:not(.plain) thead tr>:last-child{background:#a3213a;color:#fff;font-weight:700}
+.scroll:not(.plain) tbody tr>:last-child code{font-size:1.02em;font-weight:600}
+.scroll:not(.plain) tbody tr>:last-child code b{font-weight:800}
+@media(prefers-color-scheme:dark){.scroll:not(.plain) tr>:last-child{background:#3a1c25;border-color:#ff93a6}.scroll:not(.plain) thead tr>:last-child{background:#ff93a6;color:#2a1018}}
+
+main h3{font-size:1.05rem;margin:0 0 10px}main>h2{margin-top:44px}ul{padding-left:1.4em;color:var(--sub);max-width:46em}
+b.in{color:var(--ink)}p.gap,.pair+p,.scroll+p{margin-top:16px}
+tbody:not([class]) tr:first-child>*{border-top:1px solid var(--line)}
+pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;font:13.5px/1.65 ui-monospace,"SF Mono",Menlo,monospace}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.pair>div{min-width:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.pair b{display:block;padding:5px 14px;color:var(--ink);background:var(--line)}.pair pre{border:0;border-radius:0}
+.pair .bd{border-color:#a3213a}.pair .bd b{background:#a3213a;color:#fff}
+@media(prefers-color-scheme:dark){.pair .bd{border-color:#ff93a6}.pair .bd b{background:#ff93a6;color:#2a1018}}
+.col{margin:22px 0;padding:14px 18px 6px;background:var(--take-b);border-left:6px solid var(--take);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col p,.col li{color:var(--ink)}.col .scroll{margin:0 0 14px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style>
+</head>
+<body><main>
+<h1>How Blood differs from Rust</h1>
+<h2>The relationship between Rust and Blood</h2>
+<p>Rust and Blood aim at similar things. Neither uses a garbage collector (GC) to clean up memory that is no longer needed; instead, the compiler checks ownership and borrowing in both. They aren't equally strong, though. <a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">The developers write</a> that Blood 0.0.23's ownership check has gaps and can let unsafe programs through.</p>
+<p>This chapter looks at <b class="in">the differences when writing the same thing</b>, one at a time. There's a summary table at the end. Even without knowing Rust, you can read just the Blood column on the right.</p>
+<h2>1. Passing arguments</h2>
+<p>Let's take passing a string held in a variable to a function as the example. There are three ways to pass it. They differ in what the function may do with the string, and whether you can still use your own variable after calling it.</p>
+<div class="ways">
+<div class="read"><b class="k">Let it read</b><code>read(s)</code><span>Count the length, say. The contents don't change, and you can still use <code>s</code> afterward.</span></div>
+<div class="edit"><b class="k">Let it edit</b><code>edit(mut s)</code><span>Add a "!" at the end, say. <code>s</code> can still be used, but its contents have changed.</span></div>
+<div class="take"><b class="k">Give it away</b><code>take(move s)</code><span>It becomes the other side's. Using <code>s</code> after that is a compile error.</span></div>
+</div>
+<p>The above is Blood's way of writing it. The table below lines up how to write the same three ways in Rust. The way you write it also changes depending on whether what you pass is the whole string, part of it, or a literal you wrote directly.</p>
+<h3>How to read the table</h3>
+<p><code>read</code>, <code>edit</code>, <code>take</code> are function names made up for this explanation. <code>s</code> is the variable that owns the string, and <code>w</code> is a view (what Rust calls a slice) of part of <code>s</code>. The colored parts are the markers or conversions that decide how it's passed.</p>
+<section class="pre">
+<div><h3>Setup: how <code>s</code> and <code>w</code> are made</h3>
+<div class="d"><span>Rust</span><code>let <b class="edit">mut</b> s = String::from("hello world");</code><span></span><code>let w = &amp;s[0..5];</code><span>Blood</span><code>let s = "hello world"</code><span></span><code>let w = s[0..5]</code></div><p class="note">In Rust, <code>s</code> needs <code>mut</code> so it can be passed to <code>edit</code>. Blood's <code>let</code> is mutable from the start.</p></div>
+<svg viewBox="0 0 400 128" role="img" aria-label="s owns all of hello world, and w views its first 5 bytes, hello"><g id="cells"></g>
+<text x="4" y="24" class="n">s</text><text x="24" y="24">Owner. Holds the whole thing.</text><path d="M34 34H364" class="own"/>
+<path d="M34 88V96H184V88" class="see"/><text x="4" y="118" class="n v">w</text><text x="24" y="118">View. Only sees the first 5 bytes.</text></svg>
+</section>
+<div class="scroll"><table>
+<thead><tr><th>Function declaration</th><th>What's passed</th><th>Rust call</th><th>Blood call</th></tr></thead>
+<tbody class="read">
+<tr><th rowspan="3" scope="rowgroup"><span class="k">Borrow to read<small> (shared borrow)</small></span><div class="d"><span>Rust</span><code>fn read(s: <b>&amp;</b>str)</code><span>Blood</span><code>fn read(s: str)</code></div></th><td>Owner</td><td><code>read(<b>&amp;</b>s)</code></td><td><code>read(s)</code></td></tr>
+<tr><td>View<small> (slice)</small></td><td><code>read(w)</code></td><td><code>read(w)</code></td></tr>
+<tr><td>Literal</td><td><code>read("tea")</code></td><td><code>read("tea")</code></td></tr>
+</tbody>
+<tbody class="edit">
+<tr><th scope="rowgroup"><span class="k">Borrow to change<small> (mutable borrow)</small></span><div class="d"><span>Rust</span><code>fn edit(s: <b>&amp;mut</b> String)</code><span>Blood</span><code>fn edit(<b>mut</b> s: str)</code></div></th><td>Owner</td><td><code>edit(<b>&amp;mut</b> s)</code></td><td><code>edit(<b>mut</b> s)</code></td></tr>
+</tbody>
+<tbody class="take">
+<tr><th rowspan="3" scope="rowgroup"><span class="k">Take it<small> (move, taking ownership)</small></span><div class="d"><span>Rust</span><code>fn take(s: String)</code><span>Blood</span><code>fn take(<b>move</b> s: str)</code></div></th><td>Owner</td><td><code>take(s)</code></td><td><code>take(<b>move</b> s)</code></td></tr>
+<tr><td>View<small> (slice)</small></td><td><code>take(w<b>.to_string()</b>)</code></td><td><code>take(w<b>.clone()</b>)</code></td></tr>
+<tr><td>Literal</td><td><code>take("tea"<b>.to_string()</b>)</code></td><td><code>take("tea")</code></td></tr>
+</tbody>
+</table></div>
+
+<h3 style="margin-top:28px">What the table shows: the default choice differs</h3>
+<p>Of the three ways to pass something, <b class="in">which one you get when you add no marker</b> differs. Rust chooses to give it away; Blood chooses to lend it (a read-only borrow).</p>
+<div class="pair"><div class="rs"><b>Rust: give it away</b><pre><span class="hl-k">fn</span> <span class="hl-f">f</span>(s: <span class="hl-t">String</span>) { }
+
+f(s);
+<span class="hl-c">// after this, s can't be used</span></pre></div><div class="bd"><b>Blood: lend it</b><pre><span class="hl-k">fn</span> <span class="hl-f">f</span>(s: <span class="hl-t">str</span>) { }
+
+f(s)
+<span class="hl-c">// s can still be used after this</span></pre></div></div>
+<p>This is about passing an owner's variable as-is. In Rust too, something already borrowed (<code>w</code> in the table) can be passed without a marker.</p>
+<p>So the situation where you add a marker differs too. Rust adds <code>&amp;</code> when lending; Blood adds <code>move</code> when giving away.</p>
+<p>Variables differ in their default too. A variable made with just <code>let</code> can't be changed in Rust, but can be in Blood.</p>
+<div class="scroll"><table><thead><tr><th>With no marker</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>Argument</td><td>It moves (a <code>Copy</code> type is copied)</td><td>Borrowed read-only</td></tr>
+<tr><td>Variable</td><td>Can't be changed</td><td>Can be changed</td></tr>
+<tr><td>What you write to show it</td><td>Borrow <code>&amp;</code>, change <code>mut</code></td><td>Give away <code>move</code>, borrow and change <code>mut</code></td></tr>
+</tbody></table></div>
+<p>What you can change in Blood is <b class="in">what you own, and what you borrowed with <code>mut</code></b>. That includes <code>let</code> variables, the <code>i</code> in <code>for i in 0..n</code>, and <code>move</code> or <code>mut</code> arguments. The <code>x</code> in <code>for x in xs</code> is only borrowed, so to change it you write <code>for x in mut xs</code>. An argument with no marker is only borrowed, so you can't change it even for a number like <code>u64</code>.</p>
+<p>I haven't found a way to declare that a variable won't be changed. Writing <code>const n: u64 = 1</code> inside a function gave an error telling me to write it with <code>let</code>.</p>
+<p class="gap">What an argument means is decided by the function's declaration. For a function declared with <code>move</code>, calling it as <code>take(s)</code>, omitting it, also passes, and <code>s</code> moved. So that you can tell it moves just by looking at the call, the docs recommend writing <code>take(move s)</code>. Omitting <code>mut</code> at the call site is an error.</p>
+
+<aside class="col"><h3>Aside: change variables freely, share deliberately</h3>
+<p>The reasoning in this aside is my own interpretation, not the developers' explanation.</p>
+<p>I think a function changing its arguments is less common than just reading them. In Blood, <b class="in">writing nothing gives you a read-only borrow (a shared borrow)</b>. Borrowing means letting something use a value temporarily without changing who owns it. Since the more common case is the default, you don't even need a marker like Rust's <code>&amp;</code>.</p>
+<p>On the other hand, a variable can be changed with just <code>let</code>. People often say "avoid changing variables where you can" — is this really fine?</p>
+<p>Changing something tends to breed bugs when <b class="in">sharing and changing overlap</b> (shared mutable state). If another function or thread is looking at the same value, its contents change without your knowing. For a variable used only inside one function, you can see where it's changed just by reading that function.</p>
+<div class="scroll plain"><table><thead><tr><th>Situation</th><th>How to write it</th><th>What to keep in mind</th></tr></thead><tbody>
+<tr><td>A variable used only inside a function</td><td><code>let n: u64 = 0</code>, <code>n += 1</code></td><td>Fine to change. Keep the function short.</td></tr>
+<tr><td>Show it to a function (shared borrow)</td><td><code>read(v)</code></td><td>Start here. The other side can't change it.</td></tr>
+<tr><td>Let a function change it (mutable borrow)</td><td><code>edit(mut v)</code></td><td>When you write <code>mut</code>, ask whether you really need it. Often returning a new value is enough.</td></tr>
+<tr><td>Give it to a function (move ownership)</td><td><code>take(move v)</code></td><td>Use this when you're done with it. Even if the other side changes it, it doesn't affect you.</td></tr>
+<tr><td>Used between threads or tasks</td><td>Pass it to a channel with <code>move</code>, or guard it with <code>Mutex</code></td><td>First, consider whether you can pass it without sharing</td></tr>
+</tbody></table></div>
+<p><b class="in"><code>move</code> isn't a borrow; it's a way of passing something, ownership and all, that removes sharing itself</b>. After you pass it, using your own variable is a compile error. Since only the receiving side can touch the value, it can change it freely there without anyone else being surprised.</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">add</span>(<span class="hl-k">move</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
+    v.push(<span class="hl-n">9</span>)            <span class="hl-c">// it's been given to you, so you can change it without mut
+</span>    v
+}
+
+<span class="hl-k">let</span> b = add(<span class="hl-k">move</span> a)      <span class="hl-c">// after this, a can't be used</span></pre>
+<p style="margin-top:14px">You can tell the three ways apart by what each one gives up: sharing or changing.</p>
+<div class="scroll plain"><table><thead><tr><th>Way of passing</th><th>Sharing</th><th>The other side changing it</th><th>Why it's safe</th></tr></thead><tbody>
+<tr><td>Write nothing (shared borrow)</td><td>Yes. Any number of borrows at once is fine.</td><td>No</td><td>Because no one changes it while it's borrowed</td></tr>
+<tr><td><code>mut</code> (mutable borrow)</td><td>No. Only one borrow at a time.</td><td>Yes</td><td>Because nothing else can touch it during the borrow — though it's changed by the time you get it back</td></tr>
+<tr><td><code>move</code> (ownership transfer)</td><td>No. It's not a borrow either.</td><td>Yes</td><td>Because the original variable can't be used anymore</td></tr>
+</tbody></table></div>
+<p><code>mut</code> on a mutable borrow is a marker meaning "from here on, another function changes this value too." You write it both in the declaration and at the call site, so you can notice an unintended change. Forgetting it in the declaration gives <code>cannot_mutate_immutable_borrow</code>; forgetting it at the call site gives <code>convention_mismatch</code>. <code>move</code>, if it's in the declaration, passes even if you omit it at the call site, and moves silently. It's recommended to write it at the call site too, so a reader can tell it's being given away. What happens between threads is in <a href="blood-concurrency.html">Concurrency and channels</a>.</p>
+<p>Rust also prevents sharing and changing from overlapping, through its borrow rules. The difference is that Rust also requires a <code>let mut</code> marker for changing a variable. Blood narrowed that marker down to just passing things to functions.</p>
+</aside>
+
+<h2>2. Changing a variable</h2>
+<p>Blood's <code>let</code> is changeable from the start.</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">let</span> <span class="hl-k">mut</span> n: <span class="hl-t">u64</span> = <span class="hl-n">1</span>;
+n += <span class="hl-n">1</span>;</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">let</span> n: <span class="hl-t">u64</span> = <span class="hl-n">1</span>
+n += <span class="hl-n">1</span></pre></div></div>
+
+<h2>3. Putting it in another variable</h2>
+<p>The same-shaped code gives different results. The <code>!</code> in Rust's <code>vec!</code> or <code>assert!</code> marks a macro (something rewritten into other code at compile time). In Blood, you write <code>[1]</code> and <code>assert</code> instead.</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = <span class="hl-f">vec!</span>[<span class="hl-n">1</span>];
+<span class="hl-k">let</span> w = v;            <span class="hl-c">// v's contents move to w
+</span><span class="hl-f">assert!</span>(v.len() == w.len());  <span class="hl-c">// error: v can't be used</span></pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = [<span class="hl-n">1</span>]
+<span class="hl-k">let</span> w = v             <span class="hl-c">// read-only, so it's treated as a borrow
+</span><span class="hl-k">assert</span> v.len() == w.len()     <span class="hl-c">// passes</span></pre></div></div>
+<p>As far as I tested, how it's treated changes based on later use. If you change the example above with <code>w.push(2)</code>, <code>v</code>'s contents move to <code>w</code>, and using <code>v</code> afterward is an error. To always move it, write <code>let w = move v</code>.</p>
+
+<h2>4. The string type: why there's no String</h2>
+<p>Rust distinguishes between the owning <code>String</code> and the borrowed <code>&amp;str</code>. In Blood, you write both as <code>str</code>. Whether it's an owner isn't decided by the type's name, but by <code>move</code> or <code>view</code> and how the variable is used.</p>
+<div class="scroll"><table><thead><tr><th>What you want to do</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>Own a string</td><td><code>String</code></td><td><code>str</code></td></tr>
+<tr><td>Borrow and view a string</td><td><code>&amp;str</code></td><td><code>str</code> (<code>view str</code> when returning it still borrowed)</td></tr>
+<tr><td>Own a sequence</td><td><code>Vec&lt;T&gt;</code></td><td><code>Vec&lt;T&gt;</code></td></tr>
+<tr><td>Borrow and view a sequence</td><td><code>&amp;[T]</code></td><td><code>[T]</code></td></tr>
+</tbody></table></div>
+<p>Only <code>String</code> is missing; <b class="in"><code>Vec</code> is in Blood too</b>.</p>
+<h3>Why Rust has two</h3>
+<p>"Owning characters" and "viewing characters" can do different things. An owner can append to the end, and cleans up when it's done. The viewing side neither appends nor cleans up, but can point at just part of it without duplicating. Rust expresses this difference through the type's name (per the explanation in <a href="https://doc.rust-lang.org/book/ch04-03-slices.html">chapter 4</a> and <a href="https://doc.rust-lang.org/book/ch08-02-strings.html">chapter 8</a> of The Rust Programming Language).</p>
+<h3>Why one is enough in Blood</h3>
+<p>Blood has this difference too, but expresses it through how it's passed, not the type's name. Write nothing on an argument and you just borrow and read; write <code>move</code> and you receive it. So both a whole string and part of one can be received through the same <code>str</code> argument.</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">count</span>(s: <span class="hl-t">str</span>) -&gt; <span class="hl-t">u64</span> { s.len() }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">Both the whole and part of it can be passed</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> s = <span class="hl-s">"</span><span class="hl-s">hello world</span><span class="hl-s">"</span>
+    <span class="hl-k">assert</span> count(s) == <span class="hl-n">11</span>
+    <span class="hl-k">assert</span> count(s[<span class="hl-n">0</span>..<span class="hl-n">5</span>]) == <span class="hl-n">5</span>      <span class="hl-c">// part of it is also str
+</span>}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">Adding to part of it doesn't change the original</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> s = <span class="hl-s">"</span><span class="hl-s">hello world</span><span class="hl-s">"</span>
+    <span class="hl-k">let</span> w = s[<span class="hl-n">0</span>..<span class="hl-n">5</span>]
+    w.push(<span class="hl-s">"</span><span class="hl-s">!</span><span class="hl-s">"</span>)
+    <span class="hl-k">assert</span> w == <span class="hl-s">"</span><span class="hl-s">hello!</span><span class="hl-s">"</span>
+    <span class="hl-k">assert</span> s == <span class="hl-s">"</span><span class="hl-s">hello world</span><span class="hl-s">"</span>
+}</pre>
+<p style="margin-top:14px">In the second test, appending to <code>w</code>, which held part of the string, duplicated <code>w</code> (the same held in a 40-byte test too). The original <code>s</code> can still be used as-is. With <code>let w = s</code> holding the whole thing, appending instead makes <code>s</code> unusable (same as in 3). The official docs say duplicating is something you write with <code>.clone()</code>, so I can't tell whether this behavior is intended.</p>
+<h3 style="margin-top:22px">Sequences still have two types</h3>
+<p>Part of a sequence, <code>v[0..2]</code>, has the type <code>[u64]</code>, and passing it to a <code>Vec&lt;u64&gt;</code> argument gives <code>type_mismatch</code>. For a read-only function, making the argument <code>[u64]</code> lets you pass both the whole <code>Vec</code> and part of one.</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">total</span>(v: [<span class="hl-t">u64</span>]) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">let</span> n = <span class="hl-n">0</span>
+    <span class="hl-k">for</span> x <span class="hl-k">in</span> v { n += x }
+    n
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">Both the whole Vec and part of one can be passed</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = [<span class="hl-n">1</span>, <span class="hl-n">2</span>, <span class="hl-n">3</span>]
+    <span class="hl-k">assert</span> total(v) == <span class="hl-n">6</span>
+    <span class="hl-k">assert</span> total(v[<span class="hl-n">0</span>..<span class="hl-n">2</span>]) == <span class="hl-n">3</span>
+}</pre>
+<p style="margin-top:14px">The absence of <code>String</code> is in the official docs (<code>blood guide traps</code>), but I haven't found the reason for it. The reason given here is my own interpretation based on the behavior I tried.</p>
+
+<h2>5. Returning a borrowed value</h2>
+<p>Returns whichever of two strings is longer. What's returned isn't a duplicate, but a view of the original string.</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">fn</span> <span class="hl-f">longest</span>&lt;'a&gt;(a: <span class="hl-k">&amp;</span>'a <span class="hl-t">str</span>, b: <span class="hl-k">&amp;</span>'a <span class="hl-t">str</span>) -&gt; <span class="hl-k">&amp;</span>'a <span class="hl-t">str</span> {
+    <span class="hl-k">if</span> a.len() &gt; b.len() { a } <span class="hl-k">else</span> { b }
+}</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">fn</span> <span class="hl-f">longest</span>(a: <span class="hl-t">str</span>, b: <span class="hl-t">str</span>) -&gt; <span class="hl-k">view</span> <span class="hl-t">str</span> {
+    <span class="hl-k">if</span> a.len() &gt; b.len() { a } <span class="hl-k">else</span> { b }
+}</pre></div></div>
+<p>Rust's <code>'a</code> is a marker meaning "the returned value can only be used while both <code>a</code> and <code>b</code> are still around." It can't be omitted in this example. In Blood, just writing <code>view</code> was enough. There's also a way to write <code>from { a, b }</code>, naming where it's borrowed from.</p>
+
+<h2>6. Reporting failure</h2>
+<p>Converts a string to a number. An empty string is a failure I define myself; a string that can't be parsed as a number is a standard failure.</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">use</span> std::num::<span class="hl-t">ParseIntError</span>;
+
+<span class="hl-k">enum</span> <span class="hl-t">LoadError</span> { <span class="hl-t">Empty</span>, <span class="hl-t">Number</span>(<span class="hl-t">ParseIntError</span>) }
+
+<span class="hl-k">impl</span> <span class="hl-t">From</span>&lt;<span class="hl-t">ParseIntError</span>&gt; <span class="hl-k">for</span> <span class="hl-t">LoadError</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">from</span>(e: <span class="hl-t">ParseIntError</span>) -&gt; <span class="hl-t">Self</span> { <span class="hl-t">LoadError</span>::<span class="hl-t">Number</span>(e) }
+}
+
+<span class="hl-k">fn</span> <span class="hl-f">parse</span>(s: <span class="hl-k">&amp;</span><span class="hl-t">str</span>) -&gt; <span class="hl-t">Result</span>&lt;<span class="hl-t">u64</span>, <span class="hl-t">LoadError</span>&gt; {
+    <span class="hl-k">if</span> s.is_empty() { <span class="hl-k">return</span> <span class="hl-t">Err</span>(<span class="hl-t">LoadError</span>::<span class="hl-t">Empty</span>) }
+    <span class="hl-t">Ok</span>(s.parse::&lt;<span class="hl-t">u64</span>&gt;()?)
+}</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">LoadError</span> { <span class="hl-t">Empty</span> }
+
+<span class="hl-k">fn</span> <span class="hl-f">parse</span>(s: <span class="hl-t">str</span>) -&gt; <span class="hl-t">u64</span>
+    <span class="hl-k">fails</span> { <span class="hl-t">LoadError</span>, std.<span class="hl-t">Malformed</span>, std.<span class="hl-t">Overflow</span> } {
+    <span class="hl-k">if</span> s.is_empty() { <span class="hl-k">fail</span> .<span class="hl-t">Empty</span> }
+    std.num.parse_u64(s)?
+}</pre></div></div>
+<p>Rust's return value can only hold one error type, so you prepare a type and a conversion that combine your own failure and the standard one (there are external libraries that cut down the work). Blood just lists the possible failures as they are. In both, adding <code>?</code> to the call passes the failure up to the caller.</p>
+
+<h2>7. Touching the screen or a file</h2>
+<p>A function that prints characters to the screen.</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">use</span> std::io::{self, <span class="hl-t">Write</span>};
+
+<span class="hl-k">fn</span> <span class="hl-f">save</span>(s: <span class="hl-k">&amp;</span><span class="hl-t">str</span>) -&gt; io::<span class="hl-t">Result</span>&lt;()&gt; {
+    io::stdout().write_all(s.as_bytes())
+}</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">fn</span> <span class="hl-f">save</span>(s: <span class="hl-t">str</span>) <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Stdio</span> }
+    <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span> } {
+    std.sys.<span class="hl-t">Stdio</span>.write_out(s)?
+}</pre></div></div>
+<p>All this Rust example's type tells you is that "I/O can fail." If you take the output destination as an <code>impl Write</code> argument, Rust can show it in the type too. In Blood, what it touches shows up in <code>needs</code>. Forgetting it is a compile error. In tests, it can be swapped for a fake. For more, see <a href="blood-effects.html">Typed effects</a>.</p>
+
+<h2>8. Constraining a value's range</h2>
+<p>Makes a type meaning "an integer no greater than 100."</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">struct</span> <span class="hl-t">Percent</span>(<span class="hl-t">u8</span>);
+
+<span class="hl-k">impl</span> <span class="hl-t">Percent</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">new</span>(n: <span class="hl-t">u8</span>) -&gt; <span class="hl-t">Option</span>&lt;<span class="hl-t">Percent</span>&gt; {
+        <span class="hl-k">if</span> n &lt;= <span class="hl-n">100</span> { <span class="hl-t">Some</span>(<span class="hl-t">Percent</span>(n)) } <span class="hl-k">else</span> { <span class="hl-t">None</span> }
+    }
+}</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">pub</span> <span class="hl-k">type</span> <span class="hl-t">Percent</span> = <span class="hl-t">u8</span> <span class="hl-k">where</span> self &lt;= <span class="hl-n">100</span>
+
+<span class="hl-k">fn</span> <span class="hl-f">half</span>(p: <span class="hl-t">Percent</span>) -&gt; <span class="hl-t">u8</span> { p / <span class="hl-n">2</span> }
+
+<span class="hl-c">// half(150) is an error before it even runs</span></pre></div></div>
+<p>In Rust, it's common to make a dedicated type and check the value in the function that creates it. For a constant, there's also a way to check it at compile time. In Blood, you can write the condition into the type, and it stops before running where that's knowable. What can be checked before running is limited to things like unsigned integer ranges. For more, see <a href="blood-refinement.html">Refinement types</a>.</p>
+
+<h2>9. Preventing forgotten cleanup</h2>
+<p>In both languages, memory that is no longer needed is cleaned up automatically. In Blood, adding <code>linear</code> to a type also makes <b class="in">merely forgetting to write cleanup, such as closing, an error</b>. What's checked is whether you let go of the value, not whether whatever you passed it to really closed it.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">linear</span> <span class="hl-k">struct</span> <span class="hl-t">Conn</span> { id: <span class="hl-t">u64</span> }
+<span class="hl-k">fn</span> <span class="hl-f">open</span>() -&gt; <span class="hl-t">Conn</span> { <span class="hl-t">Conn</span> { id: <span class="hl-n">1</span> } }
+<span class="hl-k">fn</span> <span class="hl-f">close</span>(<span class="hl-k">move</span> c: <span class="hl-t">Conn</span>) { <span class="hl-k">let</span> <span class="hl-t">Conn</span> { id } = <span class="hl-k">move</span> c }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">Close the connection</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> c = open()
+    close(<span class="hl-k">move</span> c)       <span class="hl-c">// deleting this line is an error
+</span>}</pre>
+<h3 style="margin-top:26px"><code>defer</code>: clean up even if you exit partway through</h3>
+<p>If something that can fail comes after opening it, <code>?</code> creates a path that exits partway through. If you only write the cleanup on the last line, it doesn't close along that path. For a <code>linear</code> type, this is an error too.</p>
+<div class="box"><pre><span class="hl-k">enum</span> <span class="hl-t">Bad</span> { <span class="hl-t">Refused</span> }
+<span class="hl-k">fn</span> <span class="hl-f">send</span>(c: <span class="hl-t">Conn</span>, n: <span class="hl-t">u64</span>) <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } { <span class="hl-k">if</span> n == <span class="hl-n">0</span> { <span class="hl-k">fail</span> .<span class="hl-t">Refused</span> } }
+
+<span class="hl-k">fn</span> <span class="hl-f">talk</span>(n: <span class="hl-t">u64</span>) <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } {
+    <span class="hl-k">let</span> c = open()
+    send(c, n)?          <span class="hl-c">// exiting here doesn't close it
+</span>    close(<span class="hl-k">move</span> c)
+}</pre></div>
+<pre class="err" style="margin:10px 0 18px">linear_not_consumed: linear value `c` must be consumed before scope exit</pre>
+<p>Using <code>defer</code>, you can write the cleanup right after opening it. It runs whether you get to the end, or exit via <code>?</code>.</p>
+<div class="box"><pre><span class="hl-k">fn</span> <span class="hl-f">talk</span>(n: <span class="hl-t">u64</span>) <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } {
+    <span class="hl-k">let</span> c = open()
+    <span class="hl-k">defer</span> close(<span class="hl-k">move</span> c)  <span class="hl-c">// closes no matter where you exit
+</span>    send(c, n)?
+}</pre></div>
+<ul style="margin-top:18px">
+<li><b><code>linear</code></b>: find forgotten cleanup before running</li>
+<li><b><code>defer</code></b>: run cleanup no matter which path you exit by</li>
+<li><b>Both</b>: forget it and it's an error; write it and it closes on every path</li>
+</ul>
+<p>Ordinary types can use <code>defer</code> too, but forgetting it isn't an error. Also, <code>defer</code> doesn't run when the program traps, such as from overflow. For the order and other details, see <a href="blood-cleanup.html">Cleaning up</a>.</p>
+<p class="gap">To do something similar in Rust, it's common to write the cleanup in <code>Drop</code> and have it run automatically when the value's job is done. You don't need to write <code>defer</code> every time. In exchange, you can't return a cleanup failure to the caller.</p>
+
+<h2>10. Overflow</h2>
+<p>Pass 200 and 100 to a function that adds two <code>u8</code> (0 to 255) arguments. In Rust, writing <code>200u8 + 100u8</code> directly is a compile error, so I made it a function to compare.</p>
+<div class="scroll"><table><thead><tr><th>How it's run</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>Dev build</td><td>Stops</td><td>Stops</td></tr>
+<tr><td>Release build</td><td>Becomes <code>44</code></td><td>Traps</td></tr>
+</tbody></table></div>
+<p class="gap">In Rust too, you can make the release build stop with a setting. When you want it to wrap around, use <code>wrapping_add</code> in Rust, or <code>@overflow(wrap)</code> in Blood.</p>
+
+<h2>11. Methods and traits</h2>
+<p><code>trait</code> and <code>impl Trait for Type</code> remain almost unchanged. Only <code>impl</code> without a trait is gone; you write the type in the function's name instead.</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">impl</span> <span class="hl-t">Square</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">area</span>(&amp;self) -&gt; <span class="hl-t">u64</span> { self.side * self.side }
+}
+
+<span class="hl-k">impl</span> <span class="hl-t">Area</span> <span class="hl-k">for</span> <span class="hl-t">Square</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">area</span>(&amp;self) -&gt; <span class="hl-t">u64</span> { self.side * self.side }
+}</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">fn</span> <span class="hl-t">Square</span>.area(s: <span class="hl-t">Square</span>) -&gt; <span class="hl-t">u64</span> { s.side * s.side }
+
+<span class="hl-k">impl</span> <span class="hl-t">Area</span> <span class="hl-k">for</span> <span class="hl-t">Square</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">area</span>(s: <span class="hl-t">Square</span>) -&gt; <span class="hl-t">u64</span> { s.side * s.side }
+}</pre></div></div>
+<p>Both are samples of the two styles. Since there's no <code>&amp;self</code>, you give the argument any name you like. For a list of what's missing, see <a href="blood-missing.html">What Blood doesn't have</a>; for detailed examples of the syntax, see <a href="blood-traits.html">Traits</a>.</p>
+
+<h2>Summary: differences by situation</h2>
+<p>Lines up 1 through 11 above in a single table.</p>
+<div class="scroll"><table><thead><tr><th>Situation</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>1. Passing arguments</td><td>Add <code>&amp;</code> when borrowing</td><td>Add <code>move</code> when giving away</td></tr>
+<tr><td>2. Changing a variable</td><td><code>let mut</code> needed</td><td><code>let</code> alone is enough</td></tr>
+<tr><td>3. Putting it in another variable</td><td>Moves, except <code>Copy</code> types</td><td>Borrow if read-only, move if changed</td></tr>
+<tr><td>4. The string type</td><td><code>String</code> and <code>&amp;str</code></td><td><code>str</code></td></tr>
+<tr><td>5. Returning a borrowed value</td><td><code>'a</code> (lifetime) sometimes needed</td><td>Add <code>view</code></td></tr>
+<tr><td>6. Reporting failure</td><td>Return <code>Result&lt;T, E&gt;</code></td><td>List them in <code>fails { … }</code></td></tr>
+<tr><td>7. Touching the screen or a file</td><td>Depends how you write it. Touching it directly doesn't show in the type.</td><td>Write it in <code>needs { … }</code></td></tr>
+<tr><td>8. Constraining a value's range</td><td>Make a dedicated type, check at runtime</td><td>Attach a condition to the type with <code>where</code></td></tr>
+<tr><td>9. Preventing forgotten cleanup</td><td>Cleans up automatically (<code>Drop</code>)</td><td>Automatic, plus <code>linear</code> can force it to be explicit</td></tr>
+<tr><td>10. Overflow</td><td>Wraps around in release builds by default</td><td>Traps even in release builds</td></tr>
+<tr><td>11. Methods and traits</td><td><code>impl Square { … }</code> and <code>impl Area for Square</code></td><td><code>fn Square.area(…)</code> and <code>impl Area for Square</code></td></tr>
+</tbody></table></div>
+
+<aside class="col"><h3>Aside: where symbols were cut, and why</h3>
+<p>Writing the same thing, there are places where Blood uses fewer symbols. There's more than one reason: some are <b class="in">cut by the default choice</b>, others for a different reason.</p>
+<div class="scroll"><table><thead><tr><th>What you don't have to write</th><th>Why it was cut</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>The lending marker <code>&amp;</code></td><td>Default choice</td><td><code>read(&amp;s)</code></td><td><code>read(s)</code></td></tr>
+<tr><td>The variable's <code>mut</code></td><td>Default choice</td><td><code>let mut n = 1</code></td><td><code>let n = 1</code></td></tr>
+<tr><td>String conversion</td><td>Only one string type</td><td><code>take("tea".to_string())</code></td><td><code>take("tea")</code></td></tr>
+<tr><td>The lifetime <code>'a</code></td><td>The compiler figures out where it's borrowed from</td><td><code>-&gt; &amp;'a str</code></td><td><code>-&gt; view str</code></td></tr>
+<tr><td>The success wrapper <code>Ok</code></td><td>Failure is written separately, in <code>fails</code></td><td><code>Ok(n)</code></td><td><code>n</code></td></tr>
+<tr><td>The macro <code>!</code></td><td>Built into the language's syntax</td><td><code>vec![1]</code>, <code>assert!(x == 1)</code></td><td><code>[1]</code>, <code>assert x == 1</code></td></tr>
+<tr><td>The trailing <code>;</code></td><td>A syntax difference</td><td><code>f(s);</code></td><td><code>f(s)</code></td></tr>
+</tbody></table></div>
+<p>Since the more common case needs no marker, you can tell that wherever <code>mut</code> or <code>move</code> is written is a place to read carefully.</p>
+<p>Some things came at a cost, too.</p>
+<ul>
+<li><b class="in">Behavior that's harder to see</b>: <code>move</code> passes even when omitted at the call site, and moves silently. Whether <code>let w = v</code> is a borrow or a move depends on whether you change <code>w</code> later. Appending to a variable holding part of a string silently duplicates it.</li>
+<li><b class="in">More words</b>: you write <code>needs { … }</code> and <code>fails { … }</code> in a function's declaration. Even as symbols inside the function decrease, the declaration can get longer.</li>
+</ul>
+</aside>
+
+<h2>What stays the same</h2>
+<ul>
+<li>Using a value after giving it away is an error.</li>
+<li>You can't change the original value while someone is looking at it. For instance, calling <code>push</code> while viewing part of a <code>Vec</code> is an error in both languages.</li>
+<li>You branch with enum and <code>match</code>, and treat failure as a value.</li>
+</ul>
+
+<h2>Which to choose</h2>
+<p>For real work, it's Rust for now. There's a stable release, and both libraries and docs are in place. Blood is at a stage before an official release, and its syntax can change. Blood suits someone who wants to try a design with fewer markers to write, where what you touch and failures show up in the type.</p>
+<p>I confirmed the code shown here with Rust 1.99.1 and Blood 0.0.23. Concurrency is compared a bit in <a href="blood-concurrency.html">Concurrency and channels</a>. I haven't compared macros, fine differences in traits, or speed.</p>
+</main>
+<script>
+document.getElementById('cells').innerHTML=Array.from('hello world').map(function(c,i){return '<rect'+(i<5?' class="in"':'')+' x="'+(34+i*30)+'" y="44" width="30" height="36"/><text class="ch" text-anchor="middle" x="'+(49+i*30)+'" y="67">'+c+'</text>'}).join('');
+</script></body></html>

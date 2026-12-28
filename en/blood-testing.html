@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Writing tests and testing techniques</title>
+<style>
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.scroll td:first-child code{white-space:normal}
+pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
+<body><main>
+<h1>Writing tests and testing techniques</h1>
+<p class="sub">Tried with Blood 0.0.23.</p>
+
+<h2>What we want to do</h2>
+<p>We'll make a function that divides a total amount by a number of people and returns each person's share. First, we write it the straightforward way.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">split</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
+    <span class="hl-k">let</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = []
+    <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">0</span>..people {
+        out.push(total / people)
+    }
+    out
+}</pre>
+<p>We'll write a test too. Splitting 900 yen three ways gives 300 yen each.</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">divides evenly among 3 people</span><span class="hl-s">"</span> {
+    <span class="hl-k">assert</span> split(<span class="hl-n">900</span>, <span class="hl-n">3</span>) == [<span class="hl-n">300</span>, <span class="hl-n">300</span>, <span class="hl-n">300</span>]
+}</pre>
+<p>This test passes. But <b>the function is wrong</b>. Splitting 1000 yen three ways gives three 333-yen shares, and 1 yen disappears. I only tried an example that divides evenly, so I didn't notice.</p>
+<p>The next version fixes it by handing out the remainder one yen at a time, starting from the first person. We use this version in the examples that follow.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">split</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
+    <span class="hl-k">let</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = []
+    <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">0</span>..people {
+        <span class="hl-k">let</span> extra = <span class="hl-k">if</span> i &lt; total % people { <span class="hl-n">1</span> } <span class="hl-k">else</span> { <span class="hl-n">0</span> }
+        out.push(total / people + extra)
+    }
+    out
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">sum</span>(xs: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">let</span> total = <span class="hl-n">0</span>
+    <span class="hl-k">for</span> x <span class="hl-k">in</span> xs { total += x }
+    total
+}</pre>
+<p>This page goes through how to write tests, and techniques to reduce oversights like this one.</p>
+
+<h2 id="basic">The basic way to write one</h2>
+<p>Write <code>assert &lt;condition&gt;</code> inside <code>test "name" { … }</code>, and run it with <code>blood test</code>. You can put it in the same file as the function.</p>
+<div class="scroll"><table><thead><tr><th>Syntax</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>test "name" { … }</code></td><td>Creates one test. The name can be written in Japanese, too</td></tr>
+<tr><td><code>assert a == b</code></td><td>Fails the test if it doesn't hold</td></tr>
+<tr><td><code>std.test.assert_eq("label", a, b)</code></td><td>Checks that they're equal and shows the label if it fails</td></tr>
+<tr><td><code>f()?</code></td><td>Calls a function that can fail. If it fails, the test fails too</td></tr>
+<tr><td><code>let r = try f()</code></td><td>Receives the failure as a value and lets you inspect it</td></tr>
+<tr><td><code>provide { … } { … }</code></td><td>Swaps in a fake for things like files or the clock</td></tr>
+<tr><td><code>test "name" (seed: u64) { … }</code></td><td>Runs 8 times, varying <code>seed</code> from 0 to 7</td></tr>
+</tbody></table></div>
+<p>Use <code>try</code> when you want to confirm that something fails.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">SplitError</span> { <span class="hl-t">NoPeople</span> }
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">each</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> <span class="hl-k">fails</span> { <span class="hl-t">SplitError</span> } {
+    <span class="hl-k">if</span> people == <span class="hl-n">0</span> { <span class="hl-k">fail</span> .<span class="hl-t">NoPeople</span> }
+    total / people
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">fails with 0 people</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> r = <span class="hl-k">try</span> each(<span class="hl-n">900</span>, <span class="hl-n">0</span>)
+    <span class="hl-k">assert</span> r <span class="hl-k">is</span> .<span class="hl-t">Err</span>(.<span class="hl-t">NoPeople</span>)
+}</pre>
+
+<h2 id="t1">Technique 1: repeat with different conditions, like a table</h2>
+<p>Repeat the same check while only changing the input. Putting the input in the label lets you tell which input failed.</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">the total stays the same regardless of headcount</span><span class="hl-s">"</span> {
+    <span class="hl-k">for</span> people <span class="hl-k">in</span> <span class="hl-n">1</span>..=<span class="hl-n">5</span> {
+        std.<span class="hl-k">test</span>.assert_eq(<span class="hl-s">"</span><span class="hl-s">people=$people</span><span class="hl-s">"</span>, sum(split(<span class="hl-n">1000</span>, people)), <span class="hl-n">1000</span>)
+    }
+}</pre>
+
+<h2>Setup: adding pkg/verify</h2>
+<p>The next four techniques use the official package <code>pkg/verify</code>.</p>
+<ul><li><a href="#t2">Write a property and let the machine pick the inputs</a></li><li><a href="#t3">Compare against a slower, more trustworthy version</a></li><li><a href="#t4">Break it on purpose to see if the tests notice</a></li><li><a href="#t7">Check every possible state</a></li></ul>
+<p>First run <code>blood pkg add verify</code> once.</p>
+
+<h2 id="t2">Technique 2: write a property and let the machine pick the inputs</h2>
+<p>Instead of an answer like "1000 yen among 3 people gives 334, 333, 333," write <b>something that holds for any input</b>. This is called property-based testing. For bill-splitting, it's "the shares add back up to the original amount." On its own, this won't catch a bug that makes one person pay the whole thing. For real use, you'd add something like "the difference is at most 1 yen" too.</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">the total always adds back to the original amount</span><span class="hl-s">"</span> {
+    verify.property(seed: <span class="hl-n">1</span>, trials: <span class="hl-n">200</span>) { <span class="hl-k">mut</span> t =&gt;
+        <span class="hl-k">let</span> total = t.pick(<span class="hl-n">10000</span>)
+        <span class="hl-k">let</span> people = t.pick(<span class="hl-n">10</span>) + <span class="hl-n">1</span>
+        sum(split(total, people)) == total
+    }
+}</pre>
+<p><code>t.pick(10)</code> picks something from 0 to 9. <code>trials: 200</code> runs it 200 times. The same input can come up more than once. Running it against the first, broken version failed right away.</p>
+<pre class="err">property failed at trial 1 of 200: draws [1, 1]</pre>
+<p><code>draws [1, 1]</code> shows the values that were picked. Since 1 is added to get the headcount, this amounts to "split 1 yen between 2 people." A failing input is automatically shrunk down to a small input that still triggers the same failure (shrinking).</p>
+<p>Since it only tries 200 times, passing doesn't amount to a proof.</p>
+
+<h2 id="t3">Technique 3: compare against a slower, more trustworthy version</h2>
+<p>The version that hands out yen one at a time in order is slow, but less likely to have a mistake. We compare whether the two give the same answer across various inputs (differential testing).</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">split_slow</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
+    <span class="hl-k">let</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = <span class="hl-t">Vec</span>.filled(people, <span class="hl-n">0</span>)
+    <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">0</span>..total { out[i % people] += <span class="hl-n">1</span> }
+    out
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">the fast version matches the one-yen-at-a-time version</span><span class="hl-s">"</span> {
+    verify.compare(.{ seed: <span class="hl-n">1</span>, trials: <span class="hl-n">200</span> },
+        { <span class="hl-k">mut</span> t =&gt; (t.pick(<span class="hl-n">1000</span>), t.pick(<span class="hl-n">10</span>) + <span class="hl-n">1</span>) },
+        { p =&gt; split(p.<span class="hl-n">0</span>, p.<span class="hl-n">1</span>) },
+        { p =&gt; split_slow(p.<span class="hl-n">0</span>, p.<span class="hl-n">1</span>) })
+}</pre>
+<p>Running it against the broken version prints the mismatching input and both answers.</p>
+<pre class="err">smallest diverging input found (1, 2): fast [0, 0], oracle [1, 0]</pre>
+
+<h2 id="t4">Technique 4: break it on purpose to see if the tests notice</h2>
+<p>Like the first example, some tests pass without catching anything. We deliberately break the function and check whether the test notices (mutation testing). If it doesn't notice, this check itself fails.</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">split_bug</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
+    <span class="hl-t">Vec</span>.filled(people, total / people)      <span class="hl-c">// version that forgets to hand out the remainder
+</span>}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">the property catches the deliberately broken version</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> proof = verify.check(seed: <span class="hl-n">1</span>, trials: <span class="hl-n">200</span>) { <span class="hl-k">mut</span> t =&gt;
+        <span class="hl-k">let</span> total = t.pick(<span class="hl-n">10000</span>)
+        <span class="hl-k">let</span> people = t.pick(<span class="hl-n">10</span>) + <span class="hl-n">1</span>
+        sum(split_bug(total, people)) == total
+    }
+    verify.breaks(<span class="hl-s">"</span><span class="hl-s">forgets to hand out the remainder</span><span class="hl-s">"</span>, proof, .{}).assert_caught()
+}</pre>
+<p>You write the broken version yourself.</p>
+
+<h2 id="t5">Technique 5: swap in a fake for the outside world</h2>
+<p>Output to the screen is caught with <code>Stdio.Capture</code> and inspected as a string.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">report</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Stdio</span> } <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span> } {
+    <span class="hl-k">for</span> x <span class="hl-k">in</span> split(total, people) { std.sys.<span class="hl-t">Stdio</span>.write_out(<span class="hl-s">"</span><span class="hl-s">$x yen</span><span class="hl-s">\n</span><span class="hl-s">"</span>)? }
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">check the text printed to the screen</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Stdio</span>.<span class="hl-t">Capture</span> } {
+        report(<span class="hl-n">1000</span>, <span class="hl-n">3</span>)?
+        <span class="hl-k">assert</span> std.sys.<span class="hl-t">Stdio</span>.<span class="hl-t">Capture</span>.stdout_text()? == <span class="hl-s">"</span><span class="hl-s">334 yen</span><span class="hl-s">\n</span><span class="hl-s">333 yen</span><span class="hl-s">\n</span><span class="hl-s">333 yen</span><span class="hl-s">\n</span><span class="hl-s">"</span>
+    }
+}</pre>
+<p>Use <code>MemFs</code> to keep the file in memory, and <code>Clock.Test</code> for a clock you can advance freely. The real disk stays untouched, and there's no waiting.</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">write a file and read it back</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">MemFs</span> } {
+        std.sys.write_text(<span class="hl-s">"</span><span class="hl-s">/memo.txt</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">split the bill</span><span class="hl-s">"</span>)?
+        <span class="hl-k">assert</span> std.sys.<span class="hl-t">Fs</span>.read_text(<span class="hl-s">"</span><span class="hl-s">/memo.txt</span><span class="hl-s">"</span>)? == <span class="hl-s">"</span><span class="hl-s">split the bill</span><span class="hl-s">"</span>
+    }
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">advance the clock</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Clock</span>.<span class="hl-t">Test</span> } {
+        <span class="hl-k">let</span> a = std.sys.<span class="hl-t">Clock</span>.now()
+        std.sys.<span class="hl-t">Clock</span>.<span class="hl-t">Test</span>.advance(std.time.seconds(<span class="hl-n">5</span>))
+        <span class="hl-k">assert</span> std.sys.<span class="hl-t">Clock</span>.now() &gt; a
+    }
+}</pre>
+
+<h2 id="t6">Technique 6: remember the whole output</h2>
+<p>Write the expected output into the code, and fail if it changes (snapshot testing).</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">compare the whole output</span><span class="hl-s">"</span> {
+    std.<span class="hl-k">test</span>.expect(<span class="hl-s">"</span><span class="hl-s">${split(1000, 3)}</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">[334, 333, 333]</span><span class="hl-s">"</span>)
+}</pre>
+<p>When you change the output on purpose, <code>blood test --update</code> rewrites the expected value. Since <b>this changes the source file</b>, check the diff so you don't let a wrong output get remembered as correct.</p>
+
+<h2 id="t7">Technique 7: check every possible state</h2>
+<p>Mistakes involving ordering or concurrency are hard to catch just by changing inputs. When the number of states is limited, <code>pkg/verify</code> can walk through all of them. Whether the real program matches the model is checked with <code>conform</code>. See "<a href="lock-statechart.html">The statechart of a lock</a>" for more.</p>
+
+<h2>Which one to use</h2>
+<div class="scroll"><table><thead><tr><th>What's bothering you</th><th>Fitting technique</th></tr></thead><tbody>
+<tr><td>You want to check fixed examples</td><td><a href="#basic">The basic <code>assert</code></a><br><a href="#t1">Repeat with different conditions, like a table</a></td></tr>
+<tr><td>Worried it breaks on an input you haven't thought of</td><td><a href="#t2">Write a property and let the machine pick the inputs</a></td></tr>
+<tr><td>Not sure the sped-up version matches the original</td><td><a href="#t3">Compare against a slower, more trustworthy version</a></td></tr>
+<tr><td>Not sure the tests are actually useful</td><td><a href="#t4">Break it on purpose to see if the tests notice</a></td></tr>
+<tr><td>Touches a file, the screen, or the clock</td><td><a href="#t5">Swap in a fake for the outside world</a></td></tr>
+<tr><td>The output is long and tedious to write out one piece at a time</td><td><a href="#t6">Remember the whole output</a></td></tr>
+<tr><td>Worried it breaks on ordering or concurrency</td><td><a href="#t7">Check every possible state</a></td></tr>
+</tbody></table></div>
+<p>A good order to start with: write 2 or 3 examples with <code>assert</code>, then, for a computation or conversion function, add one test that uses "<a href="#t2">write a property and let the machine pick the inputs</a>".</p>
+
+<h2>How to run them</h2>
+<div class="scroll"><table><thead><tr><th>Command</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>blood test</code></td><td>Runs the tests</td></tr>
+<tr><td><code>blood test -k total</code></td><td>Only tests whose name contains "total"</td></tr>
+<tr><td><code>blood test --seeds 100</code></td><td>Varies <code>seed</code> from 0 to 99</td></tr>
+<tr><td><code>blood test --replay &lt;token&gt;</code></td><td>Reproduces the same failure using the <code>bt1_…</code> token printed on failure. For tests that take a <code>seed</code>. A <code>verify.property</code> token is passed to its own <code>replay</code> setting instead (per the docs)</td></tr>
+<tr><td><code>blood test --fuzz 200</code></td><td>Tries 200 times with varying input. I tried this with a test that takes <code>(seed: u64, mut t: std.Tape)</code></td></tr>
+<tr><td><code>blood test --update</code></td><td>Rewrites the expected value for "<a href="#t6">Remember the whole output</a>"</td></tr>
+</tbody></table></div>
+<p class="sub">There's also <code>std.test.expect_trap</code> for checking that something deliberately traps, but it requires writing permission to use a C feature (<code>ffi</code>) in <code>package.blood</code>, so I didn't try it. Error messages are shown with parts omitted.</p>
+</main></body></html>

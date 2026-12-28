@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Traits: making different types keep the same promise</title>
+<style>
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
+<body><main>
+<h1>Traits: making different types keep the same promise</h1>
+<p class="sub">Tested with Blood 0.0.23.</p>
+
+<h2>What we want to do</h2>
+<p>We'll compute the price of painting a square and a rectangle. The price is "area × 100." How you work out the area differs by shape, but <b>the price is computed with a single function</b>. So we set "being able to report its area" as a promise. That promise is a <b>trait</b>.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">trait</span> <span class="hl-t">Area</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">area</span>(x: <span class="hl-t">Self</span>) -&gt; <span class="hl-t">u64</span>
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Square</span> { <span class="hl-k">pub</span> side: <span class="hl-t">u64</span> }
+<span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Rect</span> { <span class="hl-k">pub</span> w: <span class="hl-t">u64</span>, <span class="hl-k">pub</span> h: <span class="hl-t">u64</span> }
+
+<span class="hl-k">impl</span> <span class="hl-t">Area</span> <span class="hl-k">for</span> <span class="hl-t">Square</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">area</span>(s: <span class="hl-t">Square</span>) -&gt; <span class="hl-t">u64</span> { s.side * s.side }
+}
+<span class="hl-k">impl</span> <span class="hl-t">Area</span> <span class="hl-k">for</span> <span class="hl-t">Rect</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">area</span>(r: <span class="hl-t">Rect</span>) -&gt; <span class="hl-t">u64</span> { r.w * r.h }
+}
+
+<span class="hl-c">// Accept a type that has Area
+</span><span class="hl-k">fn</span> <span class="hl-f">cost</span>&lt;<span class="hl-t">T</span>: <span class="hl-t">Area</span>&gt;(x: <span class="hl-t">T</span>) -&gt; <span class="hl-t">u64</span> { x.area() * <span class="hl-n">100</span> }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">The same function works for different shapes</span><span class="hl-s">"</span> {
+    <span class="hl-k">assert</span> cost(<span class="hl-t">Square</span> { side: <span class="hl-n">3</span> }) == <span class="hl-n">900</span>
+    <span class="hl-k">assert</span> cost(<span class="hl-t">Rect</span> { w: <span class="hl-n">2</span>, h: <span class="hl-n">5</span> }) == <span class="hl-n">1000</span>
+}</pre>
+<p><code>&lt;T: Area&gt;</code> means "accept any type that keeps the <code>Area</code> promise" (the docs say linear types also need a separate <code>?Discard</code>). Passing a type that doesn't keep the promise gives the compile error <code>trait_impl</code>.</p>
+<p>The argument name is up to you. Rust's <code>self</code> is a reserved word in Blood, so you can't use it as an argument name.</p>
+
+<h2>You can write shared logic directly in the trait</h2>
+<pre><span class="hl-k">pub</span> <span class="hl-k">trait</span> <span class="hl-t">Named</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">name</span>(x: <span class="hl-t">Self</span>) -&gt; <span class="hl-t">str</span>
+    <span class="hl-k">fn</span> hello(x: <span class="hl-t">Self</span>) -&gt; <span class="hl-t">str</span> { <span class="hl-s">"</span><span class="hl-s">Hello, ${x.name()}</span><span class="hl-s">"</span> }
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Cat</span> { <span class="hl-k">pub</span> n: <span class="hl-t">str</span> }
+<span class="hl-k">impl</span> <span class="hl-t">Named</span> <span class="hl-k">for</span> <span class="hl-t">Cat</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">name</span>(c: <span class="hl-t">Cat</span>) -&gt; <span class="hl-t">str</span> { c.n.clone() }
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">hello works without writing it for Cat</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> c = <span class="hl-t">Cat</span> { n: <span class="hl-s">"</span><span class="hl-s">Tama</span><span class="hl-s">"</span> }
+    <span class="hl-k">assert</span> c.hello() == <span class="hl-s">"</span><span class="hl-s">Hello, Tama</span><span class="hl-s">"</span>
+}</pre>
+
+<h2>With just one type, you don't need a trait</h2>
+<p>If all you want is to call it with a dot, as in <code>s.area()</code>, a function prefixed with the type name is enough.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Square</span> { <span class="hl-k">pub</span> side: <span class="hl-t">u64</span> }
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Square</span>.area(s: <span class="hl-t">Square</span>) -&gt; <span class="hl-t">u64</span> { s.side * s.side }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">Calling with a dot</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> s = <span class="hl-t">Square</span> { side: <span class="hl-n">3</span> }
+    <span class="hl-k">assert</span> s.area() == <span class="hl-n">9</span>
+}</pre>
+
+<h2>When you want to mix different types in one Vec</h2>
+<p>There's <b>no equivalent yet</b> of Rust's <code>dyn Trait</code> or a Java interface-typed variable. Writing <code>dyn Area</code> makes the error tell you an alternative.</p>
+<div class="scroll"><table><thead><tr><th>Situation</th><th>What to use</th></tr></thead><tbody>
+<tr><td>The kinds are fixed, and you handle them mixed together</td><td><code>enum</code></td></tr>
+<tr><td>Each call resolves to one fixed type</td><td><code>&lt;T: Trait&gt;</code></td></tr>
+<tr><td>Swapping out a tool that touches the outside world</td><td><code>service</code> and <code>layer</code> (see "<a href="blood-effects.html">Typed effects</a>")</td></tr>
+</tbody></table></div>
+<p>If you want to mix squares and rectangles, you can write it with <code>enum</code>.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Shape</span> { <span class="hl-t">Square</span>(<span class="hl-t">u64</span>), <span class="hl-t">Rect</span>(<span class="hl-t">u64</span>, <span class="hl-t">u64</span>) }
+
+<span class="hl-k">fn</span> <span class="hl-f">area</span>(s: <span class="hl-t">Shape</span>) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">match</span> s {
+        .<span class="hl-t">Square</span>(a) =&gt; a * a,
+        .<span class="hl-t">Rect</span>(w, h) =&gt; w * h,
+    }
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">Different shapes in one Vec</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> shapes: <span class="hl-t">Vec</span>&lt;<span class="hl-t">Shape</span>&gt; = [.<span class="hl-t">Square</span>(<span class="hl-n">3</span>), .<span class="hl-t">Rect</span>(<span class="hl-n">2</span>, <span class="hl-n">5</span>)]
+    <span class="hl-k">let</span> sum: <span class="hl-t">u64</span> = <span class="hl-n">0</span>
+    <span class="hl-k">for</span> s <span class="hl-k">in</span> shapes { sum += area(s) }
+    <span class="hl-k">assert</span> sum == <span class="hl-n">19</span>
+}</pre>
+
+<h2>Commonly used built-in traits</h2>
+<div class="scroll"><table><thead><tr><th>Name</th><th>What it enables</th><th>How to add it</th></tr></thead><tbody>
+<tr><td><code>Eq</code></td><td>Compare with <code>==</code></td><td><code>@derive(Eq)</code></td></tr>
+<tr><td><code>Ord</code></td><td>Compare with <code>&lt;</code>, sort</td><td><code>@derive(Ord)</code></td></tr>
+<tr><td><code>Hash</code></td><td>Use as a <code>Map</code> key (also needs <code>Eq</code>)</td><td><code>@derive(Eq, Hash)</code></td></tr>
+<tr><td><code>Show</code></td><td>Embed in a string</td><td><code>@derive(Show)</code></td></tr>
+<tr><td><code>Default</code></td><td>Create a default value</td><td><code>@derive(Default)</code></td></tr>
+<tr><td><code>std.Iter</code></td><td>Iterate with <code>for</code></td><td>Write an <code>impl</code></td></tr>
+</tbody></table></div>
+<p>You can also write your own <code>impl</code>. The only operators you can use on your own types are <code>==</code>, <code>!=</code>, and the ordering comparisons. You can't add operators like <code>+</code>.</p>
+
+<h2>How Blood differs from Rust</h2>
+<p><code>trait</code> and <code>impl Trait for Type</code> stay in almost the same form. What's gone is <code>impl Square { … }</code> without a trait.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>Implementing a trait</td><td><code>impl Area for Square</code></td><td><code>impl Area for Square</code></td></tr>
+<tr><td>Adding a method to your own type</td><td><code>impl Square { fn area(&amp;self) }</code></td><td><code>fn Square.area(s: Square)</code></td></tr>
+<tr><td>Trait inheritance</td><td><code>trait B: A</code></td><td>Couldn't find one. Instead, list both on the function that uses them, as <code>&lt;T: A + B&gt;</code></td></tr>
+<tr><td>Argument for your own type</td><td><code>&amp;self</code></td><td><code>x: Self</code>. The name is up to you</td></tr>
+<tr><td><code>dyn Trait</code></td><td>Present</td><td>Not yet</td></tr>
+<tr><td>Blanket <code>impl&lt;T&gt; Trait for T</code> for every type</td><td>Possible</td><td>According to the docs, not possible (<code>blanket_impl</code>)</td></tr>
+<tr><td>Implementing someone else's trait for someone else's type</td><td>Not allowed as a rule (possible in some cases if your own type appears in the trait's arguments)</td><td>Not possible (<code>orphan_impl</code>)</td></tr>
+<tr><td>Implementing your own trait for someone else's type</td><td>Possible</td><td>Possible. Confirmed by implementing it on <code>u64</code></td></tr>
+</tbody></table></div>
+<p>The Rust column follows the official <a href="https://doc.rust-lang.org/reference/items/traits.html">Traits</a> and <a href="https://doc.rust-lang.org/reference/items/implementations.html#orphan-rules">Orphan rules</a> pages.</p>
+</main></body></html>

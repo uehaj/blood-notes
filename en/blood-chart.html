@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Making state diagrams</title>
+<style>
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
+<body><main>
+<h1>Making state diagrams</h1>
+<p class="sub">Tried with Blood 0.0.23.</p>
+
+<h2>What we want</h2>
+<p>An order moves through cart, paid, and shipped. We will check in a diagram what is possible from each state. Draw it by hand, and the diagram goes stale the moment you change the rules. So <b>we write the rules as a model, and the diagram is generated from it</b>.</p>
+<div class="scroll"><svg aria-label="A state diagram going from cart to paid or canceled, and from paid to shipped or canceled" xmlns="http://www.w3.org/2000/svg" width="202.8" height="356.6" viewBox="0 0 202.8 356.6" role="img">
+<rect x="0" y="0" width="202.8" height="356.6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<path d="M 118.26 78 L 123.08 67.85 L 113.43 67.85 Z" fill="#57606a"/>
+<path d="M 87.36 158.2 L 95.19 150.13 L 86.05 147.04 Z" fill="#57606a"/>
+<rect x="80.91" y="126.77" width="27.8" height="18.85" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+<path d="M 146.7 238.4 L 153.29 229.29 L 143.8 227.54 Z" fill="#57606a"/>
+<rect x="134.36" y="166.88" width="47.6" height="18.85" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+<path d="M 56.71 238.4 L 63.34 229.33 L 53.86 227.53 Z" fill="#57606a"/>
+<rect x="43.68" y="206.97" width="34.4" height="18.85" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+<path d="M 142.69 238.4 L 139.35 227.67 L 132.26 234.22 Z" fill="#57606a"/>
+<rect x="98.58" y="206.97" width="47.6" height="18.85" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+<path d="M 95.53 320.78 L 93.69 309.69 L 85.77 315.21 Z" fill="#57606a"/>
+<path d="M 107.27 320.78 L 117.03 315.21 L 109.11 309.69 Z" fill="#57606a"/>
+<rect x="91.46" y="78" width="53.6" height="36.2" rx="8" fill="#f6f8fa"/>
+<rect x="44.36" y="158.2" width="68" height="36.2" rx="8" fill="#f6f8fa"/>
+<rect x="20" y="238.4" width="60.8" height="36.2" rx="8" fill="#f6f8fa"/>
+<rect x="122" y="238.4" width="60.8" height="36.2" rx="8" fill="#f6f8fa"/>
+<rect x="111.26" y="20" width="14" height="14" rx="7" fill="#1f2328"/>
+<rect x="92.4" y="318.6" width="18" height="18" rx="9" fill="#f6f8fa"/>
+<rect x="96.4" y="322.6" width="10" height="10" rx="5" fill="#1f2328"/>
+<path d="M 118.26 34 L 118.26 68.35" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 102.26 114.2 L 98.68 124.77" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 90.94 147.63 L 90.46 149.06" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 134.26 114.2 L 153.76 164.88" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 156.04 187.73 L 155.98 188.1" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 155.98 188.1 L 149.18 224.96" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 148.65 227.82 L 148.45 228.91" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 65.05 194.4 L 63.05 204.97" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 58.71 227.82 L 58.51 228.92" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 102.07 194.4 L 111.83 204.97" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 132.93 227.82 L 136.14 231.31" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 63.38 274.6 L 90.01 312.86" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 139.42 274.6 L 112.79 312.86" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 99.46 78 L 137.06 78" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 137.06 114.2 L 99.46 114.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 145.06 86 L 145.06 106.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 91.46 106.2 L 91.46 86" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 137.06 78 A 8 8 0 0 1 145.06 86" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 145.06 106.2 A 8 8 0 0 1 137.06 114.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 99.46 114.2 A 8 8 0 0 1 91.46 106.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 91.46 86 A 8 8 0 0 1 99.46 78" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52.36 158.2 L 104.36 158.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 104.36 194.4 L 52.36 194.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 112.36 166.2 L 112.36 186.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 44.36 186.4 L 44.36 166.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 104.36 158.2 A 8 8 0 0 1 112.36 166.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 112.36 186.4 A 8 8 0 0 1 104.36 194.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52.36 194.4 A 8 8 0 0 1 44.36 186.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 44.36 166.2 A 8 8 0 0 1 52.36 158.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 28 238.4 L 72.8 238.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 72.8 274.6 L 28 274.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 80.8 246.4 L 80.8 266.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 20 266.6 L 20 246.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 72.8 238.4 A 8 8 0 0 1 80.8 246.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 80.8 266.6 A 8 8 0 0 1 72.8 274.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 28 274.6 A 8 8 0 0 1 20 266.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 20 246.4 A 8 8 0 0 1 28 238.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 130 238.4 L 174.8 238.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 174.8 274.6 L 130 274.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 182.8 246.4 L 182.8 266.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 122 266.6 L 122 246.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 174.8 238.4 A 8 8 0 0 1 182.8 246.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 182.8 266.6 A 8 8 0 0 1 174.8 274.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 130 274.6 A 8 8 0 0 1 122 266.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 122 246.4 A 8 8 0 0 1 130 238.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="118.26" cy="27" r="7" fill="none" stroke="#1f2328" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="101.4" cy="327.6" r="9" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="118.26" y="96.1" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="400" fill="#1f2328">Cart</text>
+<text x="78.36" y="176.3" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="400" fill="#1f2328">Paid</text>
+<text x="50.4" y="256.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="400" fill="#1f2328">Shipped</text>
+<text x="152.4" y="256.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="400" fill="#1f2328">Canceled</text>
+<text x="94.81" y="136.2" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" font-weight="400" fill="#1f2328">Pay</text>
+<text x="158.16" y="176.3" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" font-weight="400" fill="#1f2328">Cancel</text>
+<text x="60.88" y="216.4" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" font-weight="400" fill="#1f2328">Ship</text>
+<text x="122.38" y="216.4" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" font-weight="400" fill="#1f2328">Cancel</text>
+</svg>
+</div>
+<p>This diagram is generated from the model below. The black dot is the start; the double circle is the end.</p>
+<h2>One model gives both a diagram and a check</h2>
+<p>A model writes down the initial state, what you can do in each state, and what happens when you do it. <code>pkg/verify</code> walks every state from there. You can use what it found for two things.</p>
+<div class="scroll"><table><thead><tr><th>Use case</th><th>Call</th><th>What you get</th></tr></thead><tbody>
+<tr><td>Draw a diagram</td><td><code>render_statechart</code></td><td>A state diagram</td></tr>
+<tr><td>Ask a temporal-logic question</td><td><code>try_liveness_of</code></td><td>Whether "… is guaranteed to happen eventually" holds. If not, a path that breaks it</td></tr>
+</tbody></table></div>
+<p>What backs the diagram is the model, not a temporal-logic formula. A formula is just a question asked of the same model.</p>
+<h2>Setup</h2>
+<pre>$ blood pkg add verify     # walks the states and builds the diagram text
+$ blood pkg add mermaid    # turns the diagram text into an image (SVG)</pre>
+<h2>Write the model, get the diagram</h2>
+<p>You write only "what you can do in this state" and "what happens when you do." You never write the arrows.</p>
+<pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>, verify.<span class="hl-t">Statechart</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Order</span> {
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">Cart</span><span class="hl-s">"</span>, initial: true)
+    <span class="hl-t">Cart</span>
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">Paid</span><span class="hl-s">"</span>)
+    <span class="hl-t">Paid</span>
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">Shipped</span><span class="hl-s">"</span>, terminal: true)
+    <span class="hl-t">Shipped</span>
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">Canceled</span><span class="hl-s">"</span>, terminal: true)
+    <span class="hl-t">Canceled</span>
+}</pre>
+<pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Act</span> { <span class="hl-t">Pay</span>, <span class="hl-t">Ship</span>, <span class="hl-t">Cancel</span> }
+
+@derive(<span class="hl-t">Copy</span>)
+<span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Shop</span> {}
+
+<span class="hl-k">impl</span> verify.<span class="hl-t">Model</span>&lt;<span class="hl-t">Order</span>, <span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Shop</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">init</span>(m: <span class="hl-t">Shop</span>, <span class="hl-k">mut</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">Order</span>&gt;) { out.push(.<span class="hl-t">Cart</span>) }
+
+    <span class="hl-k">fn</span> <span class="hl-f">actions</span>(m: <span class="hl-t">Shop</span>, s: <span class="hl-t">Order</span>, <span class="hl-k">mut</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">Act</span>&gt;) {
+        <span class="hl-k">match</span> s {
+            .<span class="hl-t">Cart</span> =&gt; {
+                out.push(.<span class="hl-t">Pay</span>)
+                out.push(.<span class="hl-t">Cancel</span>)
+            }
+            .<span class="hl-t">Paid</span> =&gt; {
+                out.push(.<span class="hl-t">Ship</span>)
+                out.push(.<span class="hl-t">Cancel</span>)
+            }
+            .<span class="hl-t">Shipped</span> =&gt; {}
+            .<span class="hl-t">Canceled</span> =&gt; {}
+        }
+    }
+
+    <span class="hl-k">fn</span> <span class="hl-f">step</span>(m: <span class="hl-t">Shop</span>, s: <span class="hl-t">Order</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">Option</span>&lt;<span class="hl-t">Order</span>&gt; {
+        <span class="hl-k">match</span> a {
+            .<span class="hl-t">Pay</span> =&gt; .<span class="hl-t">Some</span>(.<span class="hl-t">Paid</span>)
+            .<span class="hl-t">Ship</span> =&gt; .<span class="hl-t">Some</span>(.<span class="hl-t">Shipped</span>)
+            .<span class="hl-t">Cancel</span> =&gt; .<span class="hl-t">Some</span>(.<span class="hl-t">Canceled</span>)
+        }
+    }
+
+    <span class="hl-k">fn</span> <span class="hl-f">check</span>(m: <span class="hl-t">Shop</span>, s: <span class="hl-t">Order</span>, <span class="hl-k">mut</span> broken: <span class="hl-t">Vec</span>&lt;verify.<span class="hl-t">FailureId</span>&gt;) {}
+}
+
+<span class="hl-k">impl</span> verify.<span class="hl-t">Named</span>&lt;<span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Shop</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">action_name</span>(m: <span class="hl-t">Shop</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">str</span> { <span class="hl-s">"</span><span class="hl-s">$a</span><span class="hl-s">"</span>.replace(<span class="hl-s">"</span><span class="hl-s">Act.</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">"</span>) }
+}</pre>
+<div class="scroll"><table><thead><tr><th>Function</th><th>What it answers</th></tr></thead><tbody>
+<tr><td><code>init</code></td><td>What the initial state is</td></tr>
+<tr><td><code>actions</code></td><td>What you can do in this state</td></tr>
+<tr><td><code>step</code></td><td>What state doing it leads to</td></tr>
+<tr><td><code>check</code></td><td>Whether this is a forbidden state. Not checked here</td></tr>
+<tr><td><code>action_name</code></td><td>The name to put on the arrow</td></tr>
+</tbody></table></div>
+<p>From there, we let it walk every state (<code>try_explore</code>) and turn that into a diagram.</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">chart</span>() -&gt; <span class="hl-t">str</span> {
+    <span class="hl-k">let</span> shop = <span class="hl-t">Shop</span> {}
+    <span class="hl-k">let</span> found = verify.spec&lt;<span class="hl-t">Shop</span>, <span class="hl-t">Order</span>, <span class="hl-t">Act</span>&gt;(shop).try_explore(.{})
+    verify.<span class="hl-t">Spec</span>.render_statechart(shop, <span class="hl-s">"</span><span class="hl-s">order</span><span class="hl-s">"</span>, found)
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">main</span>() <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span>, mermaid.<span class="hl-t">Error</span> } {
+    <span class="hl-k">let</span> text = chart()
+    <span class="hl-k">let</span> svg = mermaid.render_svg(text, mermaid.<span class="hl-t">Style</span>.light())?
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Host</span> } {
+        std.sys.write_text(<span class="hl-s">"</span><span class="hl-s">order.mmd</span><span class="hl-s">"</span>, text)?
+        std.sys.write_text(<span class="hl-s">"</span><span class="hl-s">order.svg</span><span class="hl-s">"</span>, svg)?
+    }
+}</pre>
+<p><code>blood run</code> produces <code>order.mmd</code> (the Mermaid text) and <code>order.svg</code> (the image).</p>
+<h2>Checking the same model in temporal logic</h2>
+<p>Looking at the diagram, every path seems to end in "shipped" or "canceled." We ask whether that is really true with <code>Eventually</code>, which expresses "is guaranteed to happen eventually."</p>
+<pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Goal</span> { <span class="hl-t">Shipped</span>, <span class="hl-t">Finished</span> }
+
+<span class="hl-k">impl</span> verify.<span class="hl-t">Temporal</span>&lt;<span class="hl-t">Order</span>, <span class="hl-t">Act</span>, <span class="hl-t">Goal</span>, <span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Shop</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">holds</span>(m: <span class="hl-t">Shop</span>, g: <span class="hl-t">Goal</span>, s: <span class="hl-t">Order</span>) -&gt; <span class="hl-t">bool</span> {
+        <span class="hl-k">match</span> g {
+            .<span class="hl-t">Shipped</span> =&gt; s == .<span class="hl-t">Shipped</span>
+            .<span class="hl-t">Finished</span> =&gt; s == .<span class="hl-t">Shipped</span> || s == .<span class="hl-t">Canceled</span>
+        }
+    }
+
+    <span class="hl-k">fn</span> <span class="hl-f">law_bit</span>(m: <span class="hl-t">Shop</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">u8</span> {      <span class="hl-c">// a unique number for each action
+</span>        <span class="hl-k">match</span> a { .<span class="hl-t">Pay</span> =&gt; <span class="hl-n">0</span>, .<span class="hl-t">Ship</span> =&gt; <span class="hl-n">1</span>, .<span class="hl-t">Cancel</span> =&gt; <span class="hl-n">2</span> }
+    }
+}
+
+<span class="hl-k">fn</span> <span class="hl-f">someday</span>(g: <span class="hl-t">Goal</span>) -&gt; verify.<span class="hl-t">Proof</span>&lt;<span class="hl-t">Act</span>&gt; {
+    <span class="hl-k">let</span> sp = verify.spec&lt;<span class="hl-t">Shop</span>, <span class="hl-t">Order</span>, <span class="hl-t">Act</span>&gt;(<span class="hl-t">Shop</span> {})
+    <span class="hl-k">let</span> found = sp.try_explore(.{})
+    <span class="hl-k">let</span> asks: <span class="hl-t">Vec</span>&lt;verify.<span class="hl-t">Property</span>&lt;<span class="hl-t">Goal</span>&gt;&gt; = [.<span class="hl-t">Eventually</span> { pred: g }]
+    sp.try_liveness_of(found.space, asks, [], .{})
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">every order eventually ends</span><span class="hl-s">"</span> {
+    someday(.<span class="hl-t">Finished</span>).assert_proved()
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">shipping is not guaranteed</span><span class="hl-s">"</span> {
+    someday(.<span class="hl-t">Shipped</span>).assert_violated()
+}</pre>
+<div class="scroll"><table><thead><tr><th>Question</th><th>Result</th></tr></thead><tbody>
+<tr><td>Every order eventually ends (shipped or canceled)</td><td><b>Holds</b></td></tr>
+<tr><td>Every order eventually ships</td><td><b>Breaks</b>. Counterexample is <code>Cancel</code></td></tr>
+</tbody></table></div>
+<p>The counterexample to the second claim is exactly the arrow in the diagram from "Cart" to "Canceled." With few states, you can check this with a diagram; with many, use temporal logic. How "guaranteed to happen eventually" works is covered in "<a href="lock-statechart.html">The statechart of a lock</a>."</p>
+<h2>What to do with the diagram you got</h2>
+<div class="scroll"><table><thead><tr><th>File</th><th>How to use it</th></tr></thead><tbody>
+<tr><td><code>order.svg</code></td><td>Open it in a browser. Embed it in HTML</td></tr>
+<tr><td><code>order.mmd</code></td><td>Paste it wherever Mermaid renders, such as GitHub Markdown</td></tr>
+</tbody></table></div>
+<h2>Just want the diagram: write arrows on an enum</h2>
+<p>There is also a way to make only the diagram, without writing a model. You write the arrows yourself, so there is no check and no guarantee the diagram is correct. Use this only to illustrate a flow.</p>
+<p>Add <code>@derive(verify.Statechart)</code> and, for each variant, write the next state (<code>to</code>) and the trigger (<code>via</code>).</p>
+<pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>, verify.<span class="hl-t">Statechart</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Order</span> {
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">Cart</span><span class="hl-s">"</span>, initial: true, to: <span class="hl-s">"</span><span class="hl-s">Paid</span><span class="hl-s">"</span>, via: <span class="hl-s">"</span><span class="hl-s">pay</span><span class="hl-s">"</span>)
+    <span class="hl-t">Cart</span>
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">Paid</span><span class="hl-s">"</span>, to: <span class="hl-s">"</span><span class="hl-s">Shipped</span><span class="hl-s">"</span>, via: <span class="hl-s">"</span><span class="hl-s">ship</span><span class="hl-s">"</span>)
+    <span class="hl-t">Paid</span>
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">Shipped</span><span class="hl-s">"</span>, terminal: true)
+    <span class="hl-t">Shipped</span>
+}</pre>
+<p><code>verify.render_enum_statechart&lt;Order&gt;("Order")</code> returns the following text. <b>Mermaid</b> is a format that writes a diagram as text.</p>
+<pre>stateDiagram-v2
+    %% title: Order
+    state "Cart" as Cart
+    state "Paid" as Paid
+    state "Shipped" as Shipped
+    [*] --&gt; Cart
+    Cart --&gt; Paid : pay
+    Paid --&gt; Shipped : ship
+    Shipped --&gt; [*]</pre>
+<h2>The diagram vs. the real program</h2>
+<p>What this diagram represents is the model. Fix the model, and you regenerate the diagram. When there are too many states and exploration is cut off partway, or when a violation is found, only the arrows walked up to that point are drawn. Whether the real program behaves as the diagram says is a separate question, checked with <code>conform</code> (at the end of "<a href="lock-statechart.html">The statechart of a lock</a>").</p>
+<h2>When there are many states</h2>
+<p>Combinations of states grow fast. Two things with 3 states each give 9 combinations; four give 81. Keep diagrams to around 10 states or fewer; beyond that, it is better to look at the <code>check</code> result than at a diagram.</p>
+<p>An example of two people competing for the same thing, and how to find the mistake, is in "<a href="lock-statechart.html">The statechart of a lock</a>." Its diagram was produced the same way, with only the layout adjusted by hand.</p>
+</main></body></html>

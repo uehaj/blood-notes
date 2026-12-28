@@ -6,6 +6,7 @@
 !/requirements.txt
 !/blood-*.html
 /blood-all.html
+/blood-all-en.html
 /blood-ui.html
 !/blood-tutorial.md
 !/lock-statechart.html
@@ -17,7 +18,9 @@
 /demo/lock/frame.blood
 /demo/counter/.blood/
 /demo/counter/frame.blood
+/demo/en-*/
 !/docs/
+!/en/
 !/lock/
 /lock/.blood/
 __pycache__/

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>struct, enum, and match: the area of three kinds of shapes</title>
+<style>
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;
+--empty:#6b7889;--square:#1f5fd0;--rect:#0b7a5c;--empty-bg:#e6eaef;--square-bg:#dde8fc;--rect-bg:#d7f0e7;--err:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;
+--empty:#a3b0c0;--square:#82aefc;--rect:#5fcfa9;--empty-bg:#2a3645;--square-bg:#1d335a;--rect-bg:#143f35;--err:#ff9d94}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:40px 20px 72px}
+h1{font-size:clamp(1.55rem,4vw,2.3rem);line-height:1.35;margin:0 0 8px;text-wrap:balance}
+h2{font-size:1.3rem;line-height:1.45;margin:56px 0 6px}
+h3{font-size:1rem;margin:0 0 6px}
+p{margin:0 0 14px;max-width:44em}
+.lead{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+p code,td code,li code{background:var(--empty-bg);padding:1px 5px;border-radius:4px;white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;line-height:1.75}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.two>pre{align-self:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.e{--c:var(--empty);--b:var(--empty-bg)}.s{--c:var(--square);--b:var(--square-bg)}.r{--c:var(--rect);--b:var(--rect-bg)}
+.tag{color:var(--c);font-weight:700}
+.card{background:var(--panel);border:2px solid var(--c);border-radius:12px;padding:16px;min-width:0}
+.card p{font-size:.92rem;margin:8px 0 0}
+svg{display:block;max-width:100%}
+svg text{fill:var(--ink);font:600 13px ui-monospace,Menlo,monospace}
+.cell{fill:var(--b);stroke:var(--c);stroke-width:1.5}
+.demo{display:block;width:100%;height:332px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;background:#fff}
+@media(max-width:683px){.demo{height:562px}}
+.or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--sub);font-size:.95rem}
+.nest{border:2px solid var(--rect);border-radius:10px;padding:12px;margin-top:10px}
+.nest .in{border:2px dashed var(--rect);border-radius:8px;padding:8px 12px;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.nest .in b{background:var(--rect-bg);border-radius:6px;padding:2px 10px;font-family:ui-monospace,Menlo,monospace}
+.swap{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-top:12px}
+.swap pre{text-align:center;padding:10px}
+.err{border-left:5px solid var(--err);white-space:pre-wrap;overflow-wrap:anywhere}
+del{color:var(--err)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+td,th{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+th{font-size:.86rem;color:var(--sub);font-weight:600}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.two,.three{grid-template-columns:minmax(0,1fr)}main{padding-top:24px}}
+.col{margin:22px 0;padding:14px 18px 6px;background:var(--col-bg);border-left:6px solid var(--rect);border-radius:0 12px 12px 0}:root{--col-bg:#dcf2ea}@media(prefers-color-scheme:dark){:root{--col-bg:#143a30}}.col h3{color:var(--ink);margin:0 0 8px}.col b{font-size:inherit}.col p code{background:none;padding:0}.col .scroll{margin:0 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto}.col .scroll th,.col .scroll td{padding:10px 16px}.col .scroll tr:last-child td{border-bottom:0}.col .scroll code{background:none;padding:0}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style>
+</head>
+<body>
+<main>
+<h1>struct, enum, and match: the area of three kinds of shapes</h1>
+<p class="lead">In this chapter, three kinds — "no shape," "square," and "rectangle" — are all treated as <b>values of one type, Shape</b>. Pass that value to a function, and the matching calculation returns the area.</p>
+
+<h2>What we want to do</h2>
+<p>How you calculate the area, and which numbers the calculation needs, differ by kind.</p>
+<div class="three">
+  <div class="card e"><h3 class="tag">No shape</h3><div data-draw="0,0"></div><p>No numbers needed. The area is 0.</p><p>Value: <code>.Empty</code></p></div>
+  <div class="card s"><h3 class="tag">Square</h3><div data-draw="4,4"></div><p>Needs the side length. The area is side × side.</p><p>Value: <code>.Square(4)</code></p></div>
+  <div class="card r"><h3 class="tag">Rectangle</h3><div data-draw="2,3"></div><p>Needs the width and height. The area is width × height.</p><p>Value: <code>.Rect(Size { w: 2, h: 3 })</code></p><p><code>Size</code> is a type that bundles the width <code>w</code> and height <code>h</code> together. It's not a built-in Blood type; we'll define it ourselves below.</p></div>
+</div>
+<p style="margin-top:20px">So we write a type <code>Shape</code> for "a shape is one of these three," and a function <code>area</code> that "takes a shape, identifies its kind, and returns its area." But first, let's make a type <code>Size</code> that bundles a rectangle's width and height.</p>
+<div class="two">
+<pre>@derive(<span class="hl-t">Copy</span>)
+<span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Size</span> {
+    <span class="hl-k">pub</span> w: <span class="hl-t">u64</span>
+    <span class="hl-k">pub</span> h: <span class="hl-t">u64</span>
+}
+
+@derive(<span class="hl-t">Copy</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Shape</span> {
+    <span class="hl-t">Empty</span>
+    <span class="hl-t">Square</span> { side: <span class="hl-t">u64</span> }
+    <span class="hl-t">Rect</span> { size: <span class="hl-t">Size</span> }
+}</pre>
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Size</span>.area(s: <span class="hl-t">Size</span>) -&gt; <span class="hl-t">u64</span> {
+    s.w * s.h
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">area</span>(s: <span class="hl-t">Shape</span>) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">match</span> s {
+        .<span class="hl-t">Empty</span> =&gt; <span class="hl-n">0</span>,
+        .<span class="hl-t">Square</span>(side) =&gt; side * side,
+        .<span class="hl-t">Rect</span>(size) =&gt; size.area(),
+    }
+}</pre>
+</div>
+<p style="margin-top:14px">The <code>Rect { size: Size }</code> on the left means "a rectangle holds one value of <code>Size</code>, under the name <code>size</code>." The capitalized <code>Size</code> is the type's name; the lowercase <code>size</code> is the field's name.</p>
+<p style="margin-top:14px">Now, whatever the shape, the caller just writes <code>area(shape)</code>.</p>
+
+<h2>Try it and check</h2>
+<p>Pick a kind and change the lengths, and both the value passed in and the calculation used change. The area matches the number of filled cells.</p>
+<iframe class="demo" src="https://uehaj.github.io/blood-notes/demo/shapes/en.html" title="Pick a shape and change the lengths to see the area" loading="lazy"></iframe>
+<p class="lead">This figure is also written in Blood, compiled to wasm, and run in the browser. The area to the right of the "=" is the value the <code>area</code> function above calculated (<a href="https://github.com/uehaj/blood-notes/blob/main/demo/shapes/main.blood">full code</a>). It needs a network connection and loads about 1.6MB (about 0.6MB if sent compressed). Screen readers won't read the result. The same content is in the table below, in "match identifies the kind and pulls out what's inside." How it's built is in "<a href="blood-ui-public.html">A guide to pkg/ui</a>."</p>
+
+<h2>enum is "one of these," struct is "all of these together"</h2>
+<p><code>Shape</code> values are always one of three (enum). <b>Blood's enum is an ADT (algebraic data type)</b> — specifically the "one of these" side (a sum type), where each variant can carry different values. A rectangle's width and height, on the other hand, must always both be present together (struct). <code>Size</code>, in the first piece of code, is that struct.</p>
+<div class="two">
+<pre>@derive(<span class="hl-t">Copy</span>)
+<span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Size</span> {
+    <span class="hl-k">pub</span> w: <span class="hl-t">u64</span>
+    <span class="hl-k">pub</span> h: <span class="hl-t">u64</span>
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Size</span>.area(s: <span class="hl-t">Size</span>) -&gt; <span class="hl-t">u64</span> { s.w * s.h }</pre>
+<div>
+<p><code>Size</code> always has both <code>w</code> and <code>h</code>. <code>w</code> and <code>h</code> are called <b>fields</b>. <code>Rect</code> holds that whole <code>Size</code> inside it.</p>
+<div class="nest"><span class="r"><span class="tag">Rect</span></span><div class="in"><span>size: Size</span><b>w: 2</b><b>h: 3</b></div></div>
+</div>
+</div>
+
+<aside class="col"><h3>Aside: Blood's enum and struct are ADTs (algebraic data types)</h3>
+<p><b>ADT</b> (algebraic data type) is a type built by combining "one of these" and "all of these together."</p>
+<div class="scroll"><table><tr><th>Blood</th><th>Name in theory</th><th>Number of possible values</th></tr>
+<tr><td><code>enum</code></td><td>Sum type</td><td>Addition. 2 options and 3 options give 2 + 3 = 5</td></tr>
+<tr><td><code>struct</code>, tuple</td><td>Product type</td><td>Multiplication. 2 options and 3 options give 2 × 3 = 6</td></tr></table></div>
+<p>Because you can count them with addition and multiplication, they're called "algebraic." C's <code>enum</code> just names numbers, but Blood's <code>enum</code> lets each variant carry different values. It's the same family as Rust's <code>enum</code> and Haskell's <code>data</code>.</p>
+<p>It can even contain itself. The expression below is "1 + (2 + 3)."</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Expr</span> { <span class="hl-t">Num</span>(<span class="hl-t">u64</span>), <span class="hl-t">Add</span>(<span class="hl-t">Expr</span>, <span class="hl-t">Expr</span>) }
+
+<span class="hl-k">fn</span> <span class="hl-f">calc</span>(e: <span class="hl-t">Expr</span>) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">match</span> e {
+        .<span class="hl-t">Num</span>(n) =&gt; n,
+        .<span class="hl-t">Add</span>(a, b) =&gt; calc(a) + calc(b),
+    }
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">evaluate an expression</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> e: <span class="hl-t">Expr</span> = .<span class="hl-t">Add</span>(.<span class="hl-t">Num</span>(<span class="hl-n">1</span>), .<span class="hl-t">Add</span>(.<span class="hl-t">Num</span>(<span class="hl-n">2</span>), .<span class="hl-t">Num</span>(<span class="hl-n">3</span>)))
+    <span class="hl-k">assert</span> calc(e) == <span class="hl-n">6</span>
+}</pre></aside>
+
+<h2>match identifies the kind and pulls out what's inside</h2>
+<p>Writing <code>.Square(side)</code> means "if it's Square, call the number inside <code>side</code>." The extracted name is usable on the right side of <code>=&gt;</code>.</p>
+<div class="scroll"><table>
+<tr><th>Value passed in</th><th>Matching arm</th><th>Extracted content</th><th>Result</th></tr>
+<tr class="e"><td><code>.Empty</code></td><td class="tag"><code>.Empty</code></td><td>None</td><td><code>0</code></td></tr>
+<tr class="s"><td><code>.Square(4)</code></td><td class="tag"><code>.Square(side)</code></td><td><code>side</code> is 4</td><td><code>4 * 4</code> gives <b>16</b></td></tr>
+<tr class="r"><td><code>.Rect(Size { w: 2, h: 3 })</code></td><td class="tag"><code>.Rect(size)</code></td><td><code>size</code> has width 2, height 3</td><td><code>2 * 3</code> gives <b>6</b></td></tr>
+</table></div>
+<p style="margin-top:14px">These three rows are confirmed by the following test.</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">areas</span><span class="hl-s">"</span> {
+    <span class="hl-k">assert</span> area(.<span class="hl-t">Empty</span>) == <span class="hl-n">0</span>
+    <span class="hl-k">assert</span> area(.<span class="hl-t">Square</span>(<span class="hl-n">4</span>)) == <span class="hl-n">16</span>
+    <span class="hl-k">assert</span> area(.<span class="hl-t">Rect</span>(<span class="hl-t">Size</span> { w: <span class="hl-n">2</span>, h: <span class="hl-n">3</span> })) == <span class="hl-n">6</span>
+}</pre>
+
+<h2>Forget a variant, and the compiler stops you</h2>
+<div class="two">
+<pre><span class="hl-k">match</span> s {
+    .<span class="hl-t">Empty</span> =&gt; <span class="hl-n">0</span>,
+    .<span class="hl-t">Square</span>(side) =&gt; side * side,
+<del>    .<span class="hl-t">Rect</span>(size) =&gt; size.area(),</del>
+}</pre>
+<pre class="err">non_exhaustive_match:
+no arm matches &#96;Rect&#96;;
+add an arm for each, or a &#96;_ =&gt;&#96; arm</pre>
+</div>
+<p style="margin-top:14px">Even if you add more shape kinds later, this error catches any <code>match</code> that doesn't handle them. The exception is a place that catches everything with <code>_ =&gt;</code>.</p>
+
+<h2>Unfamiliar syntax</h2>
+<div class="two">
+<div class="panel"><h3>A leading "." omits the type name</h3><p>You can use this wherever the expected type, <code>Shape</code>, is known.</p><div class="swap"><pre>.<span class="hl-t">Square</span>(<span class="hl-n">4</span>)</pre><span>same as</span><pre><span class="hl-t">Shape</span>.<span class="hl-t">Square</span>(<span class="hl-n">4</span>)</pre></div></div>
+<div class="panel"><h3>A function prefixed with a type name becomes a method</h3><p><code>Size.area</code> can be called two ways, since its first argument is <code>Size</code>.</p><div class="swap"><pre>size.area()</pre><span>same as</span><pre><span class="hl-t">Size</span>.area(size)</pre></div></div>
+<div class="panel"><h3><code>@derive(Copy)</code> declares "copying is allowed"</h3><p style="margin:0">Give it away, or put it in a variable, and the original still remains. It suits types made only of small numbers. When passing to a function that only borrows and reads (like <code>area</code> in this example), the original remains even without it.</p></div>
+<div class="panel"><h3>There are two functions named <code>area</code></h3><p style="margin:0"><code>Size.area</code> just multiplies width by height; <code>area</code> determines which kind of shape it got. The latter calls the former only for <code>.Rect</code>.</p></div>
+</div>
+</main>
+<script>
+function grid(w,h,u){
+  if(!w)return '<svg width="150" height="'+(u*4+24)+'" role="img" aria-label="no cells"><rect x="2" y="2" width="'+u*4+'" height="'+u*4+'" rx="4" fill="none" stroke="var(--c)" stroke-width="1.5" stroke-dasharray="5 5"/><text x="'+(u*2+2)+'" y="'+(u*2+7)+'" text-anchor="middle">0</text></svg>';
+  var s='<svg width="'+(w*u+34)+'" height="'+(h*u+24)+'" role="img" aria-label="width '+w+', height '+h+', '+w*h+' cells">';
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++)s+='<rect class="cell" x="'+(x*u+2)+'" y="'+(y*u+2)+'" width="'+u+'" height="'+u+'"/>';
+  return s+'<text x="'+(w*u/2+2)+'" y="'+(h*u+19)+'" text-anchor="middle">'+w+'</text><text x="'+(w*u+12)+'" y="'+(h*u/2+7)+'">'+h+'</text></svg>';
+}
+document.querySelectorAll('[data-draw]').forEach(function(d){var p=d.dataset.draw.split(',');d.innerHTML=grid(+p[0],+p[1],22)});
+</script>
+</body>
+</html>

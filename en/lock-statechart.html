@@ -1,0 +1,278 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The statechart of a lock</title><style>
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--edge:#9a8a8a;--hot:#b45f06;--bad:#b3261e;--badb:#fbe4e2;--st:#0b7a5c;--stb:#dcf2ea}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--edge:#948685;--hot:#f0b860;--bad:#ff9d94;--badb:#48211f;--st:#5fcfa9;--stb:#143a30}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}main{max-width:940px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.4rem,4vw,1.9rem);line-height:1.4;margin:0 0 8px}h2{font-size:1.2rem;margin:40px 0 6px}p{margin:0 0 14px;max-width:46em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}svg{display:block;width:100%;min-width:640px;height:auto}
+.e{fill:none;stroke:var(--edge);stroke-width:1.6}.e.hot{stroke:var(--hot);stroke-width:4}.mk{fill:var(--edge)}.mk.hot{fill:var(--hot)}
+.el{font:13px ui-monospace,Menlo,monospace;fill:var(--sub);paint-order:stroke;stroke:var(--panel);stroke-width:5px}.el.hot{fill:var(--hot);font-weight:700}
+.nd rect{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}.nd text{font-size:16px;fill:var(--ink)}.start rect{fill:var(--stb);stroke:var(--st);stroke-width:2.5}.bad rect{fill:var(--badb);stroke:var(--bad);stroke-width:3}.gone rect{stroke:var(--edge);stroke-dasharray:6 5;fill:none}.gone text{fill:var(--sub);text-decoration:line-through}
+b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto;margin:10px 0 0}summary{cursor:pointer}details{margin-top:12px}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--line)}thead th{border-top:0;color:var(--sub);font-size:.88rem}code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.box>pre{margin:4px}.box+p,.scroll+p{margin-top:14px}h3{font-size:1.02rem;margin:26px 0 6px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:4px 0 20px}.pics figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px}.pics img{display:block;width:100%;height:auto}.pics figcaption{text-align:center;font-weight:600;font-size:.94rem}
+.col{margin:18px 0;padding:14px 18px 6px;background:var(--stb);border-left:6px solid var(--st);border-radius:0 12px 12px 0}.col h3{margin:0 0 8px}.col pre{margin:0 0 14px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head><body><main><h1>The statechart of a lock</h1>
+<h2>What we want</h2>
+<p>Two people, A and B, share a single room. We build a lock so they cannot both be in at once. There are two things we want to confirm.</p>
+<ul>
+<li><b>Do the two never use it at the same time?</b></li>
+<li><b>Does the waiting person always eventually get to use it?</b></li>
+</ul>
+<div class="pics"><figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MjAgMjUwIj48c3R5bGU+Lnd7ZmlsbDojZmZmO3N0cm9rZTojMTcyMTJlfS5me2ZpbGw6I2UzZTlmMH0udHtmaWxsOiMxNzIxMmV9Lmx7c3Ryb2tlOiMxNzIxMmU7ZmlsbDpub25lfS5he2ZpbGw6IzFmNWZkMH0uYntmaWxsOiNiNDVmMDZ9Lmd7ZmlsbDojMGI3YTVjfS5nbHtzdHJva2U6IzBiN2E1YztmaWxsOm5vbmV9LnJ7c3Ryb2tlOiNiMzI2MWU7ZmlsbDpub25lfS5ke2ZpbGw6I2M5OWI2MztzdHJva2U6IzE3MjEyZX10ZXh0e2ZvbnQtZmFtaWx5OiJIaXJhZ2lubyBTYW5zIiwiTm90byBTYW5zIEpQIixzYW5zLXNlcmlmO2ZvbnQtd2VpZ2h0OjcwMDt0ZXh0LWFuY2hvcjptaWRkbGV9QG1lZGlhKHByZWZlcnMtY29sb3Itc2NoZW1lOmRhcmspey53e2ZpbGw6IzIyMzAzZjtzdHJva2U6I2U2ZWRmNX0uZntmaWxsOiMzMTQyNTV9LnR7ZmlsbDojZTZlZGY1fS5se3N0cm9rZTojZTZlZGY1fS5he2ZpbGw6IzRhODZlYX0uYntmaWxsOiNjZjdhMWN9Lmd7ZmlsbDojNWZjZmE5fS5nbHtzdHJva2U6IzVmY2ZhOX0ucntzdHJva2U6I2ZmOWQ5NH0uZHtmaWxsOiM4YTY1Mzk7c3Ryb2tlOiNlNmVkZjV9fTwvc3R5bGU+PHJlY3QgY2xhc3M9InciIHg9IjcwIiB5PSIzMCIgd2lkdGg9IjI4MCIgaGVpZ2h0PSIxODAiIHJ4PSI2IiBzdHJva2Utd2lkdGg9IjQiLz48cmVjdCBjbGFzcz0iZiIgeD0iNzIiIHk9IjE4NiIgd2lkdGg9IjI3NiIgaGVpZ2h0PSIyMiIvPjx0ZXh0IGNsYXNzPSJ0IiB4PSIyMTAiIHk9IjU4IiBmb250LXNpemU9IjE2Ij7pg6jlsYvjga8x44GkPC90ZXh0PjxyZWN0IGNsYXNzPSJkIiB4PSIxODAiIHk9IjE0NiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGNsYXNzPSJsIiBkPSJNMTg4IDE1NHYzNE0yMzIgMTU0djM0IiBzdHJva2Utd2lkdGg9IjQiLz48Zz48cGF0aCBjbGFzcz0iYSIgZD0iTTEwNiAxODh2LTM0YTI0IDI0IDAgMCAxIDQ4IDB2MzR6Ii8+PGNpcmNsZSBjbGFzcz0iYSIgY3g9IjEzMCIgY3k9IjExMiIgcj0iMTkiLz48Y2lyY2xlIGN4PSIxMjMiIGN5PSIxMTAiIHI9IjIuNiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjEzNyIgY3k9IjExMCIgcj0iMi42IiBmaWxsPSIjZmZmIi8+PHRleHQgeD0iMTMwIiB5PSIxNzIiIGZvbnQtc2l6ZT0iMjIiIGZpbGw9IiNmZmYiPkE8L3RleHQ+PC9nPjxnPjxwYXRoIGNsYXNzPSJiIiBkPSJNMjY2IDE4OHYtMzRhMjQgMjQgMCAwIDEgNDggMHYzNHoiLz48Y2lyY2xlIGNsYXNzPSJiIiBjeD0iMjkwIiBjeT0iMTEyIiByPSIxOSIvPjxjaXJjbGUgY3g9IjI4MyIgY3k9IjExMCIgcj0iMi42IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMjk3IiBjeT0iMTEwIiByPSIyLjYiIGZpbGw9IiNmZmYiLz48dGV4dCB4PSIyOTAiIHk9IjE3MiIgZm9udC1zaXplPSIyMiIgZmlsbD0iI2ZmZiI+QjwvdGV4dD48L2c+PHBhdGggY2xhc3M9InIiIGQ9Ik05MiA0NEwzMjggMjA0TTMyOCA0NEw5MiAyMDQiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjgyIi8+PC9zdmc+" alt="A picture of A and B both inside one room at the same time, with a big X over it"><figcaption>1. What must not happen</figcaption></figure><figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MjAgMjUwIj48c3R5bGU+Lnd7ZmlsbDojZmZmO3N0cm9rZTojMTcyMTJlfS5me2ZpbGw6I2UzZTlmMH0udHtmaWxsOiMxNzIxMmV9Lmx7c3Ryb2tlOiMxNzIxMmU7ZmlsbDpub25lfS5he2ZpbGw6IzFmNWZkMH0uYntmaWxsOiNiNDVmMDZ9Lmd7ZmlsbDojMGI3YTVjfS5nbHtzdHJva2U6IzBiN2E1YztmaWxsOm5vbmV9LnJ7c3Ryb2tlOiNiMzI2MWU7ZmlsbDpub25lfS5ke2ZpbGw6I2M5OWI2MztzdHJva2U6IzE3MjEyZX10ZXh0e2ZvbnQtZmFtaWx5OiJIaXJhZ2lubyBTYW5zIiwiTm90byBTYW5zIEpQIixzYW5zLXNlcmlmO2ZvbnQtd2VpZ2h0OjcwMDt0ZXh0LWFuY2hvcjptaWRkbGV9QG1lZGlhKHByZWZlcnMtY29sb3Itc2NoZW1lOmRhcmspey53e2ZpbGw6IzIyMzAzZjtzdHJva2U6I2U2ZWRmNX0uZntmaWxsOiMzMTQyNTV9LnR7ZmlsbDojZTZlZGY1fS5se3N0cm9rZTojZTZlZGY1fS5he2ZpbGw6IzRhODZlYX0uYntmaWxsOiNjZjdhMWN9Lmd7ZmlsbDojNWZjZmE5fS5nbHtzdHJva2U6IzVmY2ZhOX0ucntzdHJva2U6I2ZmOWQ5NH0uZHtmaWxsOiM4YTY1Mzk7c3Ryb2tlOiNlNmVkZjV9fTwvc3R5bGU+PHJlY3QgY2xhc3M9InciIHg9IjIwIiB5PSIzMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIxODAiIHJ4PSI2IiBzdHJva2Utd2lkdGg9IjQiLz48cmVjdCBjbGFzcz0iZiIgeD0iMjIiIHk9IjE4NiIgd2lkdGg9IjE4NiIgaGVpZ2h0PSIyMiIvPjx0ZXh0IGNsYXNzPSJ0IiB4PSI5NiIgeT0iNTgiIGZvbnQtc2l6ZT0iMTYiPuS9v+eUqOS4rTwvdGV4dD48Zz48cGF0aCBjbGFzcz0iYSIgZD0iTTY4IDE4OHYtMzRhMjQgMjQgMCAwIDEgNDggMHYzNHoiLz48Y2lyY2xlIGNsYXNzPSJhIiBjeD0iOTIiIGN5PSIxMTIiIHI9IjE5Ii8+PGNpcmNsZSBjeD0iODUiIGN5PSIxMTAiIHI9IjIuNiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9Ijk5IiBjeT0iMTEwIiByPSIyLjYiIGZpbGw9IiNmZmYiLz48dGV4dCB4PSI5MiIgeT0iMTcyIiBmb250LXNpemU9IjIyIiBmaWxsPSIjZmZmIj5BPC90ZXh0PjwvZz48cmVjdCBjbGFzcz0iZCIgeD0iMTgwIiB5PSI4NCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjEyNiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggY2xhc3M9ImwiIGQ9Ik0xOTAgMTQ2di05YTcgNyAwIDAgMSAxNCAwdjkiIHN0cm9rZS13aWR0aD0iMy41Ii8+PHJlY3QgeD0iMTg1IiB5PSIxNDUiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxOSIgcng9IjMiIGZpbGw9IiNmMGMwNDAiIHN0cm9rZT0iIzE3MjEyZSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iMTk3IiBjeT0iMTU0IiByPSIyLjYiIGZpbGw9IiMxNzIxMmUiLz48cGF0aCBjbGFzcz0ibCIgZD0iTTIxNCAyMTBINDA0IiBzdHJva2Utd2lkdGg9IjQiLz48Zz48cGF0aCBjbGFzcz0iYiIgZD0iTTI2NiAyMDh2LTM0YTI0IDI0IDAgMCAxIDQ4IDB2MzR6Ii8+PGNpcmNsZSBjbGFzcz0iYiIgY3g9IjI5MCIgY3k9IjEzMiIgcj0iMTkiLz48Y2lyY2xlIGN4PSIyODMiIGN5PSIxMzAiIHI9IjIuNiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjI5NyIgY3k9IjEzMCIgcj0iMi42IiBmaWxsPSIjZmZmIi8+PHRleHQgeD0iMjkwIiB5PSIxOTIiIGZvbnQtc2l6ZT0iMjIiIGZpbGw9IiNmZmYiPkI8L3RleHQ+PC9nPjxjaXJjbGUgY2xhc3M9InciIGN4PSIzNjIiIGN5PSI2NiIgcj0iMjgiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGNsYXNzPSJsIiBkPSJNMzYyIDQ4djE4bDEzIDgiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGNsYXNzPSJ3IiBjeD0iMzMyIiBjeT0iMTAwIiByPSI2IiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGNsYXNzPSJ3IiBjeD0iMzIwIiBjeT0iMTEyIiByPSIzLjUiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGNsYXNzPSJnbCIgZD0iTTI3NiA5OEMyNjIgNjIgMjM4IDU0IDIyNCA3NCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjIgMTAiLz48cGF0aCBjbGFzcz0iZyIgZD0iTTIxNiA4NGwyLTIwIDE2IDExeiIvPjx0ZXh0IGNsYXNzPSJnIiB4PSIyNjIiIHk9IjQwIiBmb250LXNpemU9IjE2Ij7jgYTjgaTjgYvlv4XjgZrvvJ88L3RleHQ+PC9zdmc+" alt="A picture of B waiting and imagining a clock in front of the locked door of the room A is using"><figcaption>2. The waiting B getting a turn</figcaption></figure></div>
+<p>Each person repeats "idle -> waiting -> using -> idle." Which one moves first is not fixed, so even if it works fine when you try it a few times, you cannot be sure. So we check by <b>walking every possible state</b>. There are only 3 x 3 = 9 combinations of the two people's states, so we can diagram all of them.</p>
+<h2>The model code</h2>
+<p>First we write the two people's states and the moves that can happen as types.</p>
+<div class="box"><pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Phase</span> { <span class="hl-t">Idle</span>, <span class="hl-t">Waiting</span>, <span class="hl-t">Using</span> }        <span class="hl-c">// idle, waiting, using
+</span>
+@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>)
+<span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">State</span> { <span class="hl-k">pub</span> a: <span class="hl-t">Phase</span>, <span class="hl-k">pub</span> b: <span class="hl-t">Phase</span> }
+
+@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Act</span> { <span class="hl-t">AskA</span>, <span class="hl-t">EnterA</span>, <span class="hl-t">LeaveA</span>, <span class="hl-t">AskB</span>, <span class="hl-t">EnterB</span>, <span class="hl-t">LeaveB</span> }
+
+@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Lock</span> { <span class="hl-t">Broken</span>, <span class="hl-t">Simple</span> }               <span class="hl-c">// does not check the lock, lets you in when free</span></pre></div>
+<p>Next we write the lock's rules with <code>verify.Model</code>. The four functions play the same role as in "<a href="blood-chart.html">Making state diagrams</a>." Here, <code>check</code>, which writes down what must always hold, checks "the two never use it at the same time."</p>
+<div class="box"><pre><span class="hl-k">impl</span> verify.<span class="hl-t">Model</span>&lt;<span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Lock</span> {
+    <span class="hl-c">// the initial state
+</span>    <span class="hl-k">fn</span> <span class="hl-f">init</span>(m: <span class="hl-t">Lock</span>, <span class="hl-k">mut</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">State</span>&gt;) {
+        out.push(<span class="hl-t">State</span> { a: .<span class="hl-t">Idle</span>, b: .<span class="hl-t">Idle</span> })
+    }
+
+    <span class="hl-c">// the moves possible from this state
+</span>    <span class="hl-k">fn</span> <span class="hl-f">actions</span>(m: <span class="hl-t">Lock</span>, s: <span class="hl-t">State</span>, <span class="hl-k">mut</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">Act</span>&gt;) {
+        <span class="hl-k">match</span> s.a {
+            .<span class="hl-t">Idle</span> =&gt; out.push(.<span class="hl-t">AskA</span>)
+            .<span class="hl-t">Waiting</span> =&gt; <span class="hl-k">if</span> m == .<span class="hl-t">Broken</span> || s.b != .<span class="hl-t">Using</span> { out.push(.<span class="hl-t">EnterA</span>) }
+            .<span class="hl-t">Using</span> =&gt; out.push(.<span class="hl-t">LeaveA</span>)
+        }
+        <span class="hl-k">match</span> s.b {
+            .<span class="hl-t">Idle</span> =&gt; out.push(.<span class="hl-t">AskB</span>)
+            .<span class="hl-t">Waiting</span> =&gt; <span class="hl-k">if</span> m == .<span class="hl-t">Broken</span> || s.a != .<span class="hl-t">Using</span> { out.push(.<span class="hl-t">EnterB</span>) }
+            .<span class="hl-t">Using</span> =&gt; out.push(.<span class="hl-t">LeaveB</span>)
+        }
+    }
+
+    <span class="hl-c">// the state after moving
+</span>    <span class="hl-k">fn</span> <span class="hl-f">step</span>(m: <span class="hl-t">Lock</span>, s: <span class="hl-t">State</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">Option</span>&lt;<span class="hl-t">State</span>&gt; {
+        <span class="hl-k">match</span> a {
+            .<span class="hl-t">AskA</span> =&gt; .<span class="hl-t">Some</span>(<span class="hl-t">State</span> { a: .<span class="hl-t">Waiting</span>, b: s.b })
+            .<span class="hl-t">EnterA</span> =&gt; .<span class="hl-t">Some</span>(<span class="hl-t">State</span> { a: .<span class="hl-t">Using</span>, b: s.b })
+            .<span class="hl-t">LeaveA</span> =&gt; .<span class="hl-t">Some</span>(<span class="hl-t">State</span> { a: .<span class="hl-t">Idle</span>, b: s.b })
+            .<span class="hl-t">AskB</span> =&gt; .<span class="hl-t">Some</span>(<span class="hl-t">State</span> { a: s.a, b: .<span class="hl-t">Waiting</span> })
+            .<span class="hl-t">EnterB</span> =&gt; .<span class="hl-t">Some</span>(<span class="hl-t">State</span> { a: s.a, b: .<span class="hl-t">Using</span> })
+            .<span class="hl-t">LeaveB</span> =&gt; .<span class="hl-t">Some</span>(<span class="hl-t">State</span> { a: s.a, b: .<span class="hl-t">Idle</span> })
+        }
+    }
+
+    <span class="hl-c">// what must hold in every state: the two never use it at the same time
+</span>    <span class="hl-k">fn</span> <span class="hl-f">check</span>(m: <span class="hl-t">Lock</span>, s: <span class="hl-t">State</span>, <span class="hl-k">mut</span> broken: <span class="hl-t">Vec</span>&lt;verify.<span class="hl-t">FailureId</span>&gt;) {
+        <span class="hl-k">if</span> s.a == .<span class="hl-t">Using</span> &amp;&amp; s.b == .<span class="hl-t">Using</span> {
+            broken.push(verify.<span class="hl-t">FailureId</span>.<span class="hl-k">invariant</span>(<span class="hl-s">"</span><span class="hl-s">both_using</span><span class="hl-s">"</span>, .<span class="hl-t">Custom</span>(<span class="hl-s">"</span><span class="hl-s">mutual_exclusion</span><span class="hl-s">"</span>)))
+        }
+    }
+}</pre></div>
+<p><code>step</code> returns <code>Option&lt;State&gt;</code> so that "this move is not possible from this state" can be represented by <code>.None</code>. How to read Option is in "<a href="blood-failures.html">Handling failure</a>."</p>
+<p>The only difference between the locks is the <code>if</code> in <code>actions</code>. <code>Simple</code> allows <code>Enter</code> only when the other person is not using it. <code>Broken</code> allows it without checking.</p>
+<p>We have not written any code to walk the states. <code>pkg/verify</code> builds every state from these four functions.</p>
+<h2>Turning the checked model straight into a diagram</h2>
+<p>The diagram you are about to see is not a design drawn by hand. It is a record of <code>pkg/verify</code> walking the whole model above. To turn it into a diagram, add <code>verify.Statechart</code> to the <code>@derive</code> on <code>Phase</code> and <code>State</code>, and write the following.</p>
+<div class="box"><pre><span class="hl-k">impl</span> verify.<span class="hl-t">Named</span>&lt;<span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Lock</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">action_name</span>(m: <span class="hl-t">Lock</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">str</span> { <span class="hl-s">"</span><span class="hl-s">$a</span><span class="hl-s">"</span>.replace(<span class="hl-s">"</span><span class="hl-s">Act.</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">"</span>) }    <span class="hl-c">// the name for the arrow
+</span>}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">chart</span>(lock: <span class="hl-t">Lock</span>) -&gt; <span class="hl-t">str</span> {
+    <span class="hl-k">let</span> found = verify.spec&lt;<span class="hl-t">Lock</span>, <span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt;(lock).try_explore(.{})
+    verify.<span class="hl-t">Spec</span>.render_statechart(lock, <span class="hl-s">"</span><span class="hl-s">lock</span><span class="hl-s">"</span>, found)
+}</pre></div>
+<p>Checking in temporal logic also uses the same <code>try_explore</code> result. So the diagram and the check are looking at the same model. What comes back is Mermaid text, so I adjusted the layout, colors, and names in the diagrams below for readability.</p>
+<h2>How to read the diagram</h2>
+<p>A box is a pair of the two people's states; an arrow is one move. <code>Ask</code> is starting to wait, <code>Enter</code> is starting to use it, <code>Leave</code> is finishing using it. Horizontal arrows are moves by A; vertical arrows are moves by B. <b class="s">Green</b> is the initial state.</p>
+<h2>Simple: a lock that lets you in when it is free</h2><p>No arrow enters "both using." So two people never use it at the same time. The <b class="h">thick loop</b> is an example, checked later in this chapter, of "wait and you eventually get to use it" breaking. B keeps waiting while only A keeps cycling through.</p><div class="box"><svg viewBox="0 0 800 490" role="img" aria-label="The state diagram for Simple. 8 states, 14 arrows"><defs><marker id="nsimple" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="mk "/></marker><marker id="hsimple" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="mk hot"/></marker></defs><path class="e " d="M218 120 L348 120" marker-end="url(#nsimple)"/><path class="e " d="M150 150 L150 246" marker-end="url(#nsimple)"/><path class="e " d="M488 120 L618 120" marker-end="url(#nsimple)"/><path class="e " d="M420 150 L420 246" marker-end="url(#nsimple)"/><path class="e " d="M150 310 L150 406" marker-end="url(#nsimple)"/><path class="e " d="M690 90 Q420 4 162 87" marker-end="url(#nsimple)"/><path class="e " d="M690 150 L690 246" marker-end="url(#nsimple)"/><path class="e " d="M420 310 L420 406" marker-end="url(#nsimple)"/><path class="e " d="M218 440 L348 440" marker-end="url(#nsimple)"/><path class="e " d="M82 440 Q10 280 79 130" marker-end="url(#nsimple)"/><path class="e " d="M352 440 Q280 280 349 130" marker-end="url(#nsimple)"/><path class="e hot" d="M218 280 L348 280" marker-end="url(#hsimple)"/><path class="e hot" d="M488 280 L618 280" marker-end="url(#hsimple)"/><path class="e hot" d="M690 250 Q420 164 162 247" marker-end="url(#hsimple)"/><g class="nd start"><rect x="82" y="90" width="136" height="60" rx="10"/><text x="150" y="115" text-anchor="middle">A idle</text><text x="150" y="138" text-anchor="middle">B idle</text></g><g class="nd "><rect x="82" y="250" width="136" height="60" rx="10"/><text x="150" y="275" text-anchor="middle">A idle</text><text x="150" y="298" text-anchor="middle">B waiting</text></g><g class="nd "><rect x="82" y="410" width="136" height="60" rx="10"/><text x="150" y="435" text-anchor="middle">A idle</text><text x="150" y="458" text-anchor="middle">B using</text></g><g class="nd "><rect x="352" y="90" width="136" height="60" rx="10"/><text x="420" y="115" text-anchor="middle">A waiting</text><text x="420" y="138" text-anchor="middle">B idle</text></g><g class="nd "><rect x="352" y="250" width="136" height="60" rx="10"/><text x="420" y="275" text-anchor="middle">A waiting</text><text x="420" y="298" text-anchor="middle">B waiting</text></g><g class="nd "><rect x="352" y="410" width="136" height="60" rx="10"/><text x="420" y="435" text-anchor="middle">A waiting</text><text x="420" y="458" text-anchor="middle">B using</text></g><g class="nd "><rect x="622" y="90" width="136" height="60" rx="10"/><text x="690" y="115" text-anchor="middle">A using</text><text x="690" y="138" text-anchor="middle">B idle</text></g><g class="nd "><rect x="622" y="250" width="136" height="60" rx="10"/><text x="690" y="275" text-anchor="middle">A using</text><text x="690" y="298" text-anchor="middle">B waiting</text></g><g class="nd gone"><rect x="622" y="410" width="136" height="60" rx="10"/><text x="690" y="435" text-anchor="middle">A using</text><text x="690" y="458" text-anchor="middle">B using</text></g><text class="el " x="303" y="112" text-anchor="middle">AskA</text><text class="el " x="180" y="220" text-anchor="middle">AskB</text><text class="el " x="573" y="112" text-anchor="middle">EnterA</text><text class="el " x="450" y="220" text-anchor="middle">AskB</text><text class="el " x="180" y="380" text-anchor="middle">EnterB</text><text class="el " x="538" y="49" text-anchor="middle">LeaveA</text><text class="el " x="720" y="220" text-anchor="middle">AskB</text><text class="el " x="450" y="380" text-anchor="middle">EnterB</text><text class="el " x="303" y="432" text-anchor="middle">AskA</text><text class="el " x="52" y="352" text-anchor="middle">LeaveB</text><text class="el " x="322" y="352" text-anchor="middle">LeaveB</text><text class="el hot" x="303" y="272" text-anchor="middle">AskA</text><text class="el hot" x="573" y="272" text-anchor="middle">EnterA</text><text class="el hot" x="538" y="209" text-anchor="middle">LeaveA</text></svg></div>
+<details><summary>The Mermaid Blood produced</summary><pre>stateDiagram-v2
+    %% suite: lock
+    %% verdict: PROVED lock (8 states, 14 edges, depth 4)
+    [*] --&gt; State_a_3dIdle_2c_20b_3dIdle
+    State_a_3dIdle_2c_20b_3dIdle --&gt; State_a_3dWaiting_2c_20b_3dIdle : AskA
+    State_a_3dIdle_2c_20b_3dIdle --&gt; State_a_3dIdle_2c_20b_3dWaiting : AskB
+    State_a_3dWaiting_2c_20b_3dIdle --&gt; State_a_3dUsing_2c_20b_3dIdle : EnterA
+    State_a_3dWaiting_2c_20b_3dIdle --&gt; State_a_3dWaiting_2c_20b_3dWaiting : AskB
+    State_a_3dIdle_2c_20b_3dWaiting --&gt; State_a_3dWaiting_2c_20b_3dWaiting : AskA
+    State_a_3dIdle_2c_20b_3dWaiting --&gt; State_a_3dIdle_2c_20b_3dUsing : EnterB
+    State_a_3dUsing_2c_20b_3dIdle --&gt; State_a_3dIdle_2c_20b_3dIdle : LeaveA
+    State_a_3dUsing_2c_20b_3dIdle --&gt; State_a_3dUsing_2c_20b_3dWaiting : AskB
+    State_a_3dWaiting_2c_20b_3dWaiting --&gt; State_a_3dUsing_2c_20b_3dWaiting : EnterA
+    State_a_3dWaiting_2c_20b_3dWaiting --&gt; State_a_3dWaiting_2c_20b_3dUsing : EnterB
+    State_a_3dIdle_2c_20b_3dUsing --&gt; State_a_3dWaiting_2c_20b_3dUsing : AskA
+    State_a_3dIdle_2c_20b_3dUsing --&gt; State_a_3dIdle_2c_20b_3dIdle : LeaveB
+    State_a_3dUsing_2c_20b_3dWaiting --&gt; State_a_3dIdle_2c_20b_3dWaiting : LeaveA
+    State_a_3dWaiting_2c_20b_3dUsing --&gt; State_a_3dWaiting_2c_20b_3dIdle : LeaveB</pre></details>
+<h2>Broken: the version that does not check the lock</h2><p>It can reach the state at the bottom right, where <b class="b">both are using it</b>. The <b class="h">thick arrows</b> are the steps from the initial state that get there. Exploration stops where a violation is found, so no arrows leaving that state are drawn.</p><div class="box"><svg viewBox="0 0 800 490" role="img" aria-label="The state diagram for Broken. 9 states, 16 arrows. It can reach the state where both are using it"><defs><marker id="nbroken" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="mk "/></marker><marker id="hbroken" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="mk hot"/></marker></defs><path class="e " d="M150 150 L150 246" marker-end="url(#nbroken)"/><path class="e " d="M420 150 L420 246" marker-end="url(#nbroken)"/><path class="e " d="M218 280 L348 280" marker-end="url(#nbroken)"/><path class="e " d="M150 310 L150 406" marker-end="url(#nbroken)"/><path class="e " d="M690 90 Q420 4 162 87" marker-end="url(#nbroken)"/><path class="e " d="M488 280 L618 280" marker-end="url(#nbroken)"/><path class="e " d="M420 310 L420 406" marker-end="url(#nbroken)"/><path class="e " d="M218 440 L348 440" marker-end="url(#nbroken)"/><path class="e " d="M82 440 Q10 280 79 130" marker-end="url(#nbroken)"/><path class="e " d="M690 250 Q420 164 162 247" marker-end="url(#nbroken)"/><path class="e " d="M488 440 L618 440" marker-end="url(#nbroken)"/><path class="e " d="M352 440 Q280 280 349 130" marker-end="url(#nbroken)"/><path class="e hot" d="M218 120 L348 120" marker-end="url(#hbroken)"/><path class="e hot" d="M488 120 L618 120" marker-end="url(#hbroken)"/><path class="e hot" d="M690 150 L690 246" marker-end="url(#hbroken)"/><path class="e hot" d="M690 310 L690 406" marker-end="url(#hbroken)"/><g class="nd start"><rect x="82" y="90" width="136" height="60" rx="10"/><text x="150" y="115" text-anchor="middle">A idle</text><text x="150" y="138" text-anchor="middle">B idle</text></g><g class="nd "><rect x="82" y="250" width="136" height="60" rx="10"/><text x="150" y="275" text-anchor="middle">A idle</text><text x="150" y="298" text-anchor="middle">B waiting</text></g><g class="nd "><rect x="82" y="410" width="136" height="60" rx="10"/><text x="150" y="435" text-anchor="middle">A idle</text><text x="150" y="458" text-anchor="middle">B using</text></g><g class="nd "><rect x="352" y="90" width="136" height="60" rx="10"/><text x="420" y="115" text-anchor="middle">A waiting</text><text x="420" y="138" text-anchor="middle">B idle</text></g><g class="nd "><rect x="352" y="250" width="136" height="60" rx="10"/><text x="420" y="275" text-anchor="middle">A waiting</text><text x="420" y="298" text-anchor="middle">B waiting</text></g><g class="nd "><rect x="352" y="410" width="136" height="60" rx="10"/><text x="420" y="435" text-anchor="middle">A waiting</text><text x="420" y="458" text-anchor="middle">B using</text></g><g class="nd "><rect x="622" y="90" width="136" height="60" rx="10"/><text x="690" y="115" text-anchor="middle">A using</text><text x="690" y="138" text-anchor="middle">B idle</text></g><g class="nd "><rect x="622" y="250" width="136" height="60" rx="10"/><text x="690" y="275" text-anchor="middle">A using</text><text x="690" y="298" text-anchor="middle">B waiting</text></g><g class="nd bad"><rect x="622" y="410" width="136" height="60" rx="10"/><text x="690" y="435" text-anchor="middle">A using</text><text x="690" y="458" text-anchor="middle">B using</text></g><text class="el " x="180" y="220" text-anchor="middle">AskB</text><text class="el " x="450" y="220" text-anchor="middle">AskB</text><text class="el " x="303" y="272" text-anchor="middle">AskA</text><text class="el " x="180" y="380" text-anchor="middle">EnterB</text><text class="el " x="538" y="49" text-anchor="middle">LeaveA</text><text class="el " x="573" y="272" text-anchor="middle">EnterA</text><text class="el " x="450" y="380" text-anchor="middle">EnterB</text><text class="el " x="303" y="432" text-anchor="middle">AskA</text><text class="el " x="52" y="352" text-anchor="middle">LeaveB</text><text class="el " x="538" y="209" text-anchor="middle">LeaveA</text><text class="el " x="573" y="432" text-anchor="middle">EnterA</text><text class="el " x="322" y="352" text-anchor="middle">LeaveB</text><text class="el hot" x="303" y="112" text-anchor="middle">AskA</text><text class="el hot" x="573" y="112" text-anchor="middle">EnterA</text><text class="el hot" x="720" y="220" text-anchor="middle">AskB</text><text class="el hot" x="720" y="380" text-anchor="middle">EnterB</text></svg></div>
+<details><summary>The Mermaid Blood produced</summary><pre>stateDiagram-v2
+    %% suite: lock
+    %% verdict: VIOLATED explore both_using custom:mutual_exclusion — explore breaks both_using custom:mutual_exclusion after 4 steps
+    note right of State_a_3dIdle_2c_20b_3dIdle : VIOLATED explore both_using custom:mutual_exclusion
+    [*] --&gt; State_a_3dIdle_2c_20b_3dIdle
+    State_a_3dIdle_2c_20b_3dIdle --&gt; State_a_3dWaiting_2c_20b_3dIdle : AskA
+    State_a_3dIdle_2c_20b_3dIdle --&gt; State_a_3dIdle_2c_20b_3dWaiting : AskB
+    State_a_3dWaiting_2c_20b_3dIdle --&gt; State_a_3dUsing_2c_20b_3dIdle : EnterA
+    State_a_3dWaiting_2c_20b_3dIdle --&gt; State_a_3dWaiting_2c_20b_3dWaiting : AskB
+    State_a_3dIdle_2c_20b_3dWaiting --&gt; State_a_3dWaiting_2c_20b_3dWaiting : AskA
+    State_a_3dIdle_2c_20b_3dWaiting --&gt; State_a_3dIdle_2c_20b_3dUsing : EnterB
+    State_a_3dUsing_2c_20b_3dIdle --&gt; State_a_3dIdle_2c_20b_3dIdle : LeaveA
+    State_a_3dUsing_2c_20b_3dIdle --&gt; State_a_3dUsing_2c_20b_3dWaiting : AskB
+    State_a_3dWaiting_2c_20b_3dWaiting --&gt; State_a_3dUsing_2c_20b_3dWaiting : EnterA
+    State_a_3dWaiting_2c_20b_3dWaiting --&gt; State_a_3dWaiting_2c_20b_3dUsing : EnterB
+    State_a_3dIdle_2c_20b_3dUsing --&gt; State_a_3dWaiting_2c_20b_3dUsing : AskA
+    State_a_3dIdle_2c_20b_3dUsing --&gt; State_a_3dIdle_2c_20b_3dIdle : LeaveB
+    State_a_3dUsing_2c_20b_3dWaiting --&gt; State_a_3dIdle_2c_20b_3dWaiting : LeaveA
+    State_a_3dUsing_2c_20b_3dWaiting --&gt; State_a_3dUsing_2c_20b_3dUsing : EnterB
+    State_a_3dWaiting_2c_20b_3dUsing --&gt; State_a_3dUsing_2c_20b_3dUsing : EnterA
+    State_a_3dWaiting_2c_20b_3dUsing --&gt; State_a_3dWaiting_2c_20b_3dIdle : LeaveB
+    %% counterexample: AskA -&gt; EnterA -&gt; AskB -&gt; EnterB</pre></details>
+<h2>Checking "guaranteed to happen eventually": how temporal logic works</h2>
+<p>"Never used at the same time" can be seen by looking at one state at a time. But "if you wait, you are guaranteed to get to use it eventually" cannot be seen from a single state. You need to look further, at the flow of time. <b>Temporal logic</b> is what handles this kind of "always" and "eventually."</p>
+<p>In Blood, the bundled package <code>pkg/verify</code> handles this. It is not language syntax; you write it with ordinary enums and traits, and check it with <code>blood test</code>.</p>
+
+<h3>Properties you can write</h3>
+<div class="scroll"><table><thead><tr><th>What you want to say</th><th>Symbol</th><th>How to write it in Blood</th><th>Result for the Simple lock</th></tr></thead><tbody>
+<tr><td>Always P</td><td>□P</td><td><code>check</code> on <code>Model</code></td><td>"Never used at the same time" holds</td></tr>
+<tr><td>Eventually P</td><td>◇P</td><td><code>.Eventually</code></td><td>"B eventually uses it" holds</td></tr>
+<tr><td>P over and over</td><td>□◇P</td><td><code>.AlwaysEventually</code></td><td>"B uses it over and over" holds</td></tr>
+<tr><td>From some point on, always P</td><td>◇□P</td><td><code>.EventuallyAlways</code></td><td>"From some point on, B keeps using it" <b class="b">breaks</b>, because B finishes using it</td></tr>
+<tr><td>Once P, eventually Q</td><td>P ⇝ Q</td><td><code>.LeadsTo</code></td><td>"If B waits, B eventually gets to use it" holds</td></tr>
+</tbody></table></div>
+<p>The ◇, □◇, and ◇□ rows are the result of adding "strong fairness to B's <code>EnterB</code>, weak fairness to <code>AskB</code>." ⇝ held with only strong fairness on <code>EnterB</code>. Fairness is explained next.</p>
+
+<h3>Naming P and Q</h3>
+<p>We turn "B is waiting" and "B is using it," which show up in the properties, into an enum, and write in <code>holds</code> which states they hold in.</p>
+<div class="box"><pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Prop</span> { <span class="hl-t">WaitingB</span>, <span class="hl-t">UsingB</span> }
+
+<span class="hl-k">impl</span> verify.<span class="hl-t">Temporal</span>&lt;<span class="hl-t">State</span>, <span class="hl-t">Act</span>, <span class="hl-t">Prop</span>, <span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Lock</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">holds</span>(m: <span class="hl-t">Lock</span>, p: <span class="hl-t">Prop</span>, s: <span class="hl-t">State</span>) -&gt; <span class="hl-t">bool</span> {
+        <span class="hl-k">match</span> p {
+            .<span class="hl-t">WaitingB</span> =&gt; s.b == .<span class="hl-t">Waiting</span>
+            .<span class="hl-t">UsingB</span> =&gt; s.b == .<span class="hl-t">Using</span>
+        }
+    }
+
+    <span class="hl-c">// who fairness (explained later) is applied to. Here, we use the move as is
+</span>    <span class="hl-c">// law_bit assigns a unique number to each target
+</span>    <span class="hl-k">fn</span> <span class="hl-f">law</span>(m: <span class="hl-t">Lock</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">Option</span>&lt;<span class="hl-t">Act</span>&gt; { .<span class="hl-t">Some</span>(a) }
+
+    <span class="hl-k">fn</span> <span class="hl-f">law_bit</span>(m: <span class="hl-t">Lock</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">u8</span> {
+        <span class="hl-k">match</span> a { .<span class="hl-t">AskA</span> =&gt; <span class="hl-n">0</span>, .<span class="hl-t">EnterA</span> =&gt; <span class="hl-n">1</span>, .<span class="hl-t">LeaveA</span> =&gt; <span class="hl-n">2</span>, .<span class="hl-t">AskB</span> =&gt; <span class="hl-n">3</span>, .<span class="hl-t">EnterB</span> =&gt; <span class="hl-n">4</span>, .<span class="hl-t">LeaveB</span> =&gt; <span class="hl-n">5</span> }
+    }
+}</pre></div>
+
+<h3>Checking it</h3>
+<div class="box"><pre><span class="hl-c">// the two are never using it at the same time
+</span><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">never_both</span>(lock: <span class="hl-t">Lock</span>) -&gt; verify.<span class="hl-t">Proof</span>&lt;<span class="hl-t">Act</span>&gt; {
+    verify.spec&lt;<span class="hl-t">Lock</span>, <span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt;(lock).try_explore(.{}).verdict
+}
+
+<span class="hl-c">// once B waits, B is guaranteed to use it eventually
+</span><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">b_gets_lock</span>(lock: <span class="hl-t">Lock</span>, fair: <span class="hl-t">Vec</span>&lt;verify.<span class="hl-t">Fairness</span>&lt;<span class="hl-t">Act</span>&gt;&gt;) -&gt; verify.<span class="hl-t">Proof</span>&lt;<span class="hl-t">Act</span>&gt; {
+    <span class="hl-k">let</span> sp = verify.spec&lt;<span class="hl-t">Lock</span>, <span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt;(lock)
+    <span class="hl-k">let</span> found = sp.try_explore(.{})
+    <span class="hl-k">let</span> props: <span class="hl-t">Vec</span>&lt;verify.<span class="hl-t">Property</span>&lt;<span class="hl-t">Prop</span>&gt;&gt; = [.<span class="hl-t">LeadsTo</span> { trigger: .<span class="hl-t">WaitingB</span>, response: .<span class="hl-t">UsingB</span> }]
+    sp.try_liveness_of(found.space, props, fair, .{})
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">checking the lock prevents using it at the same time</span><span class="hl-s">"</span> {
+    never_both(.<span class="hl-t">Broken</span>).assert_violated()
+    never_both(.<span class="hl-t">Simple</span>).assert_proved()
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">B always getting to use it needs strong fairness</span><span class="hl-s">"</span> {
+    b_gets_lock(.<span class="hl-t">Simple</span>, []).assert_violated()
+    b_gets_lock(.<span class="hl-t">Simple</span>, [.<span class="hl-t">Weak</span> { law: .<span class="hl-t">EnterB</span> }]).assert_violated()
+    b_gets_lock(.<span class="hl-t">Simple</span>, [.<span class="hl-t">Strong</span> { law: .<span class="hl-t">EnterB</span> }]).assert_proved()
+}</pre></div>
+
+<h3>A counterexample becomes a "loop"</h3>
+<p>"Guaranteed to happen eventually" breaks when <b>it never happens no matter how long you wait</b>. Since the number of states is limited, a sequence of moves that goes on forever must return to some earlier state, forming a loop. So <code>pkg/verify</code> searches the explored diagram for a loop that keeps going around while B never gets to use it.</p>
+<div class="box"><pre>after <span class="hl-t">AskB</span>, repeat [<span class="hl-t">AskA</span> → <span class="hl-t">EnterA</span> → <span class="hl-t">LeaveA</span>] forever</pre></div>
+<p>This is the actual counterexample that came out, the thick loop in the Simple diagram above.</p>
+
+<h3>Fairness: ruling out impossible bad luck</h3>
+<p>In this loop, there are moments when B could enter, but B's turn never comes around even once. <b>Fairness</b> is the assumption that such persistent bad luck never happens.</p>
+<div class="scroll"><table><thead><tr><th>Assumption</th><th>Meaning</th><th>Does B always get to use it?</th></tr></thead><tbody>
+<tr><td>None</td><td>Any bad luck is possible</td><td><b class="b">Breaks</b></td></tr>
+<tr><td><code>.Weak</code> (weak fairness)</td><td>A move that <b>stays possible</b> eventually happens</td><td><b class="b">Breaks</b></td></tr>
+<tr><td><code>.Strong</code> (strong fairness)</td><td>A move that becomes possible <b>over and over</b> eventually happens</td><td><b class="s">Holds</b></td></tr>
+</tbody></table></div>
+<p>In the loop, B cannot enter while A is using it. Since it is not possible "forever," weak fairness cannot rule out this loop. But it becomes possible "over and over," every time A finishes using it, so strong fairness can rule it out.</p>
+<p>In other words, for this model, assuming "if B's chance to enter keeps coming up, B eventually enters" means B is never left waiting forever. The OS sharing execution time fairly does not guarantee this assumption holds. In the real thing, you can add a rule to the lock itself, such as letting whoever waited first enter first.</p>
+
+<h3>What this tells us, and what it does not</h3>
+<ul>
+<li>Simple was checked across all 8 of its states, so for this model, we can say it did not just happen to pass.</li>
+<li>What I checked was the model. Whether the real lock program behaves as the model says is checked next, with <code>conform</code>.</li>
+<li>When there are more states, checking everything may not be possible. If it stops at the limit, the result is not <code>.Proved</code> (proved) but <code>.Bounded</code> (checked only partway).</li>
+</ul>
+<h2>Does the real program match the model: conform</h2>
+<p>Even a correct model is pointless if you get the real lock wrong. <code>conform</code> runs the model's arrows one by one against the real thing too, and checks <b>whether the states ever disagree</b>. It plays a similar role to Quint Connect, which connects the specification language Quint to a Rust program (Quint Connect is from general knowledge; we have not tried it).</p>
+<p>The real lock is written in a different shape from the model: the name of the person using it, and a roster of the people waiting.</p>
+<div class="box"><pre><span class="hl-s">/// The real lock. Remembers only one person using it; waiting people go into the roster.
+</span><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Door</span> { <span class="hl-k">pub</span> user: <span class="hl-t">Option</span>&lt;<span class="hl-t">str</span>&gt;, <span class="hl-k">pub</span> queue: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; }
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Door</span>.new() -&gt; <span class="hl-t">Door</span> { <span class="hl-t">Door</span> { user: .<span class="hl-t">None</span>, queue: [] } }
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Door</span>.ask(<span class="hl-k">mut</span> d: <span class="hl-t">Door</span>, who: <span class="hl-t">str</span>) { d.queue.push(who.clone()) }
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Door</span>.enter(<span class="hl-k">mut</span> d: <span class="hl-t">Door</span>, who: <span class="hl-t">str</span>) -&gt; <span class="hl-t">bool</span> {
+    <span class="hl-k">if</span> d.user.is_some() || !d.queue.contains(who) { <span class="hl-k">return</span> <span class="hl-k">false</span> }
+    d.queue.retain { x =&gt; x != who }
+    d.user = .<span class="hl-t">Some</span>(who.clone())
+    <span class="hl-k">true</span>
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Door</span>.leave(<span class="hl-k">mut</span> d: <span class="hl-t">Door</span>) {
+    d.user = .<span class="hl-t">None</span>
+}
+
+<span class="hl-k">fn</span> <span class="hl-f">phase</span>(d: <span class="hl-t">Door</span>, who: <span class="hl-t">str</span>) -&gt; <span class="hl-t">Phase</span> {
+    <span class="hl-k">if</span> d.user <span class="hl-k">is</span> .<span class="hl-t">Some</span>(u) { <span class="hl-k">if</span> u == who { <span class="hl-k">return</span> .<span class="hl-t">Using</span> } }
+    <span class="hl-k">if</span> d.queue.contains(who) { .<span class="hl-t">Waiting</span> } <span class="hl-k">else</span> { .<span class="hl-t">Idle</span> }
+}</pre></div>
+<p>Next we connect the model's moves to the real operations. We write three things: <code>reset</code> puts it back to the start, <code>apply</code> performs the move on the real thing, and <code>observe</code> translates the real state into the model's terms.</p>
+<div class="box"><pre><span class="hl-s">/// Connects the model's moves to the real operations.
+</span><span class="hl-k">impl</span> verify.<span class="hl-t">Sut</span>&lt;<span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Door</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">reset</span>(<span class="hl-k">mut</span> d: <span class="hl-t">Door</span>) { d = <span class="hl-t">Door</span>.new() }
+
+    <span class="hl-k">fn</span> <span class="hl-f">apply</span>(<span class="hl-k">mut</span> d: <span class="hl-t">Door</span>, a: <span class="hl-t">Act</span>) <span class="hl-k">fails</span> { verify.<span class="hl-t">Refused</span> } {
+        <span class="hl-k">match</span> a {
+            .<span class="hl-t">AskA</span> =&gt; d.ask(<span class="hl-s">"</span><span class="hl-s">A</span><span class="hl-s">"</span>)
+            .<span class="hl-t">AskB</span> =&gt; d.ask(<span class="hl-s">"</span><span class="hl-s">B</span><span class="hl-s">"</span>)
+            .<span class="hl-t">EnterA</span> =&gt; <span class="hl-k">if</span> !d.enter(<span class="hl-s">"</span><span class="hl-s">A</span><span class="hl-s">"</span>) { <span class="hl-k">fail</span> verify.<span class="hl-t">Refused</span> {} }
+            .<span class="hl-t">EnterB</span> =&gt; <span class="hl-k">if</span> !d.enter(<span class="hl-s">"</span><span class="hl-s">B</span><span class="hl-s">"</span>) { <span class="hl-k">fail</span> verify.<span class="hl-t">Refused</span> {} }
+            .<span class="hl-t">LeaveA</span> =&gt; d.leave()
+            .<span class="hl-t">LeaveB</span> =&gt; d.leave()
+        }
+    }
+
+    <span class="hl-k">fn</span> <span class="hl-f">observe</span>(d: <span class="hl-t">Door</span>) -&gt; <span class="hl-t">State</span> { <span class="hl-t">State</span> { a: phase(d, <span class="hl-s">"</span><span class="hl-s">A</span><span class="hl-s">"</span>), b: phase(d, <span class="hl-s">"</span><span class="hl-s">B</span><span class="hl-s">"</span>) } }
+}</pre></div>
+<p>All that is left is to call <code>conform</code> from a test. Here we use a model that takes just <code>Simple</code> out of the lock above and turns it into <code>struct Simple</code>. <code>verify.Model</code> and <code>verify.Named</code> are written the same way as for <code>Lock</code>. If you kept <code>Lock</code> as above, you would write <code>verify.spec&lt;Lock, State, Act&gt;(.Simple)</code>.</p>
+<div class="box"><pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">the real lock behaves as the model says</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> sp = verify.spec&lt;<span class="hl-t">Simple</span>, <span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt;(<span class="hl-t">Simple</span> {})
+    <span class="hl-k">let</span> found = sp.try_explore(.{})
+    <span class="hl-k">let</span> door = <span class="hl-t">Door</span>.new()
+    sp.conform(found.space, <span class="hl-k">mut</span> door, .{})
+}</pre></div>
+<p>This test passed. Next, we deliberately put a mistake into <code>leave</code>: one line that also clears the waiting roster, <code>d.queue.clear()</code>.</p>
+<div class="box"><pre>expected proved, got violated conform <span class="hl-t">LeaveA</span> conform.drift:
+conform and its code disagree on <span class="hl-t">LeaveA</span></pre></div>
+<p>It reported "when <code>LeaveA</code> ran, the model and the real state drifted apart (drift)," down to the name of the operation that was wrong.</p>
+<h3>What even conform does not tell you</h3>
+<ul>
+<li>It only checks moves that exist in the model. For example, a mistake that lets B enter while A is using it would not be caught by this model.</li>
+<li>Moves run one at a time, in order. The lock in this example also runs as a single sequence, without starting threads. For a record of things that really ran at the same time, a separate feature called <code>linearizable</code> checks that. I have only read about this one in the docs.</li>
+<li>Get <code>observe</code> wrong, and you miss real mistakes.</li>
+</ul>
+</main></body></html>

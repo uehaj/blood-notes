@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""blood-all.html を作る。使い方: python3 tools/build.py
-記事を直し、bundle.json に登録してから実行する。blood-all.html は直接編集しない。"""
+"""日本語版と英語版を作る。使い方: python3 tools/build.py（英語版だけなら、後ろに en）
+記事を直し、bundle.json に登録してから実行する。blood-all*.html と docs/ は直接編集しない。"""
 import html, json, pathlib, re, subprocess, sys
 
 from deco import DROP, HOME, ICON, PAGE
+from en import UI
 from home import home, parts
-from share import ogp, share
+from share import home_url, ogp, share
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE.parent / "blood-all.html"
-SITE = HERE.parent / "docs"
-MANI = HERE / "bundle.json"
+LANG = "en" if "en" in sys.argv[1:] else "ja"
+EN = LANG == "en"
+OUT = HERE.parent / ("blood-all-en.html" if EN else "blood-all.html")
+SITE = HERE.parent / "docs" / ("en" if EN else "")
+MANI = HERE / ("bundle.en.json" if EN else "bundle.json")
+NOTE = HERE / ("disclaimer.en.html" if EN else "disclaimer.html")
 TOOL = HERE / "build_bundle.py"
 ABOUT = '<p style="margin:14px 0 18px;padding:14px 20px;max-width:none;border:1.5px solid #d81f3c;border-radius:14px;font-size:1.05rem;line-height:1.9">{about}</p>'
 ALWAYS = {"tutorial"}  # 見出しをいつも出すページ。ほかは開いたときだけ
@@ -22,11 +26,25 @@ subprocess.run([sys.executable, str(HERE / "highlight.py"), str(OUT)], check=Tru
 t = OUT.read_text(encoding="utf-8")
 
 
+def ui(s):
+    """外枠の文言を、英語版では訳に差し替える。"""
+    for k in sorted(UI, key=len, reverse=True) if EN else ():
+        s = s.replace(k, UI[k])
+    return s
+
+
 def rep(a, b):
     global t
     assert t.count(a) == 1, (t.count(a), a[:70])
     t = t.replace(a, b)
 
+
+# 選んだ言語を覚え、いま開いている章のまま移る。リンク先は、手元のファイルから開いても働くように公開先の URL にする
+OTHER = "ja" if EN else "en"
+TOGGLE = f"""<a id="lang" href="{home_url(OTHER)}" hreflang="{OTHER}" lang="{OTHER}" onclick="try{{localStorage.setItem('lang','{OTHER}')}}catch(e){{}}this.hash=location.hash">{"日本語" if EN else "English"}</a>"""
+# 日本語版を開いたとき、選んだ言語か、ブラウザの第1言語が日本語でなければ英語版へ移る。/en/ は明示の URL なので移らない
+REDIRECT = """<script>(function(){var s;try{s=localStorage.getItem('lang')}catch(e){}
+s=s||(/^ja\\b/i.test((navigator.languages||[])[0]||navigator.language||'')?'ja':'en');if(s==='en')location.replace('en/'+location.hash)})()</script>\n"""
 
 subs = {}
 
@@ -35,7 +53,7 @@ def each(m):
     pid, d = m[2], html.unescape(m[4])
     if pid == "home":
         a, z = d.index("<main>") + 6, d.index("</main>")
-        d = d[:a] + home(mani["title"], mani["subtitle"], pages, (HERE / "disclaimer.html").read_text(encoding="utf-8")) + d[z:]
+        d = d[:a] + home(mani["title"], mani["subtitle"], pages, NOTE.read_text(encoding="utf-8"), LANG) + d[z:]
     else:
         page = next(p for p in pages if p["id"] == pid)
         name = page["label"]
@@ -55,7 +73,7 @@ def each(m):
         subs[pid] = found
     d = d.replace("</head>", (HOME if pid == "home" else PAGE) + "</head>", 1)
     assert d.count("</main>") == 1, pid
-    d = d.replace("</main>", (share(mani["title"]) if pid == "home" else share(f'{name}｜{mani["title"]}', pid)) + "</main>")
+    d = d.replace("</main>", (share(mani["title"], "", LANG) if pid == "home" else share(f'{name}{" | " if EN else "｜"}{mani["title"]}', pid, LANG)) + "</main>")
     return m[1] + m[3] + html.escape(d, quote=True) + '"'
 
 
@@ -67,7 +85,7 @@ PARTS = parts(pages)
 for p in pages:
     pid = p["id"]
     n, name, hue = PARTS[p["group"]]
-    link = f'<a href="#{pid}" data-pid="{pid}">{p["label"]}</a>'
+    link = f'<a href="#{pid}" data-pid="{pid}">{html.escape(p["label"])}</a>'
     cls = "sub" if pid in ALWAYS else "sub fold"
     kids = "".join(f'<a class="{cls}" href="#{pid}/{h}" data-pid="{pid}" data-sec="{h}">{x}</a>' for h, x in subs[pid])
     rep(link, (f'<b style="--h:{hue}"><i>{n}</i>{name}</b>' if p["group"] != group else "") + link + kids)
@@ -76,7 +94,7 @@ for p in pages:
         o = re.search(rf'<option value="{pid}"[^>]*>[^<]*</option>', t)[0]
         rep(o, o + "".join(f'<option value="{pid}/{h}">　{x}</option>' for h, x in subs[pid]))
 
-rep('<nav class="quick">', '<button id="qb" type="button" aria-label="検索" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>\n  <a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>\n  <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">\n  <div id="hits" role="status" hidden></div>\n  <nav class="quick" aria-label="記事">')
+rep('<nav class="quick">', ui('<button id="qb" type="button" aria-label="検索" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>\n  <a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>\n  <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">\n  <div id="hits" role="status" hidden></div>\n  <nav class="quick" aria-label="記事">'))
 rep("if (e.data && e.data.fnNav) show(String(e.data.fnNav)); });", "if (e.data && e.data.fnNav) { var n = String(e.data.fnNav); location.hash = n.charAt(0) === '#' ? cur + '/' + n.slice(1) : n; } });")
 
 a = t.rindex("  function show(id){")
@@ -110,10 +128,11 @@ t = t[:a] + """  var cur = '';
   }
   document.getElementById('hd').addEventListener('click', function(e){
     var a = e.target.closest('a'); if (a && a.hash === location.hash) show(a.hash.slice(1)); });
-""" + (HERE / "search.js").read_text(encoding="utf-8") + t[b:]
+""" + ui((HERE / "search.js").read_text(encoding="utf-8")) + t[b:]
 
-t = re.sub(r'<span class="title">(.*?)</span>', lambda m: f'<a class="title" href="#home" title="目次へ">{DROP}{m[1]}</a>', t, count=1)
-t = t.replace("<title>", ICON + "\n" + ogp(mani["title"], f"プログラミング言語 {mani['subtitle']}チュートリアルから早見表まで、全{len(pages)}章。") + "\n<title>", 1)
+t = re.sub(r'<span class="title">(.*?)</span>', lambda m: f'<a class="title" href="#home" title="{ui("目次へ")}">{DROP}{m[1]}</a>\n  ' + TOGGLE, t, count=1)
+t = t.replace('title="目次"', f'title="{ui("目次")}"').replace('>目次<', f'>{ui("目次")}<').replace('aria-label="文書の選択"', f'aria-label="{ui("文書の選択")}"')
+t = t.replace("<title>", ICON + "\n" + ogp(mani["title"], f"{mani['subtitle']} {len(pages)} chapters, from a tutorial to quick references." if EN else f"プログラミング言語 {mani['subtitle']}チュートリアルから早見表まで、全{len(pages)}章。", LANG) + "\n<title>", 1)
 i = t.index("</style>")
 t = t[:i] + """header .quick b { display:none; }
 #q { width:100%; margin:.3rem 0 .4rem; padding:.45rem .6rem; font-size:16px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:6px; }
@@ -144,6 +163,8 @@ header.searching .quick { display:none; }
 }
 @media (min-width:761px) and (prefers-color-scheme:dark) { header .quick b { --c:hsl(var(--h) 65% 70%); } }
 header .title { text-decoration:none; }
+#lang { font-size:.8rem; color:var(--accent); white-space:nowrap; }
+@media (min-width:761px) { #lang { display:inline-block; margin:0 .6rem .7rem; } }
 #qb { display:none; }
 @media (max-width:760px) {
   header .quick, .dis, header:not(.find) #q { display:none; }
@@ -158,6 +179,10 @@ header .title { text-decoration:none; }
 """ + t[i:]
 OUT.write_text(t, encoding="utf-8")
 SITE.mkdir(exist_ok=True)
-(SITE / "index.html").write_text(t, encoding="utf-8")  # GitHub Pages 用（main ブランチの docs/ を公開する）
-(SITE / ".nojekyll").touch()
+t = t.replace(f'id="lang" href="{home_url(OTHER)}"', f'id="lang" href="{"../" if EN else "en/"}"', 1)
+(SITE / "index.html").write_text(t if EN else t.replace("<link rel=\"icon\"", REDIRECT + "<link rel=\"icon\"", 1), encoding="utf-8")  # GitHub Pages 用（main ブランチの docs/ を公開する）
+if not EN:
+    (SITE / ".nojekyll").touch()
 print("ページ", len(pages) + 1, "見出し", sum(map(len, subs.values())), "KB", OUT.stat().st_size // 1024)
+if not EN and (HERE / "bundle.en.json").exists():
+    subprocess.run([sys.executable, __file__, "en"], check=True)

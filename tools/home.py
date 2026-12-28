@@ -3,6 +3,7 @@ ART は記事ごとの小さな絵（128×64 の SVG）。新しい記事には�
 import html
 import pathlib
 
+import en
 from deco import DROP
 
 # クラス: l=線 f=塗り(薄い) s=塗り(濃い) d=点線 t=文字 w=濃い塗りの上の文字
@@ -123,23 +124,24 @@ def parts(pages):
     out = {}
     for g in dict.fromkeys(p["group"] for p in pages):
         num, _, rest = g.partition("　")
-        n, label = (num[1:-1], rest) if rest else ({"早見表": "≡"}.get(g, "⇄"), g)
+        n, label = ("".join(filter(str.isdigit, num)), rest) if rest else ({"早見表": "≡", "Quick reference": "≡"}.get(g, "⇄"), g)
         out[g] = (n, label, HUES[len(out) % len(HUES)])
     return out
 
 
-def home(title, sub, pages, note):
+def home(title, sub, pages, note, lang="ja"):
     e = html.escape
+    intro, lead, routes, repo = (en.INTRO, en.LEAD, en.ROUTES, en.REPO) if lang == "en" else (INTRO, LEAD, ROUTES, "GitHub で原稿とコードを見る")
     href = {p["id"]: pathlib.Path(p["file"]).name for p in pages}
     name = {p["id"]: p["label"] for p in pages}
-    out = [CSS, f'<div class="top"><h1>{DROP}{e(title)}</h1><p>{e(sub)}<a href="https://github.com/uehaj/blood-notes">GitHub で原稿とコードを見る</a></p></div>', INTRO, note, '<div class="go">']
-    for who, ids in ROUTES:
+    out = [CSS, f'<div class="top"><h1>{DROP}{e(title)}</h1><p>{e(sub)}{" " if lang == "en" else ""}<a href="https://github.com/uehaj/blood-notes">{repo}</a></p></div>', intro, note, '<div class="go">']
+    for who, ids in routes:
         steps = "".join(f'<li><a href="{href[i]}">{e(name[i])}</a></li>' for i in ids)
         out.append(f"<section><h2>{e(who)}</h2><ol>{steps}</ol></section>")
     out.append("</div>")
     for g, (n, label, hue) in parts(pages).items():
         ps = [p for p in pages if p["group"] == g]
-        out.append(f'<section class="part" style="--h:{hue}"><header><span class="n">{n}</span><h2>{e(label)}</h2><p>{e(LEAD.get(label, ""))}</p></header><div class="tiles">')
+        out.append(f'<section class="part" style="--h:{hue}"><header><span class="n">{n}</span><h2>{e(label)}</h2><p>{e(lead.get(label, ""))}</p></header><div class="tiles">')
         for p in ps:
             art = ART.get(p["id"])
             pic = f'<span class="pic"><svg viewBox="0 0 128 64" aria-hidden="true">{art}</svg></span>' if art else f'<span class="pic no">{e(p["label"][0])}</span>'

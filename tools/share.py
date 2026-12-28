@@ -22,9 +22,18 @@ def icon(name):
     return f'<svg viewBox="0 0 24 24" aria-hidden="true" fill="{color}"><path d="{d}"/></svg>'
 
 
-def share(title, pid=""):
+WORDS = {"ja": ("共有する", "{}で共有（新しいタブ）", "リンクをコピー", "コピーしました", "このリンクをコピーしてください"),
+         "en": ("Share", "Share on {} (new tab)", "Copy link", "Copied", "Copy this link")}
+
+
+def home_url(lang):
+    return URL + ("en/" if lang == "en" else "")
+
+
+def share(title, pid="", lang="ja"):
     """pid があれば、その章を開く URL を共有する。"""
-    link = URL + (f"#{pid}" if pid else "")
+    head, label, copy_it, copied, ask = WORDS[lang]
+    link = home_url(lang) + (f"#{pid}" if pid else "")
     u, t = quote(link, safe=""), quote(title, safe="")
     to = [
         ("X", f"https://x.com/intent/post?text={t}&url={u}"),
@@ -33,15 +42,17 @@ def share(title, pid=""):
         ("LINE", f"https://social-plugins.line.me/lineit/share?url={u}"),
         ("はてなブックマーク", f"https://b.hatena.ne.jp/add?mode=confirm&url={u}"),
     ]
-    links = "".join(f'<a href="{html.escape(h)}" target="_blank" rel="noopener noreferrer" aria-label="{n}で共有（新しいタブ）">{icon(n)}{n}</a>' for n, h in to)
-    copy = f"""<button type="button" onclick="var b=this;navigator.clipboard.writeText('{link}').then(function(){{b.lastChild.textContent='コピーしました'}},function(){{prompt('このリンクをコピーしてください','{link}')}})">{CHAIN}<span>リンクをコピー</span></button>"""
-    return f'{CSS}<div class="share"><b>共有する</b>{links}{copy}</div>'
+    show = lambda n: "Hatena Bookmark" if lang == "en" and n == "はてなブックマーク" else n
+    links = "".join(f'<a href="{html.escape(h)}" target="_blank" rel="noopener noreferrer" aria-label="{label.format(show(n))}">{icon(n)}{show(n)}</a>' for n, h in to)
+    copy = f"""<button type="button" onclick="var b=this;navigator.clipboard.writeText('{link}').then(function(){{b.lastChild.textContent='{copied}'}},function(){{prompt('{ask}','{link}')}})">{CHAIN}<span>{copy_it}</span></button>"""
+    return f'{CSS}<div class="share"><b>{head}</b>{links}{copy}</div>'
 
 
-def ogp(title, text):
+def ogp(title, text, lang="ja"):
     """カードはサイト全体で1種類。章は # で分かれていて、クローラーには届かないため。"""
-    e = html.escape
-    tags = [("og:type", "website"), ("og:site_name", title), ("og:title", title), ("og:description", text), ("og:url", URL), ("og:locale", "ja_JP"),
-            ("og:image", URL + "ogp.png"), ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", f"赤い水滴と「{title}」の題")]
-    return (f'<meta name="description" content="{e(text)}">\n<link rel="canonical" href="{URL}">\n<meta name="twitter:card" content="summary_large_image">\n'
+    e, url, en = html.escape, home_url(lang), lang == "en"
+    alt = "".join(f'<link rel="alternate" hreflang="{k}" href="{home_url(k)}">\n' for k in ("ja", "en"))
+    tags = [("og:type", "website"), ("og:site_name", title), ("og:title", title), ("og:description", text), ("og:url", url), ("og:locale", "en_US" if en else "ja_JP"),
+            ("og:image", URL + ("ogp-en.png" if en else "ogp.png")), ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", f'A red drop and the title "{title}"' if en else f"赤い水滴と「{title}」の題")]
+    return (f'<meta name="description" content="{e(text)}">\n<link rel="canonical" href="{url}">\n{alt}<meta name="twitter:card" content="summary_large_image">\n'
             + "\n".join(f'<meta property="{k}" content="{e(v)}">' for k, v in tags))

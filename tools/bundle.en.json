@@ -1,0 +1,263 @@
+{
+  "title": "Blood Notes",
+  "subtitle": "Notes from trying out Blood 0.0.23.",
+  "lang": "en",
+  "initial": "home",
+  "pages": [
+    {
+      "id": "tutorial",
+      "group": "Part 1　Get something running",
+      "label": "Tutorial",
+      "desc": "Build a command that totals a household ledger, in three stages",
+      "file": "../en/blood-tutorial.md",
+      "about": "This chapter builds a small command from scratch to finish. The goal is to get the feel of writing, trying, and running code before you've learned all the syntax."
+    },
+    {
+      "id": "shapes",
+      "group": "Part 2　Make values and types",
+      "label": "struct, enum, and match",
+      "desc": "Illustrating the shape of data and how to branch on it",
+      "file": "../en/blood-shapes.html",
+      "about": "struct is \"a type that bundles several values together,\" enum is \"a type representing one of several options,\" and match is \"a way of writing code that branches by kind.\" Combine the three, and you can treat something whose required values and calculations differ by kind as a single type. Forget to cover a kind in <code>match</code>, and you get a compile error (except where you've written a catch-all <code>_</code>)."
+    },
+    {
+      "id": "text",
+      "group": "Part 2　Make values and types",
+      "label": "Strings and numbers",
+      "desc": "Bytes, code points, graphemes — and how converting between numbers can change a value",
+      "file": "../en/blood-text.html",
+      "about": "How to handle the string type <code>str</code> and number types like <code>u64</code>. To avoid mistakes like cutting a character in half or having a conversion silently change a value, we look at how to count, how to slice, and how to convert."
+    },
+    {
+      "id": "containers",
+      "group": "Part 2　Make values and types",
+      "label": "Vec, Map, and Set",
+      "desc": "Types for holding many values, and how to choose between them",
+      "file": "../en/blood-containers.html",
+      "about": "Vec, Map, and Set are containers that hold several values. Vec lines them up in order, Map pairs names with values, and Set is a collection with no duplicates. Which one to use depends on how you'll get values back out."
+    },
+    {
+      "id": "closures",
+      "group": "Part 2　Make values and types",
+      "label": "Closures",
+      "desc": "Functions written inline, and why you can't store them",
+      "file": "../en/blood-closures.html",
+      "about": "A closure is a function written inline without a name, which can also use variables from outside it. Use one when you pass part of the logic — like \"which to pick\" or \"how to order them\" — to another function."
+    },
+    {
+      "id": "traits",
+      "group": "Part 2　Make values and types",
+      "label": "Traits",
+      "desc": "Make different types keep the same promise, plus how it differs from Rust",
+      "file": "../en/blood-traits.html",
+      "about": "A trait is a promise: \"this type can do this.\" It lets different types be handled by one single function. It's similar to a Java interface, but there's no equivalent yet of a variable typed as an interface. We'll also look at how it differs from Rust."
+    },
+    {
+      "id": "borrow",
+      "group": "Part 3　Owners and borrowing",
+      "label": "Borrowing and moving",
+      "desc": "Owners and lifetimes, and how to fix live_view",
+      "file": "../en/blood-borrow.html",
+      "about": "In Blood, every value gets one owner, and lending it to a function (borrowing) is kept distinct from giving it away (move). This rule is called ownership. It's a mechanism that cleans up values automatically once you're done with them, and catches the mistake of using a value after it's been cleaned up, before the program ever runs. That said, the check in 0.0.23 has gaps."
+    },
+    {
+      "id": "cleanup",
+      "group": "Part 3　Owners and borrowing",
+      "label": "Cleaning up",
+      "desc": "defer, errdefer, and linear types: closing in reverse order",
+      "file": "../en/blood-cleanup.html",
+      "about": "Open files and connections need to be closed once you're done with them. So you don't forget to close one even when something fails partway through, Blood has <code>defer</code>, which schedules code to run on the way out, and linear types, which error if you don't consume them. <code>defer</code> runs in the reverse of the order you wrote it, so whatever opened last closes first."
+    },
+    {
+      "id": "failures",
+      "group": "Part 4　Failures and the outside world",
+      "label": "Handling failure",
+      "desc": "fails, ?, ??, catch, and Option: when to use each",
+      "file": "../en/blood-failures.html",
+      "about": "In Blood, you write that a function might fail right in its declaration, and the caller catches it. You can see what kinds of failure are possible, and leaving a declared failure unhandled is a compile error (a halt like overflow is a separate matter). This covers the ways to raise, catch, and substitute a value for a failure."
+    },
+    {
+      "id": "effects",
+      "group": "Part 4　Failures and the outside world",
+      "label": "Typed effects",
+      "desc": "Write what a function touches in its type, and swap real and fake implementations",
+      "file": "../en/blood-effects.html",
+      "about": "When a function touches the outside world — files, the clock, the network — that's called an effect (a side effect). Typed effects are close to DI (dependency injection: passing in the parts a function uses from outside), but <b>what a function touches shows up in its type, and the compiler checks it</b>. That's where it differs from a DI container that looks up parts at runtime. You declare what you touch with <code>needs</code>, and the caller decides whether to pass the real thing or a fake with <code>provide</code>. A few things, like <code>dbg</code>, are exceptions that don't appear in the declaration."
+    },
+    {
+      "id": "files",
+      "group": "Part 4　Failures and the outside world",
+      "label": "Files and JSON",
+      "desc": "A small example: read, change, and write back",
+      "file": "../en/blood-files-json.html",
+      "about": "Data like settings or a list can live in a file outside the program. This chapter walks through a small example: reading a file, turning a JSON string into a Blood value, changing it, and writing it back."
+    },
+    {
+      "id": "packages",
+      "group": "Part 4　Failures and the outside world",
+      "label": "External packages",
+      "desc": "Add, lock, permit, publish your own",
+      "file": "../en/blood-packages.html",
+      "about": "Adding a published component (a package) to your project means you don't have to write something that already exists, like reading CSV, yourself. We'll look at how to add, use, update, permit what it can touch, and publish your own."
+    },
+    {
+      "id": "concurrency",
+      "group": "Part 4　Failures and the outside world",
+      "label": "Concurrency and channels",
+      "desc": "Ask three shops for a price at once: tasks, threads, channels, shared data",
+      "file": "../en/blood-concurrency.html",
+      "about": "Work that spends most of its time just waiting for a reply finishes sooner overall if you overlap several tasks. We'll go through tasks and threads for that, channels for passing values between jobs, and how to share data."
+    },
+    {
+      "id": "refinement",
+      "group": "Part 5　Find mistakes",
+      "label": "Refinement types",
+      "desc": "A type with a condition, like \"an integer at most 100\"",
+      "file": "../en/blood-refinement.html",
+      "about": "A refinement type narrows a type's range of values with a condition, like \"an integer at most 100\". It's used to keep values that don't satisfy the condition from entering a function. A contiguous range like \"0 to 100\" (for unsigned integers) can sometimes be proved before running. Other conditions are mostly checked at runtime."
+    },
+    {
+      "id": "contracts",
+      "group": "Part 5　Find mistakes",
+      "label": "requires and ensures",
+      "desc": "A promise between caller and callee, and conditions partway through a loop",
+      "file": "../en/blood-contracts.html",
+      "about": "Write what must hold before a function is used in <code>requires</code>, and what holds when it finishes in <code>ensures</code>. Unlike a comment, these are mostly checked at runtime. When a rule is broken, you can tell whether the mistake is the caller's or the function's."
+    },
+    {
+      "id": "const",
+      "group": "Part 5　Find mistakes",
+      "label": "Compile-time computation",
+      "desc": "What you can write in const, and mistakes caught before running",
+      "file": "../en/blood-const.html",
+      "about": "Using <code>const</code> lets you finish a computation during compilation, before the program runs. You can write it as a readable expression, and mistakes along the way, like overflow, are caught before running too (for a <code>const</code> that isn't used, run <code>blood check</code>)."
+    },
+    {
+      "id": "testing",
+      "group": "Part 5　Find mistakes",
+      "label": "Writing tests and testing techniques",
+      "desc": "Trying basic test writing and seven techniques with a bill-splitting function",
+      "file": "../en/blood-testing.html",
+      "about": "A test is code that checks whether other code behaves as intended. It catches mistakes you wouldn't notice by trying things by hand, and later confirms you haven't broken anything when you fix something. Using a bill-splitting function as the example, we try the basic way of writing tests and seven techniques."
+    },
+    {
+      "id": "chart",
+      "group": "Part 5　Find mistakes",
+      "label": "Making state diagrams",
+      "desc": "One model yields both a diagram and a temporal-logic check",
+      "file": "../en/blood-chart.html",
+      "about": "A state diagram (statechart) shows what state you are in now, and what happens, and where you go next, when something occurs. This chapter builds the diagram automatically from code (a model) that writes down the rules for how things move. Change the rules and you can regenerate the diagram, and the same model also lets you check whether the process is guaranteed to end eventually."
+    },
+    {
+      "id": "statechart",
+      "group": "Part 5　Find mistakes",
+      "label": "The statechart of a lock",
+      "desc": "Explore every possible state, with code, and see how temporal logic works",
+      "file": "../en/lock-statechart.html",
+      "about": "Using a lock that lets two people share one room as an example, we explore every possible state and draw it as a diagram. We check whether \"never both in at once\" and \"a waiting person always eventually gets a turn\" hold, not by trying a few times, but by walking every state of the model. Along the way we find that saying a turn always comes needs an assumption."
+    },
+    {
+      "id": "ui",
+      "group": "Part 6　Build a screen",
+      "label": "A guide to pkg/ui",
+      "desc": "How to build a window app, and a comparison with Flutter, SwiftUI, and Electron",
+      "file": "../en/blood-ui-public.html",
+      "about": "<code>pkg/ui</code> is the official library for building window apps with buttons and text in Blood. It does not use OS widgets; instead, it <b>draws them itself</b> (on the GPU, on macOS)."
+    },
+    {
+      "id": "args",
+      "group": "Coming from other languages",
+      "label": "How Blood differs from Rust",
+      "desc": "Compare 11 situations — arguments, strings, errors, and more — in both languages' code",
+      "file": "../en/blood-vs-rust-args.html",
+      "about": "We write the same thing in Rust and in Blood and compare the two side by side. This chapter is for learning ahead of time the places someone who knows Rust is likely to misread."
+    },
+    {
+      "id": "missing",
+      "group": "Coming from other languages",
+      "label": "What Blood doesn't have",
+      "desc": "import, dyn, as, and other things, and what to write instead",
+      "file": "../en/blood-missing.html",
+      "about": "A list of familiar idioms from other languages that Blood 0.0.23 doesn't have, or that don't work quite the same way. Alternatives are listed alongside them so you don't have to keep hunting."
+    },
+    {
+      "id": "attributes",
+      "group": "Quick reference",
+      "label": "The @ list",
+      "desc": "Names you can write in @derive, and markers for functions, tests, and types",
+      "file": "../en/blood-attributes.html",
+      "about": "Words starting with <code>@</code> are markers you attach to types and functions. You use them to have the compiler generate boilerplate code, or to give instructions to the compiler or to tests."
+    },
+    {
+      "id": "clauses",
+      "group": "Quick reference",
+      "label": "Function clauses",
+      "desc": "What needs, fails, requires, ensures, move, view, and others mean, and the order to write them in",
+      "file": "../en/blood-clauses.html",
+      "about": "<code>needs</code>, <code>fails</code>, <code>requires</code>, and others are words you add to a function's declaration. They let you know what to provide and what failures to prepare for, without looking at the function's body."
+    },
+    {
+      "id": "symbols",
+      "group": "Quick reference",
+      "label": "Symbols and keywords",
+      "desc": "?, ??, =>, .Some, and others: look them up by how they look",
+      "file": "../en/blood-symbols.html",
+      "about": "A collection of symbols and short words from the code that are hard to look up by meaning. If you don't know the name and can't search for it, you can find it by how it looks."
+    },
+    {
+      "id": "errors",
+      "group": "Quick reference",
+      "label": "Error names",
+      "desc": "Look up the meaning and the fix by name",
+      "file": "../en/blood-errors.html",
+      "about": "A table for looking up, by name, the meaning and fix for errors that come up at compile time or at runtime. It mostly collects the ones encountered in these notes."
+    },
+    {
+      "id": "when",
+      "group": "Quick reference",
+      "label": "Which command catches what",
+      "desc": "Mistakes you can catch before running, and the difference between test, check, and lint",
+      "file": "../en/blood-when.html",
+      "about": "A quick-reference table of when, and with which command, each kind of mistake gets caught. Use it to pick the mechanism that catches a mistake the earliest."
+    },
+    {
+      "id": "library",
+      "group": "Quick reference",
+      "label": "The library",
+      "desc": "Look up the standard library and official packages by what you want to do",
+      "file": "../en/blood-library.html",
+      "about": "A lookup table, by what you want to do, of the parts available in Blood: the bundled standard library and the official packages. It is a selection, but it lets you get a sense of whether something already exists before you write it yourself."
+    }
+  ],
+  "quick": [
+    "home",
+    "tutorial",
+    "shapes",
+    "text",
+    "containers",
+    "closures",
+    "traits",
+    "borrow",
+    "cleanup",
+    "failures",
+    "effects",
+    "files",
+    "packages",
+    "concurrency",
+    "refinement",
+    "contracts",
+    "const",
+    "testing",
+    "chart",
+    "statechart",
+    "ui",
+    "args",
+    "missing",
+    "attributes",
+    "clauses",
+    "symbols",
+    "errors",
+    "when",
+    "library"
+  ]
+}
