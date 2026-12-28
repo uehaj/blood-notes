@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>pkg/ui の解説</title>
 <style>
-:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;--ac:#a3213a;--ac-b:#fae6ea;--n:#8494a7}
-@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;--ac:#ff93a6;--ac-b:#45202a;--n:#71839a}}
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ac:#a3213a;--ac-b:#fae6ea;--n:#9a8a8a}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ac:#ff93a6;--ac-b:#45202a;--n:#8a7c7b}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 main{max-width:1000px;margin:auto;padding:36px 20px 64px}
@@ -58,7 +58,6 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}
 </head>
 <body><main>
 <h1>pkg/ui の解説</h1>
-<p class="lead"><code>pkg/ui</code> は、Blood で窓アプリを作るための公式ライブラリです。ボタンなどの部品を OS から借りず、<b>自分で GPU に描く</b>のが特徴です。</p>
 <p class="sub">Blood 0.0.23（pre-alpha）、macOS 27.0.1、Apple M4 Pro で確認しました。後半で Flutter、SwiftUI、Electron と比べます。</p>
 
 <h2>やりたいこと</h2>

@@ -1,6 +1,6 @@
 # チュートリアル：家計簿を集計する
 
-家計簿を集計するコマンドを、少しずつ作ります。文法は、必要になった所で紹介します。
+題材は、家計簿の集計です。文法は、必要になった所で紹介します。
 何かのプログラミング言語を使ったことがあれば、Rust の知識は要りません。
 
 Blood 0.0.23（macOS arm64）で動作を確かめました。Blood は正式版より前の段階なので、別の版では動かないことがあります。
@@ -265,4 +265,4 @@ pub fn ranked(sums: Map<str, u64>) -> Vec<Entry> {
 | `needs` | [型付きエフェクト](blood-effects.html) |
 | `test` | [テストの書き方と技法](blood-testing.html) |
 
-手元の Blood には、オフラインで読める解説も付いています。`blood guide list` で一覧が出ます。動く例は `~/.blood/default/share/skill/examples/` にあります。
+手元の Blood には、オフラインで読める解説も付いています。`blood guide list` で一覧が出ます。動く例は `~/.blood/default/share/skill/examples/` にあります。この章の `totals`、`ranked`、`report` の組み立ては、その中の [top3.blood](https://github.com/anomalyco/blood/blob/v0.0.23/skills/blood/examples/top3.blood)（MIT License）に近い形です。

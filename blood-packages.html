@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>外部パッケージを使う</title>
 <style>
-:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
-@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 main{max-width:1000px;margin:auto;padding:36px 20px 64px}
@@ -48,7 +48,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>外部パッケージを使う</h1>
-<p class="sub">足す、使う、更新する、自分で配る。Blood 0.0.23 で試しました。</p>
+<p class="sub">Blood 0.0.23 で試しました。</p>
 
 <h2>やりたいこと</h2>
 <p>CSV を読みます。<code>"りんご,青森",120</code> のように値の中にもカンマがあるので、自分で <code>split</code> すると壊れます。すでにあるパッケージを使います。</p>
@@ -139,6 +139,6 @@ which its external package was not granted</pre>
 <tr><td>使う前の宣言</td><td>なし</td><td><code>use</code>（省いて全部の名前でも書ける）</td><td><code>import</code></td></tr>
 <tr><td>パッケージごとの、ファイルや通信の許可</td><td>外から取ってきたものには要る</td><td>ない</td><td>ない（Node.js には、プログラム全体の制限がある）</td></tr>
 </tbody></table></div>
-<p>Rust と npm の列は、一般的な知識によるものです。コマンドの出力は、一部を省いています。</p>
+<p>csv を読むコードは、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/pkg/csv/README.md">公式の csv パッケージの説明</a>（MIT License）の例に近い形です。Rust と npm の列は、一般的な知識によるものです。コマンドの出力は、一部を省いています。</p>
 
 </main></body></html>

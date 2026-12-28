@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>struct・enum・match：3種類の図形の面積を求める</title>
 <style>
-:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;
 --empty:#6b7889;--square:#1f5fd0;--rect:#0b7a5c;--empty-bg:#e6eaef;--square-bg:#dde8fc;--rect-bg:#d7f0e7;--err:#b3261e}
-@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;
 --empty:#a3b0c0;--square:#82aefc;--rect:#5fcfa9;--empty-bg:#2a3645;--square-bg:#1d335a;--rect-bg:#143f35;--err:#ff9d94}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
@@ -52,7 +52,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
 <body>
 <main>
 <h1>struct・enum・match：3種類の図形の面積を求める</h1>
-<p class="lead">「図形なし」「正方形」「長方形」の3種類を、どれも<b>図形という1つの型の値</b>として扱います。その値を関数に渡すと、種類に合った計算で面積が返るようにします。</p>
+<p class="lead">この章では、「図形なし」「正方形」「長方形」の3種類を、どれも<b>図形という1つの型の値</b>として扱います。その値を関数に渡すと、種類に合った計算で面積が返るようにします。</p>
 
 <h2>やりたいこと</h2>
 <p>面積の求め方も、計算に要る数も、種類ごとに違います。</p>

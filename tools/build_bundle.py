@@ -58,9 +58,9 @@ def inline_images(doc: str, base_dir: Path) -> str:
                   repl, doc, flags=re.IGNORECASE)
 
 DOC_CSS = """
-:root { --fg:#1a1a2e; --bg:#fdfdfc; --accent:#0f4c81; --border:#d8d8d4; --code-bg:#f4f4f0; }
+:root { --fg:#1c1718; --bg:#fdfbfa; --accent:#b5152f; --border:#e0d3d2; --code-bg:#f6f0ef; }
 @media (prefers-color-scheme: dark) {
-  :root { --fg:#e4e4e0; --bg:#16161e; --accent:#7ab3e0; --border:#3a3a44; --code-bg:#24242e; }
+  :root { --fg:#f1ecea; --bg:#0b0b0b; --accent:#ff5c70; --border:#3a3130; --code-bg:#1a1716; }
 }
 * { box-sizing: border-box; }
 body { margin:0; padding:2rem 1rem; background:var(--bg); color:var(--fg);
@@ -194,9 +194,9 @@ def build(manifest_path: Path, out_path: Path) -> None:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{H.escape(manifest["title"])}</title>
 <style>
-:root {{ --fg:#1a1a2e; --bg:#fdfdfc; --accent:#0f4c81; --border:#d8d8d4; --bar:#f4f4f0; }}
+:root {{ --fg:#1c1718; --bg:#fdfbfa; --accent:#b5152f; --border:#e0d3d2; --bar:#f6f0ef; }}
 @media (prefers-color-scheme: dark) {{
-  :root {{ --fg:#e4e4e0; --bg:#16161e; --accent:#7ab3e0; --border:#3a3a44; --bar:#20202a; }}
+  :root {{ --fg:#f1ecea; --bg:#0b0b0b; --accent:#ff5c70; --border:#3a3130; --bar:#141212; }}
 }}
 * {{ box-sizing:border-box; }}
 html,body {{ margin:0; height:100%; background:var(--bg); color:var(--fg);

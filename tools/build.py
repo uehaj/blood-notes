@@ -10,6 +10,7 @@ OUT = HERE.parent / "blood-all.html"
 SITE = HERE.parent / "docs"
 MANI = HERE / "bundle.json"
 TOOL = HERE / "build_bundle.py"
+ABOUT = '<p style="margin:14px 0 18px;padding:14px 20px;max-width:none;border:1.5px solid #d81f3c;border-radius:14px;font-size:1.05rem;line-height:1.9">{about}</p>'
 ALWAYS = {"tutorial"}  # 見出しをいつも出すページ。ほかは開いたときだけ
 
 mani = json.loads(MANI.read_text(encoding="utf-8"))
@@ -34,9 +35,12 @@ def each(m):
         a, z = d.index("<main>") + 6, d.index("</main>")
         d = d[:a] + home(mani["title"], mani["subtitle"], pages, (HERE / "disclaimer.html").read_text(encoding="utf-8")) + d[z:]
     else:
-        name = next(p["label"] for p in pages if p["id"] == pid)
+        page = next(p for p in pages if p["id"] == pid)
+        name = page["label"]
         h1 = re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", d, re.S)[1])
         assert html.unescape(h1).startswith(name), f"本文の題「{h1}」が、サイドバーの「{name}」で始まっていない: {pid}"
+        d = d.replace("</h1>", "</h1>\n" + ABOUT.format(**page), 1)  # 概要の about は bundle.json に必ず書く
+        d = d.replace("<style", "<style>a { color:#b5152f; } @media (prefers-color-scheme:dark) { a { color:#ff6b7d; } }</style>\n<style", 1)  # 各章の指定が優先
         found = []
 
         def head(h):

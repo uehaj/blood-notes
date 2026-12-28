@@ -8,196 +8,224 @@
       "group": "第1部　まず動かす",
       "label": "チュートリアル",
       "desc": "家計簿を集計するコマンドを、3段階で作る",
-      "file": "../blood-tutorial.md"
+      "file": "../blood-tutorial.md",
+      "about": "Blood は、失敗や、ファイルなど外の世界に触ることを関数の宣言に書く、コンパイル型のプログラミング言語です。この章では、小さなコマンドを、何もない所から完成まで作ります。文法を全部覚える前に、書いて、試して、動かす流れをつかむための章です。"
     },
     {
       "id": "shapes",
       "group": "第2部　値と型を作る",
       "label": "struct・enum・match",
       "desc": "データの形と場合分けを図で",
-      "file": "../blood-shapes.html"
+      "file": "../blood-shapes.html",
+      "about": "struct は「いくつかの値をまとめた型」、enum は「どれか1つを表す型」、match は「種類ごとに処理を分ける書き方」です。3つを組み合わせると、種類によって要る値や計算が違うものを、1つの型として扱えます。<code>match</code> で種類を書き忘れると、コンパイルエラーになります（残り全部を受ける <code>_</code> を書いた所は別です）。"
     },
     {
       "id": "text",
       "group": "第2部　値と型を作る",
       "label": "文字列と数",
       "desc": "バイト、コードポイント、書記素。数との変換で変わる値",
-      "file": "../blood-text.html"
+      "file": "../blood-text.html",
+      "about": "文字列の型 <code>str</code> と、<code>u64</code> などの数の型の扱い方です。文字を途中で切ったり、変換で数が変わったりする間違いを避けられるように、数え方、切り方、変換のしかたを見ます。"
     },
     {
       "id": "containers",
       "group": "第2部　値と型を作る",
       "label": "Vec・Map・Set",
       "desc": "値をまとめて入れる型と、選び方",
-      "file": "../blood-containers.html"
+      "file": "../blood-containers.html",
+      "about": "Vec、Map、Set は、値をいくつも入れておく入れ物（コンテナ型）です。Vec は順番に並べたもの、Map は名前と値の組、Set は重複のない集まりです。後でどう取り出すかに合わせて選びます。"
     },
     {
       "id": "closures",
       "group": "第2部　値と型を作る",
       "label": "クロージャ",
       "desc": "その場で書く関数と、しまっておけない理由",
-      "file": "../blood-closures.html"
+      "file": "../blood-closures.html",
+      "about": "クロージャは、名前を付けずにその場で書く関数で、外側の変数も使えます。「どれを選ぶか」「どう並べるか」のような処理の一部を、ほかの関数に渡すときに使います。"
     },
     {
       "id": "traits",
       "group": "第2部　値と型を作る",
       "label": "トレイト",
       "desc": "違う型に同じ約束をさせる。Rust との違いも",
-      "file": "../blood-traits.html"
+      "file": "../blood-traits.html",
+      "about": "トレイトは、「この型は、これができる」という約束です。違う型を、同じ1つの関数で扱えるようになります。Java のインターフェースに似ていますが、インターフェース型の変数にあたるものは、まだありません。Rust との違いも見ます。"
     },
     {
       "id": "borrow",
       "group": "第3部　持ち主と借用",
       "label": "借りる、あげる",
       "desc": "持ち主と期限。live_view の直し方",
-      "file": "../blood-borrow.html"
+      "file": "../blood-borrow.html",
+      "about": "Blood では、値ごとに持ち主を決め、関数に貸すか（借用）、あげるか（move）を区別します。この決まりを所有権と呼びます。使い終わった値を自動で片付けながら、片付けた後の値を使う間違いを、動かす前に見つけるためのしくみです。ただし、0.0.23 の検査には漏れがあります。"
     },
     {
       "id": "cleanup",
       "group": "第3部　持ち主と借用",
       "label": "後片付け",
       "desc": "defer、errdefer、線形型。逆の順で閉じる",
-      "file": "../blood-cleanup.html"
+      "file": "../blood-cleanup.html",
+      "about": "開いたファイルや接続は、使い終わったら閉じる必要があります。途中で失敗しても閉じ忘れないように、Blood には、抜けるときの処理を予約する <code>defer</code> と、手放さないとエラーになる線形型があります。<code>defer</code> は書いたのと逆の順に動くので、後から開いたものが先に閉じます。"
     },
     {
       "id": "failures",
       "group": "第4部　失敗と外の世界",
       "label": "失敗の扱い",
       "desc": "fails、?、??、catch、Option の使い分け",
-      "file": "../blood-failures.html"
+      "file": "../blood-failures.html",
+      "about": "Blood では、失敗するかもしれないことを関数の宣言に書き、呼ぶ側で受け止めます。どんな失敗が起こりうるかが見え、宣言された失敗を放っておくとコンパイルエラーになります（桁あふれなどの停止は別です）。失敗を伝える、受け止める、代わりの値にする書き方をまとめます。"
     },
     {
       "id": "effects",
       "group": "第4部　失敗と外の世界",
       "label": "型付きエフェクト",
       "desc": "何に触る関数かを型に書き、本物と偽物を差し替える",
-      "file": "../blood-effects.html"
+      "file": "../blood-effects.html",
+      "about": "関数がファイル、時計、通信など、外の世界に触ることを、エフェクト（副作用）と呼びます。型付きエフェクトは、DI（依存性の注入。使う部品を外から渡すこと）に近いしくみですが、<b>何に触るかが関数の型に表れ、コンパイラが検査するもの</b>です。実行時に部品を探す DI コンテナとは、そこが違います。触るものは <code>needs</code> で宣言し、本物を渡すか偽物を渡すかは、呼ぶ側が <code>provide</code> で決めます。<code>dbg</code> など、宣言に出ない例外もあります。"
     },
     {
       "id": "files",
       "group": "第4部　失敗と外の世界",
       "label": "ファイルと JSON",
       "desc": "読んで、変えて、書き戻す小さな例",
-      "file": "../blood-files-json.html"
+      "file": "../blood-files-json.html",
+      "about": "設定や一覧などのデータは、プログラムの外のファイルに置いておけます。この章では、ファイルを読み、JSON の文字列を Blood の値に変え、直して書き戻すまでを、小さな例で見ます。"
     },
     {
       "id": "packages",
       "group": "第4部　失敗と外の世界",
       "label": "外部パッケージ",
       "desc": "足す、固定する、許可する、自分で配る",
-      "file": "../blood-packages.html"
+      "file": "../blood-packages.html",
+      "about": "公開されている部品（パッケージ）を自分のプロジェクトに足すと、CSV の読み取りなど、すでにあるものを自分で書かずに済みます。足す、使う、更新する、何に触ってよいかを許可する、自分で配る、のしかたを見ます。"
     },
     {
       "id": "concurrency",
       "group": "第4部　失敗と外の世界",
       "label": "並行処理とチャンネル",
       "desc": "3つの店に同時に値段を聞く。タスク、スレッド、チャンネル、共有データ",
-      "file": "../blood-concurrency.html"
+      "file": "../blood-concurrency.html",
+      "about": "返事を待つだけの時間が多い仕事は、いくつかを重ねて進めると、全体が早く終わります。そのためのタスクとスレッド、仕事どうしで値を受け渡すチャンネル、データの共有のしかたを順に見ます。"
     },
     {
       "id": "refinement",
       "group": "第5部　間違いを見つける",
       "label": "refinement 型",
       "desc": "「100以下の整数」のような条件付きの型",
-      "file": "../blood-refinement.html"
+      "file": "../blood-refinement.html",
+      "about": "refinement 型は、「100以下の整数」のように、条件を付けて値の範囲を絞った型です。条件に合わない値が関数に入るのを防ぐために使います。「0〜100」のようなひと続きの範囲（符号なし整数）は、動かす前に確かめられることがあります。それ以外の条件は、主に動かしたときに検査されます。"
     },
     {
       "id": "contracts",
       "group": "第5部　間違いを見つける",
       "label": "requires と ensures",
       "desc": "使う側と作る側の約束を書く。ループの途中の条件も",
-      "file": "../blood-contracts.html"
+      "file": "../blood-contracts.html",
+      "about": "関数を使う前に成り立つべきことを <code>requires</code> に、終わったときに成り立つことを <code>ensures</code> に書きます。コメントと違って、主に動かしたときに検査されます。決まりが破られると、呼ぶ側と関数の側のどちらの間違いかが分かります。"
     },
     {
       "id": "const",
       "group": "第5部　間違いを見つける",
       "label": "コンパイル時の計算",
       "desc": "const に書けるものと、動かす前に見つかる間違い",
-      "file": "../blood-const.html"
+      "file": "../blood-const.html",
+      "about": "<code>const</code> を使うと、プログラムを動かす前、コンパイル中に計算を済ませられます。式のまま読みやすく書けて、計算の途中の桁あふれなどの間違いも、動かす前に見つかります（使っていない <code>const</code> は <code>blood check</code> で）。"
     },
     {
       "id": "testing",
       "group": "第5部　間違いを見つける",
       "label": "テストの書き方と技法",
       "desc": "割り勘の関数で、基本の書き方と7つの技法を試す",
-      "file": "../blood-testing.html"
+      "file": "../blood-testing.html",
+      "about": "テストは、コードが思ったとおりに動くかを、別のコードで確かめるものです。手で試すだけでは気付けない間違いを見つけ、後で直したときに壊していないかも確かめられます。割り勘の関数を題材に、基本の書き方と7つの技法を試します。"
     },
     {
       "id": "chart",
       "group": "第5部　間違いを見つける",
       "label": "状態遷移図の作り方",
       "desc": "1つのモデルから、図と時相論理の検査を出す",
-      "file": "../blood-chart.html"
+      "file": "../blood-chart.html",
+      "about": "状態遷移図（ステートチャート）は、「今どの状態か」と「何が起きると、次にどこへ移るか」を表す図です。この章では、動きの決まりを書いたコード（モデル）から図を自動で作ります。決まりを変えたら図も作り直せて、同じモデルで「いつか必ず終わるか」も調べられます。"
     },
     {
       "id": "statechart",
       "group": "第5部　間違いを見つける",
       "label": "鍵のステートチャート",
       "desc": "起こりうる状態をすべて調べる。コードと、時相論理のしくみ",
-      "file": "../lock-statechart.html"
+      "file": "../lock-statechart.html",
+      "about": "2人が1つの部屋を使うための鍵を例に、起こりうる状態をすべて調べ、図にします。「同時に入らない」「待つ人に必ず番が来る」が成り立つかを、何回か試すのではなく、モデルのすべての状態をたどって調べます。番が必ず来ると言うには前提が要ることも、ここで分かります。"
     },
     {
       "id": "ui",
       "group": "第6部　画面を作る",
       "label": "pkg/ui の解説",
       "desc": "窓アプリの作り方と、Flutter・SwiftUI・Electron との比較",
-      "file": "../blood-ui-public.html"
+      "file": "../blood-ui-public.html",
+      "about": "<code>pkg/ui</code> は、ボタンや文字のある窓アプリを Blood で作るための公式ライブラリです。OS の部品を使わず、<b>自分で描く</b>（macOS では GPU で）のが特徴です。"
     },
     {
       "id": "args",
       "group": "ほかの言語から来た人へ",
       "label": "Rust とのちがい",
-      "desc": "引数、文字列、エラーなど10の場面を、両方のコードで比べる",
-      "file": "../blood-vs-rust-args.html"
+      "desc": "引数、文字列、エラーなど11の場面を、両方のコードで比べる",
+      "file": "../blood-vs-rust-args.html",
+      "about": "同じことを Rust と Blood で書き、並べて比べます。Rust を知っている人が読み違えやすい所を、先に知るための章です。"
     },
     {
       "id": "missing",
       "group": "ほかの言語から来た人へ",
       "label": "まだないもの",
       "desc": "import、dyn、as など。代わりの書き方",
-      "file": "../blood-missing.html"
+      "file": "../blood-missing.html",
+      "about": "ほかの言語で見慣れた書き方のうち、Blood 0.0.23 にないものや、同じようには使えないものの一覧です。探し続けずに済むように、代わりの書き方も並べました。"
     },
     {
       "id": "attributes",
       "group": "早見表",
       "label": "@ の一覧",
       "desc": "@derive に書ける名前と、関数、テスト、型に付ける印",
-      "file": "../blood-attributes.html"
+      "file": "../blood-attributes.html",
+      "about": "<code>@</code> で始まる言葉は、型や関数に付ける印です。決まりきったコードをコンパイラに作らせたり、コンパイラやテストに指示を出したりするときに使います。"
     },
     {
       "id": "clauses",
       "group": "早見表",
       "label": "関数に付ける言葉",
       "desc": "needs、fails、requires、ensures、move、view などの意味と順番",
-      "file": "../blood-clauses.html"
+      "file": "../blood-clauses.html",
+      "about": "<code>needs</code>、<code>fails</code>、<code>requires</code> などは、関数の宣言に書き添える言葉です。関数の中身を見なくても、何を用意し、どんな失敗に備えればよいかを知る手がかりになります。"
     },
     {
       "id": "symbols",
       "group": "早見表",
       "label": "記号とキーワード",
       "desc": "?、??、=>、.Some など、見た目で引く",
-      "file": "../blood-symbols.html"
+      "file": "../blood-symbols.html",
+      "about": "コードに出てくる記号と短い言葉のうち、意味を調べにくいものを集めました。名前が分からず検索しにくいものを、見た目から引けます。"
     },
     {
       "id": "errors",
       "group": "早見表",
       "label": "エラー名",
       "desc": "意味と直し方を、名前で引く",
-      "file": "../blood-errors.html"
+      "file": "../blood-errors.html",
+      "about": "コンパイル中や実行中に出るエラーの意味と直し方を、名前から引く表です。このノートで出会ったものを中心に集めました。"
     },
     {
       "id": "when",
       "group": "早見表",
       "label": "いつ、どのコマンドで分かるか",
       "desc": "動かす前に分かる間違いと、test・check・lint の違い",
-      "file": "../blood-when.html"
+      "file": "../blood-when.html",
+      "about": "間違いの種類ごとに、いつ、どのコマンドで見つかるかをまとめた早見表です。なるべく早く見つける手段を選ぶのに使います。"
     },
     {
       "id": "library",
       "group": "早見表",
       "label": "ライブラリ",
       "desc": "標準ライブラリと公式パッケージを、したいことから引く",
-      "file": "../blood-library.html"
+      "file": "../blood-library.html",
+      "about": "Blood で使える部品のうち、付属の標準ライブラリと公式パッケージを、したいことから引く一覧です。抜粋ですが、自分で書く前に、もうあるかの見当を付けられます。"
     }
   ],
   "quick": [

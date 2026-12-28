@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rust とのちがい</title>
 <style>
-:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--read:#1f5fd0;--read-b:#e6eefc;--edit:#96590a;--edit-b:#fbefd9;--take:#0b7a5c;--take-b:#dcf2ea}
-@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--read:#82aefc;--read-b:#1b2f52;--edit:#f0b860;--edit-b:#3d2e14;--take:#5fcfa9;--take-b:#143a30}}
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--read:#1f5fd0;--read-b:#e6eefc;--edit:#96590a;--edit-b:#fbefd9;--take:#0b7a5c;--take-b:#dcf2ea}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--read:#82aefc;--read-b:#1b2f52;--edit:#f0b860;--edit-b:#3d2e14;--take:#5fcfa9;--take-b:#143a30}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 main{max-width:1080px;margin:auto;padding:36px 20px 64px}
@@ -121,7 +121,7 @@ f(s)
 <p>変数を「書き換えない」と宣言する方法は、見つけていません。関数の中に <code>const n: u64 = 1</code> と書くと、<code>let</code> で書くように、というエラーになりました。</p>
 <p class="gap">引数の意味を決めるのは、関数の宣言です。宣言が <code>move</code> の関数は、呼ぶ側で <code>take(s)</code> と省いても通り、<code>s</code> は移動しました。呼び出しだけを見ても移動が分かるように、資料は <code>take(move s)</code> と書くよう勧めています。<code>mut</code> は、呼ぶ側で省くとエラーになります。</p>
 
-<div style="border:1px solid var(--line,#cbd5e0);border-left-width:6px;border-radius:10px;padding:16px 20px;margin:22px 0">
+<div style="border:1px solid var(--line,#e0d3d2);border-left-width:6px;border-radius:10px;padding:16px 20px;margin:22px 0">
 <h3 style="margin-top:0">コラム：変数は自由に、共有は意識して</h3>
 <p>このコラムの理由づけは私の解釈で、開発元の説明ではありません。</p>
 <p>関数が引数を書き換えることは、読むだけに比べると少ないと、私は思います。Blood では、<b class="in">何も書かなければ、読むだけの借用（共有借用）</b>になります。借用とは、持ち主を変えずに、値を一時的に使わせてもらうことです。よく使うほうがデフォルトなので、Rust の <code>&amp;</code> にあたる印も要りません。</p>
@@ -342,7 +342,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 <tr><td>11. メソッドとトレイト</td><td><code>impl Square { … }</code> と <code>impl Area for Square</code></td><td><code>fn Square.area(…)</code> と <code>impl Area for Square</code></td></tr>
 </tbody></table></div>
 
-<div style="border:1px solid var(--line,#cbd5e0);border-left-width:6px;border-radius:10px;padding:16px 20px;margin:22px 0">
+<div style="border:1px solid var(--line,#e0d3d2);border-left-width:6px;border-radius:10px;padding:16px 20px;margin:22px 0">
 <h3 style="margin-top:0">コラム：記号が減った所と、その理由</h3>
 <p>同じことを書くと、Blood のほうが記号が少なくなる所があります。理由は1つではなく、<b class="in">デフォルトの選択で減ったもの</b>と、別の理由で減ったものがあります。</p>
 <div class="scroll"><table><thead><tr><th>書かなくてよいもの</th><th>減った理由</th><th>Rust</th><th>Blood</th></tr></thead><tbody>

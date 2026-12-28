@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>型付きエフェクト：何に触る関数かを、型に書く</title>
 <style>
-:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
-@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 main{max-width:1000px;margin:auto;padding:36px 20px 64px}
@@ -45,7 +45,6 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>型付きエフェクト：何に触る関数かを、型に書く</h1>
-<p class="sub">ファイル、時計、通信など、関数の外の世界に触ることを<b>エフェクト</b>（副作用）と呼びます。Blood では、何に触るかを関数の宣言に書き、本物に触るか偽物に触るかを呼ぶ側が決めます。</p>
 
 <h2>やりたいこと</h2>
 <p>ファイルに書かれた名前を読んで挨拶する関数を作ります。普段は本物のファイルを読み、テストではディスクに触れずに試します。しかも、関数の中身は書き換えたくありません。</p>
@@ -190,7 +189,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <p>関数型言語の Koka や OCaml 5 には、<b>代数的エフェクト</b>とそのハンドラがあります。処理を途中で止めて外側に渡し、後で続きを再開できる仕組みです。Blood の <code>provide</code> は実装を差し替えるもので、付属のガイドに再開の説明は見当たりませんでした。</p>
 <ul>
 <li><code>needs</code> は、エフェクトを型で追跡する仕組みです。</li>
-<li><code>provide</code> は、依存性の注入（DI。使う部品を外から渡すこと）に近い仕組みです。</li>
+<li><code>provide</code> は、依存性の注入（DI。使う部品を外から渡すこと）に近い仕組みです。実行時に部品を探す DI コンテナと違い、要る部品は、直接使う関数だけでなく、それを呼ぶ関数の宣言にも表れます（途中で <code>provide</code> した分などは除きます）。</li>
 <li>失敗は <code>fails { … }</code> という別の場所に書きます。</li>
 </ul>
 
@@ -201,5 +200,5 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <li>引数の書き換えは <code>needs</code> ではなく、<code>mut</code> で示します。</li>
 <li>自分のパッケージで <code>caps</code> を省くと、すべて許可した扱いになります。外から取ってきたパッケージは逆で、許可しない限りエラーです（「<a href="blood-packages.html">外部パッケージ</a>」）。</li>
 </ul>
-<p class="sub gap">Blood 0.0.23 で、載せたコードの検査、テスト、実行を行い、エラーも実際に出して確かめました。エラー文は一部を省いています。仕様の説明は、付属の <code>blood guide effects</code> と <code>blood guide packages</code> によります。Koka は <a href="https://koka-lang.github.io/koka/doc/book.html">公式の本</a>、OCaml は <a href="https://ocaml.org/manual/5.3/effects.html">公式マニュアル</a>にあります。</p>
+<p class="sub gap">Blood 0.0.23 で、載せたコードの検査、テスト、実行を行い、エラーも実際に出して確かめました。エラー文は一部を省いています。仕様の説明は、付属の <code>blood guide effects</code> と <code>blood guide packages</code> によります。<code>Greeter</code> の例は、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/skills/blood/references/language.md">公式の言語資料</a>（MIT License）の例に近い形です。Koka は <a href="https://koka-lang.github.io/koka/doc/book.html">公式の本</a>、OCaml は <a href="https://ocaml.org/manual/5.3/effects.html">公式マニュアル</a>にあります。</p>
 </main></body></html>
