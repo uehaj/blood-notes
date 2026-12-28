@@ -109,7 +109,7 @@ t = t[:a] + """  var cur = '';
     var a = e.target.closest('a'); if (a && a.hash === location.hash) show(a.hash.slice(1)); });
 """ + (HERE / "search.js").read_text(encoding="utf-8") + t[b:]
 
-rep('<span class="title">', '<span class="title">' + DROP)
+t = re.sub(r'<span class="title">(.*?)</span>', lambda m: f'<a class="title" href="#home" title="目次へ">{DROP}{m[1]}</a>', t, count=1)
 t = t.replace("<title>", ICON + "\n<title>", 1)
 i = t.index("</style>")
 t = t[:i] + """header .quick b { display:none; }
@@ -140,6 +140,7 @@ header.searching .quick { display:none; }
   main { top:0; left:240px; }
 }
 @media (min-width:761px) and (prefers-color-scheme:dark) { header .quick b { --c:hsl(var(--h) 65% 70%); } }
+header .title { text-decoration:none; }
 #qb { display:none; }
 @media (max-width:760px) {
   header .quick, .dis, header:not(.find) #q { display:none; }
