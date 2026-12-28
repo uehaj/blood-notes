@@ -41,6 +41,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 .path div+div::before{content:"↓ ";color:var(--sub)}
 .err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
 .gap{margin-top:14px}.path.map>div::before{content:none!important}
+.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}.col ul{margin:0 0 14px}
 </style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
@@ -185,13 +186,14 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <p class="gap">自分のパッケージにも付けられます。この例を <code>caps: [.Stdio]</code> にすると、画面への出力は許され、ファイルは許されないので、<code>blood check</code> で止まりました。</p>
 <pre class="err">cannot provide `std.sys.SystemFs`: package does not declare capability `.Fs`</pre>
 
-<h2>「エフェクト」という言葉の範囲</h2>
+<aside class="col"><h3>コラム：「エフェクト」という言葉の範囲</h3>
 <p>関数型言語の Koka や OCaml 5 には、<b>代数的エフェクト</b>とそのハンドラがあります。処理を途中で止めて外側に渡し、後で続きを再開できる仕組みです。Blood の <code>provide</code> は実装を差し替えるもので、付属のガイドに再開の説明は見当たりませんでした。</p>
 <ul>
 <li><code>needs</code> は、エフェクトを型で追跡する仕組みです。</li>
 <li><code>provide</code> は、依存性の注入（DI。使う部品を外から渡すこと）に近い仕組みです。実行時に部品を探す DI コンテナと違い、要る部品は、直接使う関数だけでなく、それを呼ぶ関数の宣言にも表れます（途中で <code>provide</code> した分などは除きます）。</li>
 <li>失敗は <code>fails { … }</code> という別の場所に書きます。</li>
 </ul>
+</aside>
 
 <h2>宣言に出ないもの</h2>
 <ul>
