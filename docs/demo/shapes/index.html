@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>図形の面積（pkg/ui の wasm）</title>
+<!-- HTML is adapted from Blood v0.0.23 tools/ui-preview/index.html (MIT, Copyright (c) 2026 Anomaly). See LICENSE-blood.txt -->
+<style>
+  body { margin:0; background:#fff; color:#15202b; font:15px/1.7 "Hiragino Sans","Yu Gothic",sans-serif }
+  #surface { position:relative; width:100%; background:#fff }
+  #surface canvas, #access, #access-overlay, #access button, #access-overlay button {
+    position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+  #access button, #access-overlay button { background:none; border:0; color:transparent }
+  #error { padding:0 16px }
+</style>
+<div id="surface" role="group" aria-label="図形を選び、長さを変えて面積を見る">
+  <canvas id="back" aria-hidden="true"></canvas>
+  <canvas id="labels" aria-hidden="true"></canvas>
+  <div id="access"></div>
+</div>
+<p id="error" role="alert" hidden></p>
+<script>document.getElementById('surface').dataset.height = innerWidth >= 640 ? 330 : 560</script>
+<script type="module" src="host.js"></script>
+</html>

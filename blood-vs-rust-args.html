@@ -43,11 +43,11 @@ b{color:var(--c)}
 .ways>div>span{display:block;margin-top:8px;font-size:.94rem}
 main>h2{font-size:1.2rem;margin:32px 0 8px}
 /* Blood の列を強調 */
-.scroll tr>:last-child{background:#fae6ea;border-left:2px solid #a3213a;border-right:2px solid #a3213a}
-.scroll thead tr>:last-child{background:#a3213a;color:#fff;font-weight:700}
-.scroll tbody tr>:last-child code{font-size:1.02em;font-weight:600}
-.scroll tbody tr>:last-child code b{font-weight:800}
-@media(prefers-color-scheme:dark){.scroll tr>:last-child{background:#3a1c25;border-color:#ff93a6}.scroll thead tr>:last-child{background:#ff93a6;color:#2a1018}}
+.scroll:not(.plain) tr>:last-child{background:#fae6ea;border-left:2px solid #a3213a;border-right:2px solid #a3213a}
+.scroll:not(.plain) thead tr>:last-child{background:#a3213a;color:#fff;font-weight:700}
+.scroll:not(.plain) tbody tr>:last-child code{font-size:1.02em;font-weight:600}
+.scroll:not(.plain) tbody tr>:last-child code b{font-weight:800}
+@media(prefers-color-scheme:dark){.scroll:not(.plain) tr>:last-child{background:#3a1c25;border-color:#ff93a6}.scroll:not(.plain) thead tr>:last-child{background:#ff93a6;color:#2a1018}}
 
 main h3{font-size:1.05rem;margin:0 0 10px}main>h2{margin-top:44px}ul{padding-left:1.4em;color:var(--sub);max-width:46em}
 b.in{color:var(--ink)}p.gap,.pair+p,.scroll+p{margin-top:16px}
@@ -63,35 +63,11 @@ pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--panel);border:1p
 </head>
 <body><main>
 <h1>Rust とのちがい</h1>
-<h2>やりたいこと</h2>
-<p>Rust と Blood は、目指すものが似ています。どちらも、使い終わったメモリをまとめて片付ける仕組み（GC）を使わず、所有権と借用をコンパイラが調べます。ただし、同じ強さではありません。Blood 0.0.23 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">開発元が書いています</a>。ここでは、<b class="in">同じことを書いたときの違い</b>を並べます。Rust を知らなくても、右の Blood の列だけで読めます。</p>
-<h2>まず、デフォルトが逆</h2>
-<p><b class="in">何も書かなかったときの意味</b>が、引数と変数で Rust と逆になります。</p>
-<div class="scroll"><table><thead><tr><th>何も書かないと</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
-<tr><td>引数</td><td>移動する（<code>Copy</code> の型はコピー）</td><td>読み取り専用で借りる</td></tr>
-<tr><td>変数</td><td>書き換えられない</td><td>書き換えられる</td></tr>
-<tr><td>書いて示すこと</td><td>借りる <code>&amp;</code>、書き換える <code>mut</code></td><td>あげる <code>move</code>、借りて書き換える <code>mut</code></td></tr>
-</tbody></table></div>
-<p>Blood で書き換えられるのは、<b class="in">自分が持っているものと、<code>mut</code> で借りたもの</b>です。<code>let</code> の変数、<code>for i in 0..n</code> の <code>i</code>、<code>move</code> や <code>mut</code> の引数がそうです。<code>for x in xs</code> の <code>x</code> は借りているだけなので、書き換えるなら <code>for x in mut xs</code> と書きます。何も付けない引数は借りているだけなので、<code>u64</code> のような数でも書き換えられません。</p>
-<p>変数を「書き換えない」と宣言する方法は、見つけていません。関数の中に <code>const n: u64 = 1</code> と書くと、<code>let</code> で書くように、というエラーになりました。</p>
-
-<h2>場面ごとの違い</h2>
-<div class="scroll"><table><thead><tr><th>場面</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
-<tr><td>1. 引数を渡す</td><td>借りるときに <code>&amp;</code> を付ける</td><td>あげるときに <code>move</code> を付ける</td></tr>
-<tr><td>2. 変数を書き換える</td><td><code>let mut</code> が必要</td><td><code>let</code> だけでよい</td></tr>
-<tr><td>3. 別の変数に入れる</td><td><code>Copy</code> の型以外は移動する</td><td>読むだけなら借用、書き換えるなら移動</td></tr>
-<tr><td>4. 文字列の型</td><td><code>String</code> と <code>&amp;str</code></td><td><code>str</code></td></tr>
-<tr><td>5. 借りた値を返す</td><td><code>'a</code>（ライフタイム）を書くことがある</td><td><code>view</code> を付ける</td></tr>
-<tr><td>6. 失敗を伝える</td><td><code>Result&lt;T, E&gt;</code> を返す</td><td><code>fails { … }</code> に並べる</td></tr>
-<tr><td>7. 画面やファイルに触る</td><td>書き方による。直接触ると、型には出ない</td><td><code>needs { … }</code> に書く</td></tr>
-<tr><td>8. 値の範囲を決める</td><td>専用の型を作り、実行時に調べる</td><td><code>where</code> で型に条件を付ける</td></tr>
-<tr><td>9. 片付け忘れを防ぐ</td><td>自動で片付く（<code>Drop</code>）</td><td>自動に加え、<code>linear</code> で明示を強制できる</td></tr>
-<tr><td>10. 桁あふれ</td><td>標準の設定では、リリース版は一周する</td><td>リリース版でも止まる</td></tr>
-<tr><td>11. メソッドとトレイト</td><td><code>impl Square { … }</code> と <code>impl Area for Square</code></td><td><code>fn Square.area(…)</code> と <code>impl Area for Square</code></td></tr>
-</tbody></table></div>
-
+<h2>Rust と Blood の関係</h2>
+<p>Rust と Blood は、目指すものが似ています。どちらも、使い終わったメモリをまとめて片付ける仕組み（GC）を使わず、所有権と借用をコンパイラが調べます。ただし、同じ強さではありません。Blood 0.0.23 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">開発元が書いています</a>。</p>
+<p>この章では、<b class="in">同じことを書いたときの違い</b>を、1つずつ見ます。最後に一覧の表があります。Rust を知らなくても、右の Blood の列だけで読めます。</p>
 <h2>1. 引数を渡す</h2>
-<p>文字列を1つ持っていて、それを関数に渡します。頼み方は3通りあり、関数が何をしてよいかと、呼んだ後に自分の手元に残るかが違います。</p>
+<p>変数に入れた文字列を、関数に渡すことを題材にしてみます。渡し方は3通りあります。関数がその文字列に何をしてよいかと、呼んだ後も自分の変数を使えるかが違います。</p>
 <div class="ways">
 <div class="read"><b class="k">読んでもらう</b><code>read(s)</code><span>長さを数える、など。中身は変わらず、<code>s</code> はその後も使えます。</span></div>
 <div class="edit"><b class="k">書き換えてもらう</b><code>edit(mut s)</code><span>末尾に「!」を足す、など。<code>s</code> は使えますが、中身が変わっています。</span></div>
@@ -124,8 +100,56 @@ pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--panel);border:1p
 </tbody>
 </table></div>
 
-<p class="gap">Rust では、何も付けないと「あげる」になります（数値などの <code>Copy</code> の型は複製）。Blood では、何も付けないと「読んでもらう」になります。<b class="in">印を付けない場合の意味が逆</b>です。</p>
-<p class="gap">これは、関数の宣言の話です。宣言が <code>move</code> の関数は、呼ぶ側で <code>take(s)</code> と省いても通り、<code>s</code> は移動しました。呼び出しだけを見ても移動が分かるように、資料は <code>take(move s)</code> と書くよう勧めています。<code>mut</code> は、呼ぶ側で省くとエラーになります。</p>
+<h3 style="margin-top:28px">この表から分かること：デフォルトの選択が異なる</h3>
+<p>3通りの渡し方のうち、<b class="in">何も印を付けないときにどれになるか</b>が異なります。Rust は「あげる」、Blood は「貸す」（読むだけの借用）を選んでいます。</p>
+<div class="pair"><div class="rs"><b>Rust：あげる</b><pre><span class="hl-k">fn</span> <span class="hl-f">f</span>(s: <span class="hl-t">String</span>) { }
+
+f(s);
+<span class="hl-c">// この後、s は使えない</span></pre></div><div class="bd"><b>Blood：貸す</b><pre><span class="hl-k">fn</span> <span class="hl-f">f</span>(s: <span class="hl-t">str</span>) { }
+
+f(s)
+<span class="hl-c">// この後も、s を使える</span></pre></div></div>
+<p>これは、持ち主の変数をそのまま渡すときの話です。Rust でも、すでに借りているもの（表の <code>w</code>）は、印なしで渡せます。</p>
+<p>そのため、印を付ける場面も異なります。Rust では貸すときに <code>&amp;</code> を付け、Blood ではあげるときに <code>move</code> を付けます。</p>
+<p>変数でも、デフォルトの選択が異なります。<code>let</code> だけで作った変数は、Rust では書き換えられず、Blood では書き換えられます。</p>
+<div class="scroll"><table><thead><tr><th>何も書かないと</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>引数</td><td>移動する（<code>Copy</code> の型はコピー）</td><td>読み取り専用で借りる</td></tr>
+<tr><td>変数</td><td>書き換えられない</td><td>書き換えられる</td></tr>
+<tr><td>書いて示すこと</td><td>借りる <code>&amp;</code>、書き換える <code>mut</code></td><td>あげる <code>move</code>、借りて書き換える <code>mut</code></td></tr>
+</tbody></table></div>
+<p>Blood で書き換えられるのは、<b class="in">自分が持っているものと、<code>mut</code> で借りたもの</b>です。<code>let</code> の変数、<code>for i in 0..n</code> の <code>i</code>、<code>move</code> や <code>mut</code> の引数がそうです。<code>for x in xs</code> の <code>x</code> は借りているだけなので、書き換えるなら <code>for x in mut xs</code> と書きます。何も付けない引数は借りているだけなので、<code>u64</code> のような数でも書き換えられません。</p>
+<p>変数を「書き換えない」と宣言する方法は、見つけていません。関数の中に <code>const n: u64 = 1</code> と書くと、<code>let</code> で書くように、というエラーになりました。</p>
+<p class="gap">引数の意味を決めるのは、関数の宣言です。宣言が <code>move</code> の関数は、呼ぶ側で <code>take(s)</code> と省いても通り、<code>s</code> は移動しました。呼び出しだけを見ても移動が分かるように、資料は <code>take(move s)</code> と書くよう勧めています。<code>mut</code> は、呼ぶ側で省くとエラーになります。</p>
+
+<div style="border:1px solid var(--line,#cbd5e0);border-left-width:6px;border-radius:10px;padding:16px 20px;margin:22px 0">
+<h3 style="margin-top:0">コラム：変数は自由に、共有は意識して</h3>
+<p>このコラムの理由づけは私の解釈で、開発元の説明ではありません。</p>
+<p>関数が引数を書き換えることは、読むだけに比べると少ないと、私は思います。Blood では、<b class="in">何も書かなければ、読むだけの借用（共有借用）</b>になります。借用とは、持ち主を変えずに、値を一時的に使わせてもらうことです。よく使うほうがデフォルトなので、Rust の <code>&amp;</code> にあたる印も要りません。</p>
+<p>一方、変数は <code>let</code> だけで書き換えられます。「変数はなるべく書き換えない」とよく言われるのに、これでよいのでしょうか。</p>
+<p>書き換えがバグの温床になりやすいのは、<b class="in">共有と書き換えが重なったとき</b>（共有可変状態）です。別の関数やスレッドが同じ値を見ていると、知らないうちに中身が変わります。1つの関数の中だけで使う変数なら、書き換える場所はその関数を読めば分かります。</p>
+<div class="scroll plain"><table><thead><tr><th>場面</th><th>書き方</th><th>心がけ</th></tr></thead><tbody>
+<tr><td>関数の中だけで使う変数</td><td><code>let n: u64 = 0</code>、<code>n += 1</code></td><td>書き換えてよい。関数を短く保つ</td></tr>
+<tr><td>関数に見せる（共有借用）</td><td><code>read(v)</code></td><td>まずこれ。相手は書き換えられない</td></tr>
+<tr><td>関数に書き換えてもらう（可変借用）</td><td><code>edit(mut v)</code></td><td><code>mut</code> を書くときに、本当に要るかを考える。新しい値を返す形で済むことも多い</td></tr>
+<tr><td>関数にあげる（所有権の移動）</td><td><code>take(move v)</code></td><td>自分がもう使わないなら、これ。相手が書き換えても、こちらには影響しない</td></tr>
+<tr><td>スレッドやタスクの間で使う</td><td>チャンネルに <code>move</code> で渡す、<code>Mutex</code> で守る</td><td>まず、共有せずに渡せないかを考える</td></tr>
+</tbody></table></div>
+<p><b class="in"><code>move</code> は借用ではなく、所有権ごと渡して、共有そのものをなくす渡し方</b>です。渡した後は、こちらの変数を使うとコンパイルエラーになります。値に触れるのは受け取った側だけなので、そこで自由に書き換えても、知らないうちに変わる相手がいません。</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">add</span>(<span class="hl-k">move</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
+    v.push(<span class="hl-n">9</span>)            <span class="hl-c">// もらったものなので、mut なしで書き換えられる
+</span>    v
+}
+
+<span class="hl-k">let</span> b = add(<span class="hl-k">move</span> a)      <span class="hl-c">// この後、a は使えない</span></pre>
+<p style="margin-top:14px">3つの渡し方は、「共有」と「書き換え」のどちらをあきらめるかで見分けられます。</p>
+<div class="scroll plain"><table><thead><tr><th>渡し方</th><th>共有</th><th>相手の書き換え</th><th>危なくない理由</th></tr></thead><tbody>
+<tr><td>何も書かない（共有借用）</td><td>する。同時にいくつ借用してもよい</td><td>できない</td><td>借用している間は、誰も変えないから</td></tr>
+<tr><td><code>mut</code>（可変借用）</td><td>しない。借用は同時に1つだけ</td><td>できる</td><td>借用の間、ほかからは触れないから。ただし、戻ると中身が変わっている</td></tr>
+<tr><td><code>move</code>（所有権の移動）</td><td>しない。借用でもない</td><td>できる</td><td>元の変数が使えなくなるから</td></tr>
+</tbody></table></div>
+<p>可変借用の <code>mut</code> は、「ここから先は、ほかの関数もこの値を変える」という目印です。宣言と呼び出しの両方に書くので、意図しない書き換えに気づけます。宣言で書き忘れると <code>cannot_mutate_immutable_borrow</code>、呼び出しで書き忘れると <code>convention_mismatch</code> というエラーになります。<code>move</code> は、宣言にあれば呼び出しで省いても通り、黙って移動します。あげたことが読んで分かるように、呼び出しにも書くのがおすすめです。スレッドの間のことは「<a href="blood-concurrency.html">並行処理とチャンネル</a>」にあります。</p>
+<p>Rust も、共有と書き換えが重なることを借用の規則で防ぎます。違うのは、Rust が変数の書き換えにも <code>let mut</code> という印を求めることです。Blood は、その印を関数に渡すところに絞りました。</p>
+</div>
 
 <h2>2. 変数を書き換える</h2>
 <p>Blood の <code>let</code> は、最初から書き換えられます。</p>
@@ -134,7 +158,7 @@ n += <span class="hl-n">1</span>;</pre></div><div class="bd"><b>Blood</b><pre><s
 n += <span class="hl-n">1</span></pre></div></div>
 
 <h2>3. 別の変数に入れる</h2>
-<p>同じ形のコードでも、結果が違います。</p>
+<p>同じ形のコードでも、結果が違います。Rust の <code>vec!</code> や <code>assert!</code> の <code>!</code> は、マクロ（コンパイル中に別のコードへ書き換わるもの）の印です。Blood では <code>[1]</code> や <code>assert</code> と書きます。</p>
 <div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = <span class="hl-f">vec!</span>[<span class="hl-n">1</span>];
 <span class="hl-k">let</span> w = v;            <span class="hl-c">// v の中身は w に移る
 </span><span class="hl-f">assert!</span>(v.len() == w.len());  <span class="hl-c">// エラー：v は使えない</span></pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = [<span class="hl-n">1</span>]
@@ -142,8 +166,49 @@ n += <span class="hl-n">1</span></pre></div></div>
 </span><span class="hl-k">assert</span> v.len() == w.len()     <span class="hl-c">// 通る</span></pre></div></div>
 <p>試した範囲では、後の使い方で扱いが変わりました。上の例で <code>w.push(2)</code> と書き換えると、<code>v</code> の中身は <code>w</code> に移り、その後で <code>v</code> を使うとエラーになります。必ず移したいときは <code>let w = move v</code> と書きます。</p>
 
-<h2>4. 文字列の型</h2>
+<h2>4. 文字列の型：String がない理由</h2>
 <p>Rust では、持ち主の <code>String</code> と、借りて見る <code>&amp;str</code> を書き分けます。Blood では、どちらも <code>str</code> と書きます。持ち主かどうかは、型の名前ではなく、<code>move</code> や <code>view</code> と、変数の使い方で決まります。</p>
+<div class="scroll"><table><thead><tr><th>したいこと</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>文字列を持つ</td><td><code>String</code></td><td><code>str</code></td></tr>
+<tr><td>文字列を借りて見る</td><td><code>&amp;str</code></td><td><code>str</code>（借りたまま返すときは <code>view str</code>）</td></tr>
+<tr><td>並びを持つ</td><td><code>Vec&lt;T&gt;</code></td><td><code>Vec&lt;T&gt;</code></td></tr>
+<tr><td>並びを借りて見る</td><td><code>&amp;[T]</code></td><td><code>[T]</code></td></tr>
+</tbody></table></div>
+<p>ないのは <code>String</code> だけで、<b class="in"><code>Vec</code> は Blood にもあります</b>。</p>
+<h3>Rust に2つある理由</h3>
+<p>「文字を持つ」ことと「文字を見る」ことは、できることが違うからです。持ち主は、末尾に足せて、使い終わったら片付けます。見るだけの側は、足すことも片付けることもしませんが、複製せずに一部だけを指せます。Rust は、この違いを型の名前で表します（The Rust Programming Language の<a href="https://doc.rust-lang.org/book/ch04-03-slices.html">4章</a>と<a href="https://doc.rust-lang.org/book/ch08-02-strings.html">8章</a>の説明によります）。</p>
+<h3>Blood で1つで済む理由</h3>
+<p>Blood にもこの違いはありますが、型の名前ではなく渡し方で表します。引数に何も書かなければ借りて読むだけ、<code>move</code> と書けばもらいます。そのため、文字列の全体も一部も、同じ <code>str</code> の引数で受け取れます。</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">count</span>(s: <span class="hl-t">str</span>) -&gt; <span class="hl-t">u64</span> { s.len() }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">全体も一部も渡せる</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> s = <span class="hl-s">"</span><span class="hl-s">hello world</span><span class="hl-s">"</span>
+    <span class="hl-k">assert</span> count(s) == <span class="hl-n">11</span>
+    <span class="hl-k">assert</span> count(s[<span class="hl-n">0</span>..<span class="hl-n">5</span>]) == <span class="hl-n">5</span>      <span class="hl-c">// 一部も str
+</span>}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">一部に足しても、元は変わらない</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> s = <span class="hl-s">"</span><span class="hl-s">hello world</span><span class="hl-s">"</span>
+    <span class="hl-k">let</span> w = s[<span class="hl-n">0</span>..<span class="hl-n">5</span>]
+    w.push(<span class="hl-s">"</span><span class="hl-s">!</span><span class="hl-s">"</span>)
+    <span class="hl-k">assert</span> w == <span class="hl-s">"</span><span class="hl-s">hello!</span><span class="hl-s">"</span>
+    <span class="hl-k">assert</span> s == <span class="hl-s">"</span><span class="hl-s">hello world</span><span class="hl-s">"</span>
+}</pre>
+<p style="margin-top:14px">2つ目のテストでは、一部を入れた <code>w</code> に足すと、<code>w</code> は複製になりました（40バイトの一部でも同じでした）。元の <code>s</code> はそのまま使えます。全体を入れた <code>let w = s</code> では、足すと <code>s</code> のほうが使えなくなります（3. と同じ）。複製は <code>.clone()</code> で書くものだと公式の説明にあるので、この動きが意図したものかは分かりません。</p>
+<h3 style="margin-top:22px">並びは2つのまま</h3>
+<p>並びの一部 <code>v[0..2]</code> の型は <code>[u64]</code> で、<code>Vec&lt;u64&gt;</code> の引数に渡すと <code>type_mismatch</code> になります。読むだけの関数なら、引数を <code>[u64]</code> にすると、<code>Vec</code> の全体も一部も渡せます。</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">total</span>(v: [<span class="hl-t">u64</span>]) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">let</span> n = <span class="hl-n">0</span>
+    <span class="hl-k">for</span> x <span class="hl-k">in</span> v { n += x }
+    n
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">Vec の全体も一部も渡せる</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = [<span class="hl-n">1</span>, <span class="hl-n">2</span>, <span class="hl-n">3</span>]
+    <span class="hl-k">assert</span> total(v) == <span class="hl-n">6</span>
+    <span class="hl-k">assert</span> total(v[<span class="hl-n">0</span>..<span class="hl-n">2</span>]) == <span class="hl-n">3</span>
+}</pre>
+<p style="margin-top:14px"><code>String</code> がないことは公式の説明にありますが（<code>blood guide traps</code>）、その理由は見つけていません。ここに書いた理由は、試した動きからの私の解釈です。</p>
 
 <h2>5. 借りた値を返す</h2>
 <p>2つの文字列のうち、長いほうを返します。返すのは複製ではなく、元の文字列を見るビューです。</p>
@@ -260,6 +325,42 @@ n += <span class="hl-n">1</span></pre></div></div>
     <span class="hl-k">fn</span> <span class="hl-f">area</span>(s: <span class="hl-t">Square</span>) -&gt; <span class="hl-t">u64</span> { s.side * s.side }
 }</pre></div></div>
 <p>どちらも、2つの書き方の見本です。<code>&amp;self</code> がないので、引数には好きな名前を付けます。ないものの一覧は「<a href="blood-missing.html">まだないもの</a>」、書き方の詳しい例は「<a href="blood-traits.html">トレイト</a>」にあります。</p>
+
+<h2>まとめ：場面ごとの違い</h2>
+<p>ここまでの1〜11を、1つの表に並べます。</p>
+<div class="scroll"><table><thead><tr><th>場面</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>1. 引数を渡す</td><td>借りるときに <code>&amp;</code> を付ける</td><td>あげるときに <code>move</code> を付ける</td></tr>
+<tr><td>2. 変数を書き換える</td><td><code>let mut</code> が必要</td><td><code>let</code> だけでよい</td></tr>
+<tr><td>3. 別の変数に入れる</td><td><code>Copy</code> の型以外は移動する</td><td>読むだけなら借用、書き換えるなら移動</td></tr>
+<tr><td>4. 文字列の型</td><td><code>String</code> と <code>&amp;str</code></td><td><code>str</code></td></tr>
+<tr><td>5. 借りた値を返す</td><td><code>'a</code>（ライフタイム）を書くことがある</td><td><code>view</code> を付ける</td></tr>
+<tr><td>6. 失敗を伝える</td><td><code>Result&lt;T, E&gt;</code> を返す</td><td><code>fails { … }</code> に並べる</td></tr>
+<tr><td>7. 画面やファイルに触る</td><td>書き方による。直接触ると、型には出ない</td><td><code>needs { … }</code> に書く</td></tr>
+<tr><td>8. 値の範囲を決める</td><td>専用の型を作り、実行時に調べる</td><td><code>where</code> で型に条件を付ける</td></tr>
+<tr><td>9. 片付け忘れを防ぐ</td><td>自動で片付く（<code>Drop</code>）</td><td>自動に加え、<code>linear</code> で明示を強制できる</td></tr>
+<tr><td>10. 桁あふれ</td><td>標準の設定では、リリース版は一周する</td><td>リリース版でも止まる</td></tr>
+<tr><td>11. メソッドとトレイト</td><td><code>impl Square { … }</code> と <code>impl Area for Square</code></td><td><code>fn Square.area(…)</code> と <code>impl Area for Square</code></td></tr>
+</tbody></table></div>
+
+<div style="border:1px solid var(--line,#cbd5e0);border-left-width:6px;border-radius:10px;padding:16px 20px;margin:22px 0">
+<h3 style="margin-top:0">コラム：記号が減った所と、その理由</h3>
+<p>同じことを書くと、Blood のほうが記号が少なくなる所があります。理由は1つではなく、<b class="in">デフォルトの選択で減ったもの</b>と、別の理由で減ったものがあります。</p>
+<div class="scroll"><table><thead><tr><th>書かなくてよいもの</th><th>減った理由</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>貸す印 <code>&amp;</code></td><td>デフォルトの選択</td><td><code>read(&amp;s)</code></td><td><code>read(s)</code></td></tr>
+<tr><td>変数の <code>mut</code></td><td>デフォルトの選択</td><td><code>let mut n = 1</code></td><td><code>let n = 1</code></td></tr>
+<tr><td>文字列の変換</td><td>文字列の型が1つ</td><td><code>take("tea".to_string())</code></td><td><code>take("tea")</code></td></tr>
+<tr><td>ライフタイム <code>'a</code></td><td>どこから借りたかを、コンパイラが調べる</td><td><code>-&gt; &amp;'a str</code></td><td><code>-&gt; view str</code></td></tr>
+<tr><td>成功の包み <code>Ok</code></td><td>失敗を <code>fails</code> に分けて書く</td><td><code>Ok(n)</code></td><td><code>n</code></td></tr>
+<tr><td>マクロの <code>!</code></td><td>言語の書き方になっている</td><td><code>vec![1]</code>、<code>assert!(x == 1)</code></td><td><code>[1]</code>、<code>assert x == 1</code></td></tr>
+<tr><td>行末の <code>;</code></td><td>文法の違い</td><td><code>f(s);</code></td><td><code>f(s)</code></td></tr>
+</tbody></table></div>
+<p>よく使うほうに印が要らないので、<code>mut</code> や <code>move</code> が書いてある所は、注意して読む所だと分かります。</p>
+<p>引き換えになったものもあります。</p>
+<ul>
+<li><b class="in">見えにくくなった動き</b>：<code>move</code> は、呼び出しで省いても通り、黙って移動します。<code>let w = v</code> は、後で <code>w</code> を書き換えるかどうかで、借用か移動かが変わります。文字列の一部を入れた変数に足すと、黙って複製になります。</li>
+<li><b class="in">増えた言葉</b>：<code>needs { … }</code> や <code>fails { … }</code> を、関数の宣言に書きます。関数の中の記号は減っても、宣言は長くなることがあります。</li>
+</ul>
+</div>
 
 <h2>変わらないこと</h2>
 <ul>

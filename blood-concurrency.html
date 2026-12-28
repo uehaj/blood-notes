@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blood の並行処理</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>並行処理とチャンネル：待つ仕事を、同時に進める</title>
 <style>
 :root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
 @media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
@@ -47,7 +47,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
-<h1>並行処理：待つ仕事を、同時に進める</h1>
+<h1>並行処理とチャンネル：待つ仕事を、同時に進める</h1>
 <p class="sub">タスク、スレッド、チャンネル、共有データの順に見ます。Blood 0.0.23 で試しました。</p>
 
 <h2>やりたいこと</h2>
@@ -251,7 +251,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <h2>なぜ動かす前に止められるのか</h2>
 <p>同時に書き換える間違い（<b>データ競合</b>、data race）は、次の3つがそろうと起こります。</p>
 <ul><li>複数のタスクが、同じデータに触る</li><li>そのうちの誰かが、書き換える</li><li>同時に触るのを防ぐ仕組みがない</li></ul>
-<p>Blood には、並行処理とは関係なく「<b>読む人は何人いてもよいが、書き換える人がいるなら1人だけ</b>」という借用のルールがあります。これはタスクの間でも効きます。タスクが読んでいる間に、元の側で書き換えようとすると、<code>live_view</code> というエラーになりました。タスクから外側の変数を書き換える例は、それより厳しいタスク専用の決まり（<code>worker_violation</code>）で止まります。Mutex などを使うと、順番に1人ずつ触る形で共有できます。Blood 0.0.23 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">開発元が書いています</a>ので、すべてを防げるとは限りません。</p>
+<p>Blood には、並行処理とは関係なく「<b>読むための借用はいくつあってもよいが、書き換えるための借用は、ほかの借用がないときに1つだけ</b>」という借用のルールがあります。これはタスクの間でも効きます。タスクが読んでいる間に、元の側で書き換えようとすると、<code>live_view</code> というエラーになりました。タスクから外側の変数を書き換える例は、それより厳しいタスク専用の決まり（<code>worker_violation</code>）で止まります。Mutex などを使うと、順番に1人ずつ触る形で共有できます。Blood 0.0.23 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">開発元が書いています</a>ので、すべてを防げるとは限りません。</p>
 <div class="scroll"><table><thead><tr><th>試したこと</th><th>結果</th><th>止めたもの</th></tr></thead><tbody>
 <tr><td>2つのタスクが、同じ <code>Vec</code> を読む</td><td><span class="tag ok">通る</span></td><td></td></tr>
 <tr><td>タスクが読んでいる間に、元の側で <code>push</code></td><td><span class="tag ng">live_view</span></td><td>借用のルール</td></tr>

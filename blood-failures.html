@@ -95,6 +95,14 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 }</pre>
 <p>中身は <code>.ok()</code> と <code>.err()</code> で取り出せ、ないほうは <code>.None</code> になります。</p>
 <p><code>??</code> は、理由を捨てます。理由を利用者に見せたいときは <code>catch</code> を使います。</p>
+<h2>Rust に try / catch はあるか</h2>
+<p>ありません。Rust では、回復できる失敗は <code>Result</code> という値で返り、<code>match</code> などで処理します（回復できない失敗は panic です）。<code>?</code> で上に渡す書き方は、Blood と同じです。Rust は動かして試さず、公式の資料で確かめました。</p>
+<div class="scroll"><table><thead><tr><th>したいこと</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>上に渡す</td><td><code>f()?</code></td><td><code>f()?</code></td></tr>
+<tr><td>代わりの値にする</td><td><code>f().unwrap_or(0)</code></td><td><code>f() ?? 0</code></td></tr>
+<tr><td>種類ごとに変える</td><td><code>match f() { Ok(v) =&gt; v, Err(e) =&gt; … }</code></td><td><code>try { f()? } catch { … }</code></td></tr>
+</tbody></table></div>
+<p><b>注：</b>Rust にも <code>try { … }</code> ブロックはありますが、<b>nightly 版だけの実験的な機能</b>です（2026年12月時点。<a href="https://doc.rust-lang.org/nightly/unstable-book/language-features/try-blocks.html">The Unstable Book</a>）。中で <code>?</code> を使え、結果は <code>Result</code> などの値になります。<code>catch</code> は付きません。<code>std::panic::catch_unwind</code> は panic を受け止める関数で、ふつうの失敗の処理に使うことは<a href="https://doc.rust-lang.org/std/panic/fn.catch_unwind.html">公式に勧められていません</a>。</p>
 <h2>一部だけ受け止めて、残りは上へ</h2>
 <pre>@derive(<span class="hl-t">Eq</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Bad</span> { <span class="hl-t">Empty</span>, <span class="hl-t">TooBig</span>(<span class="hl-t">u64</span>) }

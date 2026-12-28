@@ -1,0 +1,190 @@
+/// 「struct・enum・match」の章の、触って試せる図。Shape、Size、area は記事のコードそのまま。
+namespace shapes
+
+@derive(Copy)
+pub struct Size {
+    pub w: u64
+    pub h: u64
+}
+
+pub fn Size.area(s: Size) -> u64 { s.w * s.h }
+
+@derive(Copy)
+pub enum Shape {
+    Empty
+    Square { side: u64 }
+    Rect { size: Size }
+}
+
+pub fn area(s: Shape) -> u64 {
+    match s {
+        .Empty => 0,
+        .Square(side) => side * side,
+        .Rect(size) => size.area(),
+    }
+}
+
+@derive(Copy, Eq) pub enum Kind { Empty, Square, Rect }
+@derive(Copy, Eq) pub enum Msg { Pick(Kind), Side(u64), Wide(u64), High(u64) }
+
+@derive(Copy)
+pub struct State {
+    kind: Kind = .Square
+    side: u64 = 4
+    w: u64 = 2
+    h: u64 = 3
+}
+
+pub fn State.shape(s: State) -> Shape {
+    match s.kind {
+        .Empty => .Empty
+        .Square => .Square(s.side)
+        .Rect => .Rect(Size { w: s.w, h: s.h })
+    }
+}
+
+fn ink() -> ui.Color { ui.Color.from_rgb(0x15202b, 1.0) }
+
+fn tint(k: Kind) -> ui.Color {
+    match k {
+        .Empty => ui.Color.from_rgb(0x5a687a, 1.0)
+        .Square => ui.Color.from_rgb(0x1f5fd0, 1.0)
+        .Rect => ui.Color.from_rgb(0x0b7a5c, 1.0)
+    }
+}
+
+fn mono(size: f32) -> ui.Font { ui.Font.sized(size, ui.FACE_MONO) }
+
+fn pick(mut v: ui.View<Msg>, s: State, k: Kind, label: str) {
+    let on = s.kind == k
+    let white = ui.Color.from_rgb(0xffffff, 1.0)
+    let st = v.style(ui.Style {
+        font: ui.Font.aligned(14.0, ui.FACE_MONO, .Center)
+        radius: 8.0
+        border_w: 1.5
+        border: .Some(tint(k))
+        bg: .Some(if on { tint(k) } else { white })
+        hover_bg: .Some(if on { tint(k) } else { ui.Color.over_srgb(white, tint(k), 0.12) })
+        color: .Some(if on { white } else { tint(k) })
+    })
+    v.button_box(label, label, .Fixed(92.0), .Fixed(36.0), st, .Pick(k))
+}
+
+fn length(mut v: ui.View<Msg>, name: str, n: u64, on_change: |u64| -> Msg) {
+    v.row(name, ui.Box { h: .Fixed(32.0), gap: 10.0, align: .Center }) { mut v =>
+        let t = v.style(ui.Style { font: mono(14.0), color: .Some(ink()) })
+        v.text_box("name", name, .Fixed(38.0), .Hug, t)
+        let spec = ui.kit.SliderSpec { min: 1.0, max: 6.0, step: 1.0, width: 170.0 }
+        ui.kit.slider(mut v, "bar", name, n.to_f32(), spec, .Light) { x => on_change((x + 0.5).to_u64()) }
+        v.text_box("value", "$n", .Fixed(20.0), .Hug, t)
+    }
+}
+
+fn cells(mut v: ui.View<Msg>, s: State) {
+    let (w, h): (u64, u64) = match s.shape() {
+        .Empty => (0, 0)
+        .Square(side) => (side, side)
+        .Rect(size) => (size.w, size.h)
+    }
+    let c = tint(s.kind)
+    let cell = v.style(ui.Style {
+        bg: .Some(ui.Color.over_srgb(ui.Color.from_rgb(0xffffff, 1.0), c, 0.22))
+        border_w: 1.0
+        border: .Some(c)
+    })
+    v.col("cells", ui.Box { h: .Fixed(174.0) }) { mut v =>
+        for y in 0..h {
+            v.row_ix(y, ui.Box { h: .Fixed(29.0) }) { mut v =>
+                for x in 0..w {
+                    v.stack_ix(x, ui.Box { w: .Fixed(29.0), h: .Fixed(29.0), style: cell }) { mut _v => }
+                }
+            }
+        }
+    }
+}
+
+fn arm(mut v: ui.View<Msg>, key: str, s: State, k: Kind, code: str) {
+    let on = s.kind == k
+    let line = v.style(ui.Style {
+        pad: ui.Insets.xy(8.0, 4.0)
+        radius: 5.0
+        bg: .Some(if on { ui.Color.over_srgb(ui.Color.from_rgb(0xffffff, 1.0), tint(k), 0.16) } else { ui.Color.clear() })
+    })
+    let st = v.style(ui.Style { font: mono(13.0), color: .Some(if on { tint(k) } else { ui.Color.from_rgb(0x5a687a, 1.0) }) })
+    v.row(key, ui.Box { style: line }) { mut v => v.text_box("code", code, .Fill, .Hug, st) }
+}
+
+fn left(mut v: ui.View<Msg>, s: State) {
+    v.row("pick", ui.Box { gap: 8.0 }) { mut v =>
+        pick(mut v, s, .Empty, ".Empty")
+        pick(mut v, s, .Square, ".Square")
+        pick(mut v, s, .Rect, ".Rect")
+    }
+    v.col("lengths", ui.Box { h: .Fixed(68.0), gap: 4.0 }) { mut v =>
+        match s.kind {
+            .Empty => {}
+            .Square => length(mut v, "side", s.side) { n => .Side(n) }
+            .Rect => {
+                length(mut v, "w", s.w) { n => .Wide(n) }
+                length(mut v, "h", s.h) { n => .High(n) }
+            }
+        }
+    }
+    cells(mut v, s)
+}
+
+// Web 版は文字の幅が近似なので、幅を文字に合わせる（Hug）と末尾が切れる。Fill で広く取る
+fn right(mut v: ui.View<Msg>, s: State) {
+    let code = v.style(ui.Style { font: mono(13.0), color: .Some(ink()) })
+    let call = match s.shape() {
+        .Empty => "area(.Empty)"
+        .Square(side) => "area(.Square($side))"
+        .Rect(size) => "area(.Rect(Size { w: ${size.w}, h: ${size.h} }))"
+    }
+    v.text_box("call", call, .Fill, .Hug, code)
+    v.col("arms", ui.Box { gap: 2.0 }) { mut v =>
+        v.text_box("open", "match s {", .Fill, .Hug, code)
+        arm(mut v, "empty", s, .Empty, "  .Empty        => 0,")
+        arm(mut v, "square", s, .Square, "  .Square(side) => side * side,")
+        arm(mut v, "rect", s, .Rect, "  .Rect(size)   => size.area(),")
+        v.text_box("close", "}", .Fill, .Hug, code)
+    }
+    let sum = match s.shape() {
+        .Empty => ""
+        .Square(side) => "$side * $side = "
+        .Rect(size) => "${size.w} * ${size.h} = "
+    }
+    let big = v.style(ui.Style { font: mono(26.0), color: .Some(tint(s.kind)) })
+    v.text_box("result", "$sum${area(s.shape())}", .Fill, .Hug, big)
+}
+
+pub fn draw(s: State, mut v: ui.View<Msg>) {
+    let page = v.style(ui.Style { bg: .Some(ui.Color.from_rgb(0xffffff, 1.0)), pad: ui.Insets.all(16.0) })
+    if v.width() >= 640.0 {
+        v.row("root", ui.Box { h: .Fill, gap: 28.0, style: page }) { mut v =>
+            v.col("left", ui.Box { w: .Fixed(300.0), gap: 12.0 }) { mut v => left(mut v, s) }
+            v.col("right", ui.Box { gap: 16.0 }) { mut v => right(mut v, s) }
+        }
+    } else {
+        v.col("root", ui.Box { h: .Fill, gap: 12.0, style: page }) { mut v =>
+            left(mut v, s)
+            right(mut v, s)
+        }
+    }
+}
+
+pub fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match msg {
+        .Pick(k) => s.kind = k
+        .Side(n) => s.side = n
+        .Wide(n) => s.w = n
+        .High(n) => s.h = n
+    }
+    move cmds
+}
+
+test "図に出る答えは area の答え" {
+    assert area(State {}.shape()) == 16
+    assert area(State { kind: .Rect }.shape()) == 6
+    assert area(State { kind: .Empty }.shape()) == 0
+}

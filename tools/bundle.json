@@ -188,7 +188,7 @@
     {
       "id": "when",
       "group": "早見表",
-      "label": "いつ分かるか、コマンド",
+      "label": "いつ、どのコマンドで分かるか",
       "desc": "動かす前に分かる間違いと、test・check・lint の違い",
       "file": "../blood-when.html"
     },

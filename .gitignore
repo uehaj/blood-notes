@@ -10,6 +10,9 @@
 !/blood-tutorial.md
 !/lock-statechart.html
 !/tools/
+!/LICENSE
+!/demo/
+/demo/shapes/.blood/
 !/docs/
 !/lock/
 /lock/.blood/

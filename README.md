@@ -13,11 +13,20 @@ python3 -m venv .venv
 .venv/bin/python tools/build.py
 ```
 
-全ページと検索が入った `blood-all.html` ができます。ブラウザで開くだけで読めます。サーバーは要りません。
+全ページと検索が入った `blood-all.html` ができます。ブラウザで開くだけで読めます。サーバーは要りません（「struct・enum・match」の触れる図だけは、公開先から読み込むので通信が要ります）。
 
 ## 公開
 
 同じものが `docs/index.html` にもできます。GitHub の Settings → Pages で、`main` ブランチの `/docs` を選ぶと、ウェブで公開されます。直したらビルドして、`docs/` も一緒にコミットします。
+
+## 触れる図（wasm）
+
+「struct・enum・match」の図は、`demo/shapes/` の Blood のコードを wasm にしたものです。直したら `sh demo/build.sh` で `docs/demo/shapes/` を作り直します。wasm をビルドしてデバッグ用の関数名を取り除き、`demo/shapes/web/` のファイル（Blood v0.0.23 の JavaScript と WGSL、`index.html`、ライセンス表示）を写します。Blood 0.0.23 と `wasm-ld`（`BLOOD_WASM_LD` で場所を指定）が要ります。
+記事は公開先の図を読み込むので、手元の変更は公開するまで記事に出ません。
+
+## ライセンス
+
+コードは MIT License です。記事の文章、図、画像は対象外です。範囲と、Blood に由来する部分は [LICENSE](LICENSE) にあります。
 
 ## 直すとき
 
@@ -34,5 +43,6 @@ python3 -m venv .venv
 | `tools/build.py` | まとめて1枚にする |
 | `tools/home.py` | 目次の絵と読む順番 |
 | `tools/search.js` | 検索 |
+| `demo/` | 触れる図のコード |
 | `docs/` | GitHub Pages で公開するもの。ビルドで作られる |
 | `lock/` | 鍵のモデル。「鍵のステートチャート」のもとになったコード。`cd lock && blood run` で動く |

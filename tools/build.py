@@ -34,6 +34,9 @@ def each(m):
         a, z = d.index("<main>") + 6, d.index("</main>")
         d = d[:a] + home(mani["title"], mani["subtitle"], pages, (HERE / "disclaimer.html").read_text(encoding="utf-8")) + d[z:]
     else:
+        name = next(p["label"] for p in pages if p["id"] == pid)
+        h1 = re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", d, re.S)[1])
+        assert html.unescape(h1).startswith(name), f"本文の題「{h1}」が、サイドバーの「{name}」で始まっていない: {pid}"
         found = []
 
         def head(h):

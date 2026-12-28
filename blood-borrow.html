@@ -53,15 +53,17 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 
 <h2>やりたいこと</h2>
 <p>一覧から1つ取り出して見ながら、その一覧に新しい値を足そうとします。すると、エラーになることがあります。理由と直し方が分かるようにします。</p>
-<h2>値には、持ち主が1人いる</h2>
+<h2>値には、持ち主の変数が1つある</h2>
 <div class="scroll"><table><thead><tr><th>言葉</th><th>意味</th></tr></thead><tbody>
-<tr><td>持ち主（owner）</td><td>値を片付ける役目の変数。1人だけ</td></tr>
+<tr><td>持ち主（owner）</td><td>値を片付ける役目の<b>変数</b>。1つの値に1つだけ</td></tr>
 <tr><td>借りる（borrow）</td><td>持ち主のまま、見せてもらう。何も書かないとこれ</td></tr>
 <tr><td>借りて書き換える</td><td><code>mut</code>。中身を変えてもらう</td></tr>
 <tr><td>あげる（move）</td><td><code>move</code>。持ち主が移り、元の変数は使えなくなる</td></tr>
 <tr><td>ビュー（view）</td><td>借りている値そのもの。一部だけを指すこともある</td></tr>
 </tbody></table></div>
-<p>持ち主を1人に決めて、片付けや受け渡しを管理するしくみを<b>所有権</b>（ownership）と呼びます。借りるときの規則は1つです。読む人は何人いてもよいが、書き換える人がいるなら1人だけです。</p>
+<p><b>ここでいう持ち主は、人でも関数でもなく「変数」です。</b><code>let a = "hi"</code> と書けば、<code>"hi"</code> の持ち主は変数 <code>a</code> です。<code>let b = move a</code> と書くと、持ち主は変数 <code>b</code> に替わります。<code>move</code> の引数で受け取ったときは、その引数が持ち主になります。Vec の要素や構造体のフィールドは、それを入れている値の一部なので、たどると1つの変数に行き着きます。</p>
+<p>これは、ふつうの値についての見方です。関数が返したばかりの値は、受け取った変数が持ち主になります。<code>Shared&lt;T&gt;</code> は、1つの値を複数の持ち手で共有するための型で、この規則の例外です。公式の説明は、持ち主（Owner）を「frees」（解放するもの）と書いていて、変数とは書いていません。</p>
+<p>このように持ち主の変数を1つに決めて、片付けや受け渡しを管理するしくみを<b>所有権</b>（ownership）と呼びます。借りるときの規則は1つです。読むための借用はいくつあってもよいが、書き換えるための借用は、ほかの借用がないときに1つだけです。</p>
 <p>変数に入れる <code>let w = v</code> には例外があります。<code>Vec</code> で試すと、後で <code>w</code> を書き換えた場合は、<code>move</code> と書かなくても持ち主が <code>w</code> に移りました。数のような <code>Copy</code> の型なら複製され、両方使えます（「<a href="blood-vs-rust-args.html">Rust とのちがい</a>」の3）。</p>
 <h2>渡し方は3通り</h2>
 <pre><span class="hl-k">fn</span> <span class="hl-f">read</span>(s: <span class="hl-t">str</span>) -&gt; <span class="hl-t">u64</span> { s.len() }

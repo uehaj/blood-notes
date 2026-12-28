@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>図解 Blood の struct・enum・match</title>
+<title>struct・enum・match：3種類の図形の面積を求める</title>
 <style>
 :root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;
 --empty:#6b7889;--square:#1f5fd0;--rect:#0b7a5c;--empty-bg:#e6eaef;--square-bg:#dde8fc;--rect-bg:#d7f0e7;--err:#b3261e}
@@ -31,21 +31,8 @@ pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8
 svg{display:block;max-width:100%}
 svg text{fill:var(--ink);font:600 13px ui-monospace,Menlo,monospace}
 .cell{fill:var(--b);stroke:var(--c);stroke-width:1.5}
-/* 操作パネル */
-.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-button{font:600 1rem ui-monospace,Menlo,monospace;color:var(--c);background:var(--panel);border:2px solid var(--c);border-radius:8px;padding:8px 16px;cursor:pointer}
-button[aria-pressed=true]{background:var(--c);color:var(--panel)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--square);outline-offset:3px}
-.sliders{min-height:76px}
-.sliders label{display:grid;grid-template-columns:3.5em 1fr 1.5em;gap:10px;align-items:center;font-family:ui-monospace,Menlo,monospace}
-input{width:100%;accent-color:var(--c)}
-#draw{height:210px;display:grid;place-items:center}
-.step{font-size:.86rem;color:var(--sub);margin:14px 0 4px}
-.step:first-child{margin-top:0}
-.arms{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 0;overflow-x:auto}
-.arms div{font-family:ui-monospace,Menlo,monospace;font-size:.9rem;padding:4px 14px;white-space:pre;color:var(--sub);border-left:5px solid transparent;min-width:max-content}
-.arms .on{background:var(--b);color:var(--ink);border-left-color:var(--c);font-weight:700}
-.out{font-size:1.5rem;font-weight:700;color:var(--c);font-family:ui-monospace,Menlo,monospace}
+.demo{display:block;width:100%;height:332px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;background:#fff}
+@media(max-width:683px){.demo{height:562px}}
 .or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--sub);font-size:.95rem}
 .nest{border:2px solid var(--rect);border-radius:10px;padding:12px;margin-top:10px}
 .nest .in{border:2px dashed var(--rect);border-radius:8px;padding:8px 12px;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
@@ -64,7 +51,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
 </head>
 <body>
 <main>
-<h1>3種類の図形の面積を、1つの関数で求める</h1>
+<h1>struct・enum・match：3種類の図形の面積を求める</h1>
 <p class="lead">「図形なし」「正方形」「長方形」の3種類を、どれも<b>図形という1つの型の値</b>として扱います。その値を関数に渡すと、種類に合った計算で面積が返るようにします。</p>
 
 <h2>やりたいこと</h2>
@@ -72,17 +59,27 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
 <div class="three">
   <div class="card e"><h3 class="tag">図形なし</h3><div data-draw="0,0"></div><p>要る数はない。面積は 0。</p><p>値：<code>.Empty</code></p></div>
   <div class="card s"><h3 class="tag">正方形</h3><div data-draw="4,4"></div><p>一辺の長さが要る。面積は 一辺 × 一辺。</p><p>値：<code>.Square(4)</code></p></div>
-  <div class="card r"><h3 class="tag">長方形</h3><div data-draw="2,3"></div><p>幅と高さが要る。面積は 幅 × 高さ。</p><p>値：<code>.Rect(Size { w: 2, h: 3 })</code></p></div>
+  <div class="card r"><h3 class="tag">長方形</h3><div data-draw="2,3"></div><p>幅と高さが要る。面積は 幅 × 高さ。</p><p>値：<code>.Rect(Size { w: 2, h: 3 })</code></p><p><code>Size</code> は、幅 <code>w</code> と高さ <code>h</code> を1つにまとめる型です。Blood に元からある型ではなく、この下で自分で作ります。</p></div>
 </div>
-<p style="margin-top:20px">そこで、2つのものを書きます。1つ目は「図形とは、この3つのどれか」という型、2つ目は「図形を受け取り、種類を見分けて面積を返す」関数です。</p>
+<p style="margin-top:20px">そこで、「図形とは、この3つのどれか」という型 <code>Shape</code> と、「図形を受け取り、種類を見分けて面積を返す」関数 <code>area</code> を書きます。その前に、長方形の幅と高さをまとめる型 <code>Size</code> を作ります。</p>
 <div class="two">
 <pre>@derive(<span class="hl-t">Copy</span>)
+<span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Size</span> {
+    <span class="hl-k">pub</span> w: <span class="hl-t">u64</span>
+    <span class="hl-k">pub</span> h: <span class="hl-t">u64</span>
+}
+
+@derive(<span class="hl-t">Copy</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Shape</span> {
     <span class="hl-t">Empty</span>
     <span class="hl-t">Square</span> { side: <span class="hl-t">u64</span> }
     <span class="hl-t">Rect</span> { size: <span class="hl-t">Size</span> }
 }</pre>
-<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">area</span>(s: <span class="hl-t">Shape</span>) -&gt; <span class="hl-t">u64</span> {
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Size</span>.area(s: <span class="hl-t">Size</span>) -&gt; <span class="hl-t">u64</span> {
+    s.w * s.h
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">area</span>(s: <span class="hl-t">Shape</span>) -&gt; <span class="hl-t">u64</span> {
     <span class="hl-k">match</span> s {
         .<span class="hl-t">Empty</span> =&gt; <span class="hl-n">0</span>,
         .<span class="hl-t">Square</span>(side) =&gt; side * side,
@@ -90,30 +87,16 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
     }
 }</pre>
 </div>
+<p style="margin-top:14px">左の <code>Rect { size: Size }</code> は、「長方形は、<code>Size</code> の値を <code>size</code> という名前で1つ持つ」という意味です。大文字の <code>Size</code> が型の名前、小文字の <code>size</code> が中身の名前です。</p>
 <p style="margin-top:14px">これで、渡す側はどの図形でも <code>area(図形)</code> と書くだけで済みます。</p>
 
 <h2>動かして確かめる</h2>
 <p>種類を選んで長さを変えると、渡す値と、使われる計算が変わります。面積は塗られたマスの数と一致します。</p>
-<div class="panel two" id="lab">
-  <div>
-    <div class="pick" role="group" aria-label="図形を選ぶ">
-      <button class="e" data-k="e">.Empty</button><button class="s" data-k="s">.Square</button><button class="r" data-k="r">.Rect</button>
-    </div>
-    <div class="sliders" id="sliders"></div>
-    <div id="draw"></div>
-  </div>
-  <div aria-live="polite">
-    <div class="step">渡す値</div>
-    <pre id="call"></pre>
-    <div class="step">一致した行だけが動く</div>
-    <div class="arms"><div>match s {</div><div data-a="e" class="e">    .Empty        =&gt; 0,</div><div data-a="s" class="s">    .Square(side) =&gt; side * side,</div><div data-a="r" class="r">    .Rect(size)   =&gt; size.area(),</div><div>}</div></div>
-    <div class="step">計算と結果</div>
-    <div class="out" id="out"></div>
-  </div>
-</div>
+<iframe class="demo" src="https://uehaj.github.io/blood-notes/demo/shapes/" title="図形を選び、長さを変えて面積を見る" loading="lazy"></iframe>
+<p class="lead">この図も Blood で書き、wasm にしてブラウザで動かしています。「=」の右の面積は、上に載せた <code>area</code> が計算した値です（<a href="https://github.com/uehaj/blood-notes/blob/main/demo/shapes/main.blood">全コード</a>）。通信が要り、約1.6MB（圧縮して送られる場合は約0.6MB）を読み込みます。画面読み上げでは結果が読まれません。同じ内容は、下の「match は、種類を見分けて中身を取り出す」の表にあります。作り方は「<a href="blood-ui-public.html">pkg/ui の解説</a>」にあります。</p>
 
 <h2>enum は「どれか1つ」、struct は「全部まとめて」</h2>
-<p><code>Shape</code> の値は、いつでも3つのうちの1つです（enum）。一方、長方形に要る幅と高さは、いつも両方そろっている必要があります（struct）。</p>
+<p><code>Shape</code> の値は、いつでも3つのうちの1つです（enum）。<b>Blood の enum は ADT（代数的データ型）</b>です。その中の「どれか1つ」の側（直和型）で、選択肢ごとに違う値を持てます。一方、長方形に要る幅と高さは、いつも両方そろっている必要があります（struct）。最初のコードの <code>Size</code> が、その struct です。</p>
 <div class="two">
 <pre>@derive(<span class="hl-t">Copy</span>)
 <span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Size</span> {
@@ -128,8 +111,8 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
 </div>
 </div>
 
-<div class="panel" style="margin-top:20px"><h3>コラム：enum は ADT（代数的データ型）？</h3>
-<p>はい。<b>ADT</b>（algebraic data type、代数的データ型）は、「どれか1つ」と「全部まとめて」を組み合わせて作る型のことです。</p>
+<div class="panel" style="margin-top:20px"><h3>コラム：Blood の enum と struct は ADT（代数的データ型）</h3>
+<p><b>ADT</b>（algebraic data type、代数的データ型）は、「どれか1つ」と「全部まとめて」を組み合わせて作る型のことです。</p>
 <div class="scroll"><table><tr><th>Blood</th><th>理論での呼び名</th><th>値の種類の数</th></tr>
 <tr><td><code>enum</code></td><td>直和型（sum type）</td><td>足し算。2通りか3通りなら、2 + 3 で5通り</td></tr>
 <tr><td><code>struct</code>、タプル</td><td>直積型（product type）</td><td>掛け算。2通りと3通りなら、2 × 3 で6通り</td></tr></table></div>
@@ -193,23 +176,6 @@ function grid(w,h,u){
   return s+'<text x="'+(w*u/2+2)+'" y="'+(h*u+19)+'" text-anchor="middle">'+w+'</text><text x="'+(w*u+12)+'" y="'+(h*u/2+7)+'">'+h+'</text></svg>';
 }
 document.querySelectorAll('[data-draw]').forEach(function(d){var p=d.dataset.draw.split(',');d.innerHTML=grid(+p[0],+p[1],22)});
-var st={k:'s',side:4,w:2,h:3},$=function(i){return document.getElementById(i)};
-function sliders(){
-  var n={e:[],s:['side'],r:['w','h']}[st.k];
-  $('sliders').className='sliders '+st.k;
-  $('sliders').innerHTML=n.length?n.map(function(v){return '<label>'+v+'<input type="range" min="1" max="6" value="'+st[v]+'" data-v="'+v+'"><output>'+st[v]+'</output></label>'}).join(''):'<p class="lead">Empty はデータを持たないので、動かす値がありません。</p>';
-}
-function draw(){
-  var k=st.k,w=k=='s'?st.side:k=='r'?st.w:0,h=k=='s'?st.side:k=='r'?st.h:0;
-  document.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k==k)});
-  document.querySelectorAll('[data-a]').forEach(function(a){a.classList.toggle('on',a.dataset.a==k)});
-  $('draw').className=k;$('draw').innerHTML=grid(w,h,28);
-  $('call').textContent=k=='e'?'area(.Empty)':k=='s'?'area(.Square('+w+'))':'area(.Rect(Size { w: '+w+', h: '+h+' }))';
-  $('out').className='out '+k;$('out').textContent=k=='e'?'0':w+' × '+h+' = '+w*h;
-}
-document.querySelector('.pick').onclick=function(e){if(e.target.dataset.k){st.k=e.target.dataset.k;sliders();draw()}};
-$('sliders').oninput=function(e){st[e.target.dataset.v]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;draw()};
-sliders();draw();
 </script>
 </body>
 </html>
