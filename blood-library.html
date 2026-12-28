@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ライブラリの早見表</title>
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+</style></head>
+<body><main>
+<h1>ライブラリの早見表</h1>
+<p class="sub">付属の標準ライブラリと、公式パッケージをざっと並べます。Blood 0.0.23 の付属資料をもとにしています。</p>
+
+<p>足し方と、許可のしくみは「<a href="blood-packages.html">外部パッケージ</a>」にあります。</p>
+<h2>やりたいこと</h2>
+<p>何かを作るとき、自分で書く前に「もうあるか」を確かめます。Blood に付いてくるライブラリは2種類あります。</p>
+<div class="scroll"><table><thead><tr><th></th><th>標準ライブラリ</th><th>公式パッケージ</th></tr></thead><tbody>
+<tr><td>名前</td><td><code>std.…</code></td><td><code>csv</code>、<code>http</code> など</td></tr>
+<tr><td>使い方</td><td>そのまま使える</td><td><code>blood pkg add csv</code> で足す</td></tr>
+<tr><td>中身を見る</td><td><code>blood map --sig 'std.text.*'</code></td><td><code>blood map 'csv.*' --docs</code></td></tr>
+</tbody></table></div>
+
+<h2>標準ライブラリ</h2>
+<div class="scroll"><table><thead><tr><th>したいこと</th><th>場所</th></tr></thead><tbody>
+<tr><td>まとめて入れる</td><td><code>Vec</code>、<code>Map</code>、<code>Set</code>（「<a href="blood-containers.html">Vec・Map・Set</a>」）</td></tr>
+<tr><td>文字列</td><td><code>str</code>、<code>std.text</code></td></tr>
+<tr><td>バイト</td><td><code>std.bytes</code></td></tr>
+<tr><td>数の変換、最小と最大</td><td><code>std.num</code></td></tr>
+<tr><td>ファイル、画面、環境変数、別のプログラム</td><td><code>std.sys</code></td></tr>
+<tr><td>時刻</td><td><code>std.time</code>、<code>std.sys.Clock</code></td></tr>
+<tr><td>ファイルの場所の計算</td><td><code>std.path</code></td></tr>
+<tr><td>JSON</td><td><code>std.json</code></td></tr>
+<tr><td>コマンドの引数</td><td><code>cli</code>（標準に付属。<code>cli.Command</code> のように <code>std.</code> なしで書く）</td></tr>
+<tr><td>同時に進める</td><td><code>std.tasks</code>、<code>std.sync</code>（「<a href="blood-concurrency.html">並行処理とチャンネル</a>」）</td></tr>
+<tr><td>圧縮（Gzip、Zstandard）</td><td><code>std.compress</code></td></tr>
+<tr><td>URL</td><td><code>std.url</code></td></tr>
+<tr><td>テストの道具</td><td><code>std.test</code>、<code>std.sys.MemFs</code>（「<a href="blood-testing.html">テストの書き方と技法</a>」）</td></tr>
+</tbody></table></div>
+
+<h2>公式パッケージ</h2>
+<div class="scroll"><table><thead><tr><th>分野</th><th>主なもの</th></tr></thead><tbody>
+<tr><td>データの形式</td><td><code>csv</code>、<code>toml</code>、<code>yaml</code>*、<code>xml</code>、<code>md</code>（Markdown）、<code>pdf</code>、<code>proto</code>、<code>parquet</code>*</td></tr>
+<tr><td>圧縮、書庫</td><td><code>zip</code>、<code>tar</code>、<code>brotli</code>（展開だけ）、<code>xz</code>*</td></tr>
+<tr><td>データベース</td><td><code>sql</code>、<code>bsqlite</code>（SQLite のファイル）、<code>pg</code>（PostgreSQL）、<code>redis</code>*、<code>kv</code></td></tr>
+<tr><td>通信</td><td><code>http</code>、<code>http.tls</code>、<code>grpc</code>、<code>jsonrpc</code>*、<code>mcp</code>*</td></tr>
+<tr><td>文章と検索</td><td><code>regex</code>（正規表現）、<code>diff</code>、<code>fuzzy</code>、<code>tree_sitter</code></td></tr>
+<tr><td>数と計算</td><td><code>math</code>、<code>decimal</code>*（お金の計算）、<code>uint</code>*、<code>graph</code>*</td></tr>
+<tr><td>画面</td><td><code>ui</code>（窓アプリ。「<a href="blood-ui-public.html">pkg/ui の解説</a>」）、<code>tui</code>（端末）</td></tr>
+<tr><td>画像、音、動き</td><td><code>image</code>、<code>svg</code>、<code>color</code>、<code>audio</code>、<code>motion</code></td></tr>
+<tr><td>確かめる、記録する</td><td><code>verify</code>（「<a href="lock-statechart.html">鍵のステートチャート</a>」）、<code>log</code>、<code>metrics</code>*、<code>otel</code>*</td></tr>
+<tr><td>ファイルの管理</td><td><code>walk</code>（フォルダーをたどる）、<code>watch</code>（変化を見張る）、<code>git</code>*</td></tr>
+</tbody></table></div>
+<p>* は、資料に early（試された量が少ない）とあるものです。一覧は抜粋で、全部は <code>blood guide packages</code> で見られます。</p>
+<p><b>暗号と TLS は、本番で使わないように書かれています。</b><code>std.crypto</code>、<code>tls</code>、<code>jwt</code> などが対象です。<code>http.tls</code> も <code>tls</code> の上に作られています。</p>
+
+<h2>足し方</h2>
+<pre>$ blood pkg add csv                         # 公式パッケージ
+$ blood pkg add github:owner/repo@v1.0.0    # GitHub にあるもの</pre>
+<p>Rust の crates.io や npm のような、中央の登録所はありません。公開するときは、Git に置いてタグを付けます。</p>
+<p>通信やファイルを使うパッケージには、<code>caps</code> で許す範囲を書きます（「<a href="blood-effects.html">型付きエフェクト</a>」）。</p>
+
+<h2>確かめていないこと</h2>
+<p>このノートで実際に使ったパッケージは、<code>ui</code>、<code>verify</code>、<code>mermaid</code>、<code>csv</code> だけです。ほかは資料の説明を写したもので、出来や速さは分かりません。</p>
+</main></body></html>

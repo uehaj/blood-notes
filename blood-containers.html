@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>コンテナ型：値をまとめて入れる</title>
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
+<body><main>
+<h1>コンテナ型：値をまとめて入れる</h1>
+<p class="sub">Vec、Map、Set を中心に、入れ物の選び方を見ます。Blood 0.0.23 で試しました。</p>
+
+<h2>やりたいこと</h2>
+<p>値が何個もあるとき、どの入れ物に入れるかを決めます。選び方は、<b>後でどう取り出すか</b>で決まります。</p>
+<div class="scroll"><table><thead><tr><th>取り出し方</th><th>入れ物</th><th>例</th></tr></thead><tbody>
+<tr><td>順番に、番号で</td><td><code>Vec</code></td><td>買い物の一覧</td></tr>
+<tr><td>名前（キー）で</td><td><code>Map</code></td><td>商品ごとの在庫</td></tr>
+<tr><td>「あるかどうか」だけ</td><td><code>Set</code></td><td>もう見た地名</td></tr>
+</tbody></table></div>
+<p>この3つは、<code>std.</code> を付けずに使えます。</p>
+
+<h2>Vec：並べて入れる</h2>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">並びを扱う</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> xs: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = [<span class="hl-n">3</span>, <span class="hl-n">1</span>, <span class="hl-n">2</span>]
+    xs.push(<span class="hl-n">5</span>)
+    xs.sort()
+    <span class="hl-k">assert</span> xs[<span class="hl-n">0</span>] == <span class="hl-n">1</span>
+    <span class="hl-k">assert</span> xs.len() == <span class="hl-n">4</span>
+    <span class="hl-k">assert</span> (xs.get(<span class="hl-n">9</span>) ?? <span class="hl-n">0</span>) == <span class="hl-n">0</span>
+    <span class="hl-k">let</span> last = xs.pop() ?? <span class="hl-n">0</span>
+    <span class="hl-k">assert</span> last == <span class="hl-n">5</span>
+}</pre>
+<div class="scroll"><table><thead><tr><th>取り出し方</th><th>なかったとき</th></tr></thead><tbody>
+<tr><td><code>xs[9]</code></td><td>停止する（<code>bounds_check</code>）</td></tr>
+<tr><td><code>xs.get(9)?</code></td><td>失敗 <code>NotFound</code> を上に伝える</td></tr>
+<tr><td><code>xs.get(9) ?? 0</code></td><td>代わりの値を使う</td></tr>
+<tr><td><code>xs.get_view(9)</code></td><td><code>.None</code> になる。あれば、複製せずに借りる</td></tr>
+</tbody></table></div>
+
+<h2>Map：名前で引く</h2>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">在庫を引く</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> stock: <span class="hl-t">Map</span>&lt;<span class="hl-t">str</span>, <span class="hl-t">u64</span>&gt; = <span class="hl-t">Map</span>.new()
+    stock.insert(<span class="hl-s">"</span><span class="hl-s">りんご</span><span class="hl-s">"</span>, <span class="hl-n">3</span>)
+    stock.insert(<span class="hl-s">"</span><span class="hl-s">みかん</span><span class="hl-s">"</span>, <span class="hl-n">5</span>)
+    <span class="hl-k">assert</span> (stock.get(<span class="hl-s">"</span><span class="hl-s">りんご</span><span class="hl-s">"</span>) ?? <span class="hl-n">0</span>) == <span class="hl-n">3</span>
+    <span class="hl-k">assert</span> (stock.get(<span class="hl-s">"</span><span class="hl-s">ぶどう</span><span class="hl-s">"</span>) ?? <span class="hl-n">0</span>) == <span class="hl-n">0</span>
+    <span class="hl-k">assert</span> stock.contains(<span class="hl-s">"</span><span class="hl-s">みかん</span><span class="hl-s">"</span>)
+}</pre>
+<p>自作の型をキーにするには、<code>Eq</code> と <code>Hash</code> が要ります。<code>@derive(Eq, Hash)</code> で付けるのが簡単です。付けないとエラーになりました。</p>
+<p><b>入れた順番は、消すと変わります。</b>a、b、c と入れて a を消すと、残りは c、b の順でした。順番を保ちたいときは、<code>remove</code> の代わりに <code>shift_remove</code> で消します。いつも保つなら <code>std.OrderedMap</code> もあります。</p>
+<p>利用者が決めたキーを入れるときは、資料は <code>std.SecureMap</code> を勧めています。ふつうの <code>Map</code> は、わざと遅くなるキーを大量に送られる攻撃に弱いためです。</p>
+
+<h2>Set：重なりをなくす</h2>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">重なりをなくす</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> seen: <span class="hl-t">Set</span>&lt;<span class="hl-t">str</span>&gt; = <span class="hl-t">Set</span>.new()
+    <span class="hl-k">assert</span> seen.insert(<span class="hl-s">"</span><span class="hl-s">東京</span><span class="hl-s">"</span>)
+    <span class="hl-k">assert</span> !seen.insert(<span class="hl-s">"</span><span class="hl-s">東京</span><span class="hl-s">"</span>)
+    <span class="hl-k">assert</span> seen.len() == <span class="hl-n">1</span>
+}</pre>
+<p><code>insert</code> は、新しく入れば <code>true</code>、もうあれば <code>false</code> を返します。</p>
+
+<h2>まとめて加工する</h2>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">偶数だけ10倍して合計</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = [<span class="hl-n">1</span>, <span class="hl-n">2</span>, <span class="hl-n">3</span>, <span class="hl-n">4</span>]
+    <span class="hl-k">let</span> even = v.filter { x =&gt; x % <span class="hl-n">2</span> == <span class="hl-n">0</span> }
+    <span class="hl-k">let</span> big = even.map { x =&gt; x * <span class="hl-n">10</span> }
+    <span class="hl-k">let</span> sum = big.fold(<span class="hl-n">0</span>) { acc, x =&gt; acc + x }
+    <span class="hl-k">assert</span> sum == <span class="hl-n">60</span>
+}</pre>
+<div class="scroll"><table><thead><tr><th>関数</th><th>すること</th></tr></thead><tbody>
+<tr><td><code>filter</code></td><td>条件に合うものだけ残す</td></tr>
+<tr><td><code>map</code></td><td>1つずつ変える</td></tr>
+<tr><td><code>fold</code></td><td>1つの値にまとめる</td></tr>
+<tr><td><code>any</code>、<code>all</code></td><td>1つでも合うか、全部合うか</td></tr>
+<tr><td><code>find_index</code></td><td>最初に合うものの番号</td></tr>
+<tr><td><code>sort</code>、<code>sort_by</code></td><td>並べ替える。元の <code>Vec</code> が変わる</td></tr>
+<tr><td><code>retain</code></td><td>条件に合わないものを、元の <code>Vec</code> から消す</td></tr>
+</tbody></table></div>
+<p>渡している <code>{ x =&gt; … }</code> は、「<a href="blood-closures.html">クロージャ</a>」にあります。<code>filter</code> と <code>map</code> は、そのつど新しい <code>Vec</code> を作ります。</p>
+
+<h2>関数の引数は <code>[T]</code> にする</h2>
+<p><code>[u64]</code> は、並びを<b>借りて見る</b>型です（スライス、slice）。これで受け取ると、<code>Vec</code>、長さの決まった配列、その一部のどれでも渡せます。</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">total</span>(xs: [<span class="hl-t">u64</span>]) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">let</span> sum: <span class="hl-t">u64</span> = <span class="hl-n">0</span>
+    <span class="hl-k">for</span> x <span class="hl-k">in</span> xs { sum += x }
+    sum
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">どちらも渡せる</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = [<span class="hl-n">1</span>, <span class="hl-n">2</span>, <span class="hl-n">3</span>]
+    <span class="hl-k">let</span> a: [<span class="hl-t">u64</span>; <span class="hl-n">2</span>] = [<span class="hl-n">4</span>, <span class="hl-n">5</span>]
+    <span class="hl-k">assert</span> total(v) == <span class="hl-n">6</span>
+    <span class="hl-k">assert</span> total(a) == <span class="hl-n">9</span>
+    <span class="hl-k">assert</span> total(v[<span class="hl-n">0</span>..<span class="hl-n">2</span>]) == <span class="hl-n">3</span>
+}</pre>
+
+<h2>回している間は、足したり消したりできない</h2>
+<pre><span class="hl-k">for</span> x <span class="hl-k">in</span> v { v.push(x) }</pre>
+<pre class="err gap">aliased_loop_source: cannot mutate `v` <span class="hl-k">while</span> iterating over it</pre>
+<p>Java の <code>ArrayList</code> で同じことをすると、多くの場合、動かしたときに例外になります。Blood ではコンパイルエラーになります。</p>
+
+<h2>ほかの入れ物</h2>
+<div class="scroll"><table><thead><tr><th>名前</th><th>使うとき</th></tr></thead><tbody>
+<tr><td><code>[u64; 3]</code></td><td>個数が決まっている</td></tr>
+<tr><td><code>(str, u64)</code></td><td>違う型を2、3個だけ組にする。<code>p.0</code>、<code>p.1</code> で取り出す</td></tr>
+<tr><td><code>std.VecDeque</code></td><td>前からも後ろからも出し入れする</td></tr>
+<tr><td><code>std.BinaryHeap</code></td><td>いつも一番大きいものを取り出す</td></tr>
+<tr><td><code>std.BTreeMap</code>、<code>std.BTreeSet</code></td><td>キーの順に並べておく</td></tr>
+<tr><td><code>std.OrderedMap</code></td><td>入れた順を保つ</td></tr>
+<tr><td><code>std.Box</code></td><td>値を1つ、別の場所に置く</td></tr>
+<tr><td><code>std.bytes.Bytes</code></td><td>バイトを組み立てる</td></tr>
+<tr><td><code>std.BitSet</code></td><td>番号の集まりを小さく持つ</td></tr>
+</tbody></table></div>
+<p><code>BTreeSet</code>、<code>Bytes</code>、<code>BitSet</code> は、資料で見ただけで動かしていません。複数のタスクで共有する入れ物は「<a href="blood-concurrency.html">並行処理とチャンネル</a>」にあります。</p>
+</main></body></html>

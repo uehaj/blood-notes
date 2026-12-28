@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""blood-all.html を作る。使い方: python3 tools/build.py
+記事を直し、bundle.json に登録してから実行する。blood-all.html は直接編集しない。"""
+import html, json, pathlib, re, subprocess, sys
+
+from home import home, parts
+
+HERE = pathlib.Path(__file__).resolve().parent
+OUT = HERE.parent / "blood-all.html"
+SITE = HERE.parent / "docs"
+MANI = HERE / "bundle.json"
+TOOL = HERE / "build_bundle.py"
+ALWAYS = {"tutorial"}  # 見出しをいつも出すページ。ほかは開いたときだけ
+
+mani = json.loads(MANI.read_text(encoding="utf-8"))
+pages = mani["pages"]
+subprocess.run([sys.executable, str(TOOL), str(MANI), "-o", str(OUT)], check=True)
+subprocess.run([sys.executable, str(HERE / "highlight.py"), str(OUT)], check=True)  # Markdown の記事は、ここで初めて色が付く
+t = OUT.read_text(encoding="utf-8")
+
+
+def rep(a, b):
+    global t
+    assert t.count(a) == 1, (t.count(a), a[:70])
+    t = t.replace(a, b)
+
+
+subs = {}
+
+
+def each(m):
+    pid, d = m[2], html.unescape(m[4])
+    if pid == "home":
+        a, z = d.index("<main>") + 6, d.index("</main>")
+        d = d[:a] + home(mani["title"], mani["subtitle"], pages, (HERE / "disclaimer.html").read_text(encoding="utf-8")) + d[z:]
+    else:
+        found = []
+
+        def head(h):
+            i = re.search(r'\bid="([^"]+)"', h[1])
+            sid = i[1] if i else f"s{len(found) + 1}"
+            found.append((sid, re.sub(r"<[^>]+>", "", h[2])))
+            return h[0] if i else f'<h2 id="{sid}"{h[1]}>{h[2]}</h2>'
+
+        d = re.sub(r"<h2([^>]*)>(.*?)</h2>", head, d, flags=re.S)
+        subs[pid] = found
+    return m[1] + m[3] + html.escape(d, quote=True) + '"'
+
+
+t = re.sub(r'(<iframe id="pg-([\w-]+)")([^>]*? srcdoc=")([^"]*)"', each, t)
+assert len(subs) == len(pages), sorted(subs)
+
+group = None
+PARTS = parts(pages)
+for p in pages:
+    pid = p["id"]
+    n, name, hue = PARTS[p["group"]]
+    link = f'<a href="#{pid}" data-pid="{pid}">{p["label"]}</a>'
+    cls = "sub" if pid in ALWAYS else "sub fold"
+    kids = "".join(f'<a class="{cls}" href="#{pid}/{h}" data-pid="{pid}" data-sec="{h}">{x}</a>' for h, x in subs[pid])
+    rep(link, (f'<b style="--h:{hue}"><i>{n}</i>{name}</b>' if p["group"] != group else "") + link + kids)
+    group = p["group"]
+    if pid in ALWAYS:
+        o = re.search(rf'<option value="{pid}"[^>]*>[^<]*</option>', t)[0]
+        rep(o, o + "".join(f'<option value="{pid}/{h}">　{x}</option>' for h, x in subs[pid]))
+
+rep('<nav class="quick">', '<a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>\n  <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">\n  <div id="hits" role="status" hidden></div>\n  <nav class="quick" aria-label="記事">')
+rep("if (e.data && e.data.fnNav) show(String(e.data.fnNav)); });", "if (e.data && e.data.fnNav) { var n = String(e.data.fnNav); location.hash = n.charAt(0) === '#' ? cur + '/' + n.slice(1) : n; } });")
+
+a = t.rindex("  function show(id){")
+b = t.index("  sel.addEventListener('change'", a)
+t = t[:a] + """  var cur = '';
+  function show(h){
+    var k = h.indexOf('/'), id = k < 0 ? h : h.slice(0, k), sec = k < 0 ? '' : h.slice(k + 1);
+    if (ids.indexOf(id) < 0) { id = 'home'; sec = ''; }
+    var full = sec ? id + '/' + sec : id, same = cur === id;
+    cur = id;
+    ids.forEach(function(p){
+      document.getElementById('pg-' + p).classList.toggle('show', p === id); });
+    sel.value = full; if (sel.selectedIndex < 0) sel.value = id;
+    var now = null;
+    document.querySelectorAll('.quick a').forEach(function(a){
+      var mine = a.dataset.pid === id, on = mine && (a.dataset.sec || '') === sec;
+      a.classList.toggle('on', on);
+      a.classList.toggle('open', mine);
+      a.classList.toggle('in', !on && !a.dataset.sec && mine);
+      if (on) { now = a; a.setAttribute('aria-current', 'page'); } else a.removeAttribute('aria-current'); });
+    if (now) now.scrollIntoView({block: 'nearest'});
+    if (location.hash.slice(1) !== full) history.replaceState(null, '', '#' + full);
+    if (sec || same) jump(document.getElementById('pg-' + id), sec);
+  }
+  function jump(f, sec){
+    var d = f.contentDocument;
+    if (!d || d.readyState !== 'complete' || d.URL === 'about:blank') {
+      f.addEventListener('load', function(){ jump(f, sec); }, {once:true}); return; }
+    var el = sec && d.getElementById(sec);
+    if (el) el.scrollIntoView(); else if (!sec) f.contentWindow.scrollTo(0, 0);
+  }
+  document.getElementById('hd').addEventListener('click', function(e){
+    var a = e.target.closest('a'); if (a && a.hash === location.hash) show(a.hash.slice(1)); });
+""" + (HERE / "search.js").read_text(encoding="utf-8") + t[b:]
+
+i = t.index("</style>")
+t = t[:i] + """header .quick b { display:none; }
+#q { width:100%; margin:.3rem 0 .4rem; padding:.45rem .6rem; font-size:16px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:6px; }
+#hits { flex-basis:100%; font-size:.82rem; line-height:1.55; }
+#hits p { margin:.4rem .6rem; }
+#hits a { display:block; padding:.5rem .6rem; border-top:1px solid var(--border); color:var(--fg); text-decoration:none; overflow-wrap:anywhere; }
+#hits a:hover, #hits a:focus { background:var(--border); }
+#hits b { display:block; color:var(--accent); }
+#hits mark { background:#ffe08a; color:#1a1a2e; }
+header.searching .quick { display:none; }
+.dis { display:block; font-size:.74rem; line-height:1.5; color:var(--fg); opacity:.85; padding:0 .6rem .3rem; }
+@media (min-width:761px) {
+  header { position:fixed; inset:0 auto 0 0; width:240px; display:block; overflow-y:auto; padding:1.2rem .8rem; border-bottom:0; border-right:1px solid var(--border); }
+  header .title { display:block; font-size:1.05rem; padding:0 .6rem .8rem; }
+  header select { display:none; }
+  header:not(.searching) .quick { display:block; }
+  header .quick b { --c:hsl(var(--h) 62% 38%); display:flex; align-items:center; gap:.5rem; font-size:.8rem; font-weight:700; color:var(--c); padding:1.2rem .6rem .35rem; }
+  header .quick b i { font-style:normal; flex:none; width:1.45rem; height:1.45rem; border-radius:.4rem; display:grid; place-items:center; background:var(--c); color:var(--bg); }
+  header .quick a, header .quick a.on { display:block; border:0; border-radius:6px; padding:.45rem .6rem; font-size:.9rem; line-height:1.45; }
+  header .quick a { color:var(--fg); }
+  header .quick a:hover { background:var(--border); }
+  header .quick a.in { color:var(--accent); font-weight:700; }
+  header .quick a.sub, header .quick a.sub.on { margin-left:.9rem; padding:.25rem .6rem; font-size:.8rem; }
+  header .quick a.sub { border-left:2px solid var(--border); border-radius:0 6px 6px 0; }
+  header .quick a.fold:not(.open) { display:none; }
+  header .quick a.on { background:var(--accent); color:var(--bg); }
+  main { top:0; left:240px; }
+}
+@media (min-width:761px) and (prefers-color-scheme:dark) { header .quick b { --c:hsl(var(--h) 65% 70%); } }
+@media (max-width:760px) { header .quick { display:none; } .dis { padding:0; flex-basis:100%; } #hits { max-height:50vh; overflow-y:auto; } }
+""" + t[i:]
+OUT.write_text(t, encoding="utf-8")
+SITE.mkdir(exist_ok=True)
+(SITE / "index.html").write_text(t, encoding="utf-8")  # GitHub Pages 用（main ブランチの docs/ を公開する）
+(SITE / ".nojekyll").touch()
+print("ページ", len(pages) + 1, "見出し", sum(map(len, subs.values())), "KB", OUT.stat().st_size // 1024)

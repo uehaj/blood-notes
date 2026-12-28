@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ファイルと JSON</title>
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
+<body><main>
+<h1>ファイルと JSON</h1>
+<p class="sub">読んで、変えて、書き戻す小さな例です。Blood 0.0.23 で試しました。</p>
+
+<h2>やりたいこと</h2>
+<p>商品の一覧が JSON のファイルにあります。全部を10円値上げして、同じファイルに書き戻します。</p>
+<pre>@derive(std.<span class="hl-t">Json</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
+<span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Item</span> { <span class="hl-k">pub</span> name: <span class="hl-t">str</span>, <span class="hl-k">pub</span> price: <span class="hl-t">u64</span> }
+
+<span class="hl-k">fn</span> <span class="hl-f">raise</span>(path: <span class="hl-t">str</span>) <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Fs</span> } <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span>, std.<span class="hl-t">Malformed</span>, std.json.<span class="hl-t">Bad</span> } {
+    <span class="hl-k">let</span> items: <span class="hl-t">Vec</span>&lt;<span class="hl-t">Item</span>&gt; = std.json.decode(std.sys.<span class="hl-t">Fs</span>.read_text(path)?)?
+    <span class="hl-k">for</span> it <span class="hl-k">in</span> <span class="hl-k">mut</span> items { it.price += <span class="hl-n">10</span> }
+    std.sys.write_text(path, std.json.encode(items))?
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">値上げして書き戻す</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">MemFs</span> } {
+        std.sys.write_text(<span class="hl-s">"</span><span class="hl-s">a.json</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">[{</span><span class="hl-s">\"</span><span class="hl-s">name</span><span class="hl-s">\"</span><span class="hl-s">:</span><span class="hl-s">\"</span><span class="hl-s">茶</span><span class="hl-s">\"</span><span class="hl-s">,</span><span class="hl-s">\"</span><span class="hl-s">price</span><span class="hl-s">\"</span><span class="hl-s">:120}]</span><span class="hl-s">"</span>)?
+        raise(<span class="hl-s">"</span><span class="hl-s">a.json</span><span class="hl-s">"</span>)?
+        <span class="hl-k">assert</span> std.sys.<span class="hl-t">Fs</span>.read_text(<span class="hl-s">"</span><span class="hl-s">a.json</span><span class="hl-s">"</span>)? == <span class="hl-s">"</span><span class="hl-s">[{</span><span class="hl-s">\"</span><span class="hl-s">name</span><span class="hl-s">\"</span><span class="hl-s">:</span><span class="hl-s">\"</span><span class="hl-s">茶</span><span class="hl-s">\"</span><span class="hl-s">,</span><span class="hl-s">\"</span><span class="hl-s">price</span><span class="hl-s">\"</span><span class="hl-s">:130}]</span><span class="hl-s">"</span>
+    }
+}</pre>
+<p>テストでは、メモリの中の偽物のファイル（<code>MemFs</code>）を使っています。本物のディスクには触りません。差し替えの仕組みは「<a href="blood-effects.html">型付きエフェクト</a>」にあります。</p>
+<h2>順番に読む</h2>
+<div class="scroll"><table><thead><tr><th>書いてあること</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>@derive(std.Json)</code></td><td>JSON にする処理と、戻す処理を自動で作る</td></tr>
+<tr><td><code>std.json.decode(…)?</code></td><td>文字列から値に。形が合わないと失敗する</td></tr>
+<tr><td><code>for it in mut items</code></td><td>1つずつ、その場で書き換える</td></tr>
+<tr><td><code>std.json.encode(items)</code></td><td>値から文字列に</td></tr>
+<tr><td><code>needs { std.sys.Fs }</code></td><td>この関数はファイルに触る</td></tr>
+</tbody></table></div>
+<h2>フィールドが足りないとき、多いとき</h2>
+<div class="scroll"><table><thead><tr><th>JSON</th><th>結果</th></tr></thead><tbody>
+<tr><td>フィールドが足りない</td><td><span class="tag ng">エラー</span> <code>std.json.Bad</code></td></tr>
+<tr><td>フィールドが足りないが、構造体に <code>= 5</code> と初期値がある</td><td><span class="tag ok">通る</span> 5 になる</td></tr>
+<tr><td>フィールドが足りないが、型が <code>Option</code></td><td><span class="tag ok">通る</span> <code>.None</code> になる</td></tr>
+<tr><td>知らないフィールドが多い</td><td><span class="tag ok">通る</span> 無視される</td></tr>
+</tbody></table></div>
+<p>知らないフィールドは、読み込んで書き戻すと消えます。ほかのプログラムと同じファイルを使うときは、注意が要ります。</p>
+<h2>本物のファイルで動かす</h2>
+<p><code>provide { std.sys.MemFs }</code> の代わりに <code>provide { std.sys.Host }</code> を使うと、本物のファイルに触ります。引数を受け取り、失敗を表示する形は「<a href="blood-tutorial.md">チュートリアル</a>」の4にあります。</p>
+</main></body></html>

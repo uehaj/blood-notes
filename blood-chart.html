@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>状態遷移図の作り方</title>
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
+<body><main>
+<h1>状態遷移図の作り方</h1>
+<p class="sub">時相論理で調べるためのモデルから、状態遷移図（ステートチャート）を自動で作ります。Blood 0.0.23 で試しました。</p>
+
+<h2>やりたいこと</h2>
+<p>注文は、カート、支払い済み、発送済み、と進みます。どの状態から何ができるかを、図で確かめます。手で描くと、決まりを直したときに図が古くなります。そこで、<b>決まりをモデルとして書き、図はそこから作ります</b>。</p>
+<div class="scroll"><svg aria-label="カートから支払い済みか取り消しへ、支払い済みから発送済みか取り消しへ進む状態遷移図" xmlns="http://www.w3.org/2000/svg" width="202.8" height="356.6" viewBox="0 0 202.8 356.6" role="img">
+<rect x="0" y="0" width="202.8" height="356.6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<path d="M 118.26 78 L 123.08 67.85 L 113.43 67.85 Z" fill="#57606a"/>
+<path d="M 87.36 158.2 L 95.19 150.13 L 86.05 147.04 Z" fill="#57606a"/>
+<rect x="80.91" y="126.77" width="27.8" height="18.85" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+<path d="M 146.7 238.4 L 153.29 229.29 L 143.8 227.54 Z" fill="#57606a"/>
+<rect x="134.36" y="166.88" width="47.6" height="18.85" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+<path d="M 56.71 238.4 L 63.34 229.33 L 53.86 227.53 Z" fill="#57606a"/>
+<rect x="43.68" y="206.97" width="34.4" height="18.85" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+<path d="M 142.69 238.4 L 139.35 227.67 L 132.26 234.22 Z" fill="#57606a"/>
+<rect x="98.58" y="206.97" width="47.6" height="18.85" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+<path d="M 95.53 320.78 L 93.69 309.69 L 85.77 315.21 Z" fill="#57606a"/>
+<path d="M 107.27 320.78 L 117.03 315.21 L 109.11 309.69 Z" fill="#57606a"/>
+<rect x="91.46" y="78" width="53.6" height="36.2" rx="8" fill="#f6f8fa"/>
+<rect x="44.36" y="158.2" width="68" height="36.2" rx="8" fill="#f6f8fa"/>
+<rect x="20" y="238.4" width="60.8" height="36.2" rx="8" fill="#f6f8fa"/>
+<rect x="122" y="238.4" width="60.8" height="36.2" rx="8" fill="#f6f8fa"/>
+<rect x="111.26" y="20" width="14" height="14" rx="7" fill="#1f2328"/>
+<rect x="92.4" y="318.6" width="18" height="18" rx="9" fill="#f6f8fa"/>
+<rect x="96.4" y="322.6" width="10" height="10" rx="5" fill="#1f2328"/>
+<path d="M 118.26 34 L 118.26 68.35" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 102.26 114.2 L 98.68 124.77" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 90.94 147.63 L 90.46 149.06" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 134.26 114.2 L 153.76 164.88" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 156.04 187.73 L 155.98 188.1" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 155.98 188.1 L 149.18 224.96" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 148.65 227.82 L 148.45 228.91" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 65.05 194.4 L 63.05 204.97" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 58.71 227.82 L 58.51 228.92" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 102.07 194.4 L 111.83 204.97" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 132.93 227.82 L 136.14 231.31" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 63.38 274.6 L 90.01 312.86" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 139.42 274.6 L 112.79 312.86" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 99.46 78 L 137.06 78" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 137.06 114.2 L 99.46 114.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 145.06 86 L 145.06 106.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 91.46 106.2 L 91.46 86" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 137.06 78 A 8 8 0 0 1 145.06 86" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 145.06 106.2 A 8 8 0 0 1 137.06 114.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 99.46 114.2 A 8 8 0 0 1 91.46 106.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 91.46 86 A 8 8 0 0 1 99.46 78" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52.36 158.2 L 104.36 158.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 104.36 194.4 L 52.36 194.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 112.36 166.2 L 112.36 186.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 44.36 186.4 L 44.36 166.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 104.36 158.2 A 8 8 0 0 1 112.36 166.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 112.36 186.4 A 8 8 0 0 1 104.36 194.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52.36 194.4 A 8 8 0 0 1 44.36 186.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 44.36 166.2 A 8 8 0 0 1 52.36 158.2" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 28 238.4 L 72.8 238.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 72.8 274.6 L 28 274.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 80.8 246.4 L 80.8 266.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 20 266.6 L 20 246.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 72.8 238.4 A 8 8 0 0 1 80.8 246.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 80.8 266.6 A 8 8 0 0 1 72.8 274.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 28 274.6 A 8 8 0 0 1 20 266.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 20 246.4 A 8 8 0 0 1 28 238.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 130 238.4 L 174.8 238.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 174.8 274.6 L 130 274.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 182.8 246.4 L 182.8 266.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 122 266.6 L 122 246.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 174.8 238.4 A 8 8 0 0 1 182.8 246.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 182.8 266.6 A 8 8 0 0 1 174.8 274.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 130 274.6 A 8 8 0 0 1 122 266.6" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 122 246.4 A 8 8 0 0 1 130 238.4" fill="none" stroke="#0969da" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="118.26" cy="27" r="7" fill="none" stroke="#1f2328" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="101.4" cy="327.6" r="9" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="118.26" y="96.1" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="400" fill="#1f2328">カート</text>
+<text x="78.36" y="176.3" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="400" fill="#1f2328">支払い済み</text>
+<text x="50.4" y="256.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="400" fill="#1f2328">発送済み</text>
+<text x="152.4" y="256.5" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="400" fill="#1f2328">取り消し</text>
+<text x="94.81" y="136.2" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" font-weight="400" fill="#1f2328">Pay</text>
+<text x="158.16" y="176.3" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" font-weight="400" fill="#1f2328">Cancel</text>
+<text x="60.88" y="216.4" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" font-weight="400" fill="#1f2328">Ship</text>
+<text x="122.38" y="216.4" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" font-weight="400" fill="#1f2328">Cancel</text>
+</svg>
+</div>
+<p>この図は、下のモデルから出力したものです。黒い丸が始まり、二重丸が終わりです。</p>
+<h2>1つのモデルから、図と検査が出る</h2>
+<p>モデルとは、最初の状態、その状態でできること、すると何が起こるかを書いたものです。<code>pkg/verify</code> は、そこから全部の状態をたどります。たどった結果を、2つのことに使えます。</p>
+<div class="scroll"><table><thead><tr><th>使い方</th><th>呼ぶもの</th><th>得られるもの</th></tr></thead><tbody>
+<tr><td>図にする</td><td><code>render_statechart</code></td><td>状態遷移図</td></tr>
+<tr><td>時相論理で問う</td><td><code>try_liveness_of</code></td><td>「いつか必ず〜」が成り立つか。破れるなら、その道筋</td></tr>
+</tbody></table></div>
+<p>図のもとは、時相論理の式ではなくモデルです。式は、同じモデルへの問いです。</p>
+<h2>準備</h2>
+<pre>$ blood pkg add verify     # 状態をたどり、図の文字を作る
+$ blood pkg add mermaid    # 図の文字を、画像（SVG）にする</pre>
+<h2>モデルを書いて、図にする</h2>
+<p>「この状態では何ができるか」と「すると、どうなるか」だけを書きます。矢印は書きません。</p>
+<pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>, verify.<span class="hl-t">Statechart</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Order</span> {
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">カート</span><span class="hl-s">"</span>, initial: true)
+    <span class="hl-t">Cart</span>
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">支払い済み</span><span class="hl-s">"</span>)
+    <span class="hl-t">Paid</span>
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">発送済み</span><span class="hl-s">"</span>, terminal: true)
+    <span class="hl-t">Shipped</span>
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">取り消し</span><span class="hl-s">"</span>, terminal: true)
+    <span class="hl-t">Canceled</span>
+}</pre>
+<pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Act</span> { <span class="hl-t">Pay</span>, <span class="hl-t">Ship</span>, <span class="hl-t">Cancel</span> }
+
+@derive(<span class="hl-t">Copy</span>)
+<span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Shop</span> {}
+
+<span class="hl-k">impl</span> verify.<span class="hl-t">Model</span>&lt;<span class="hl-t">Order</span>, <span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Shop</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">init</span>(m: <span class="hl-t">Shop</span>, <span class="hl-k">mut</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">Order</span>&gt;) { out.push(.<span class="hl-t">Cart</span>) }
+
+    <span class="hl-k">fn</span> <span class="hl-f">actions</span>(m: <span class="hl-t">Shop</span>, s: <span class="hl-t">Order</span>, <span class="hl-k">mut</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">Act</span>&gt;) {
+        <span class="hl-k">match</span> s {
+            .<span class="hl-t">Cart</span> =&gt; {
+                out.push(.<span class="hl-t">Pay</span>)
+                out.push(.<span class="hl-t">Cancel</span>)
+            }
+            .<span class="hl-t">Paid</span> =&gt; {
+                out.push(.<span class="hl-t">Ship</span>)
+                out.push(.<span class="hl-t">Cancel</span>)
+            }
+            .<span class="hl-t">Shipped</span> =&gt; {}
+            .<span class="hl-t">Canceled</span> =&gt; {}
+        }
+    }
+
+    <span class="hl-k">fn</span> <span class="hl-f">step</span>(m: <span class="hl-t">Shop</span>, s: <span class="hl-t">Order</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">Option</span>&lt;<span class="hl-t">Order</span>&gt; {
+        <span class="hl-k">match</span> a {
+            .<span class="hl-t">Pay</span> =&gt; .<span class="hl-t">Some</span>(.<span class="hl-t">Paid</span>)
+            .<span class="hl-t">Ship</span> =&gt; .<span class="hl-t">Some</span>(.<span class="hl-t">Shipped</span>)
+            .<span class="hl-t">Cancel</span> =&gt; .<span class="hl-t">Some</span>(.<span class="hl-t">Canceled</span>)
+        }
+    }
+
+    <span class="hl-k">fn</span> <span class="hl-f">check</span>(m: <span class="hl-t">Shop</span>, s: <span class="hl-t">Order</span>, <span class="hl-k">mut</span> broken: <span class="hl-t">Vec</span>&lt;verify.<span class="hl-t">FailureId</span>&gt;) {}
+}
+
+<span class="hl-k">impl</span> verify.<span class="hl-t">Named</span>&lt;<span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Shop</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">action_name</span>(m: <span class="hl-t">Shop</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">str</span> { <span class="hl-s">"</span><span class="hl-s">$a</span><span class="hl-s">"</span>.replace(<span class="hl-s">"</span><span class="hl-s">Act.</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">"</span>) }
+}</pre>
+<div class="scroll"><table><thead><tr><th>関数</th><th>答えること</th></tr></thead><tbody>
+<tr><td><code>init</code></td><td>最初の状態は</td></tr>
+<tr><td><code>actions</code></td><td>この状態で、何ができるか</td></tr>
+<tr><td><code>step</code></td><td>それをすると、どの状態になるか</td></tr>
+<tr><td><code>check</code></td><td>あってはいけない状態か。ここでは調べない</td></tr>
+<tr><td><code>action_name</code></td><td>矢印に付ける名前</td></tr>
+</tbody></table></div>
+<p>あとは、全部の状態をたどらせて（<code>try_explore</code>）、図にします。</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">chart</span>() -&gt; <span class="hl-t">str</span> {
+    <span class="hl-k">let</span> shop = <span class="hl-t">Shop</span> {}
+    <span class="hl-k">let</span> found = verify.spec&lt;<span class="hl-t">Shop</span>, <span class="hl-t">Order</span>, <span class="hl-t">Act</span>&gt;(shop).try_explore(.{})
+    verify.<span class="hl-t">Spec</span>.render_statechart(shop, <span class="hl-s">"</span><span class="hl-s">order</span><span class="hl-s">"</span>, found)
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">main</span>() <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span>, mermaid.<span class="hl-t">Error</span> } {
+    <span class="hl-k">let</span> text = chart()
+    <span class="hl-k">let</span> svg = mermaid.render_svg(text, mermaid.<span class="hl-t">Style</span>.light())?
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Host</span> } {
+        std.sys.write_text(<span class="hl-s">"</span><span class="hl-s">order.mmd</span><span class="hl-s">"</span>, text)?
+        std.sys.write_text(<span class="hl-s">"</span><span class="hl-s">order.svg</span><span class="hl-s">"</span>, svg)?
+    }
+}</pre>
+<p><code>blood run</code> で、<code>order.mmd</code>（Mermaid の文字）と <code>order.svg</code>（画像）ができます。</p>
+<h2>同じモデルを、時相論理で調べる</h2>
+<p>図を見ると、どの道も「発送済み」か「取り消し」で終わりそうです。本当にそうかを、「いつか必ず」を表す <code>Eventually</code> で問います。</p>
+<pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Goal</span> { <span class="hl-t">Shipped</span>, <span class="hl-t">Finished</span> }
+
+<span class="hl-k">impl</span> verify.<span class="hl-t">Temporal</span>&lt;<span class="hl-t">Order</span>, <span class="hl-t">Act</span>, <span class="hl-t">Goal</span>, <span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Shop</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">holds</span>(m: <span class="hl-t">Shop</span>, g: <span class="hl-t">Goal</span>, s: <span class="hl-t">Order</span>) -&gt; <span class="hl-t">bool</span> {
+        <span class="hl-k">match</span> g {
+            .<span class="hl-t">Shipped</span> =&gt; s == .<span class="hl-t">Shipped</span>
+            .<span class="hl-t">Finished</span> =&gt; s == .<span class="hl-t">Shipped</span> || s == .<span class="hl-t">Canceled</span>
+        }
+    }
+
+    <span class="hl-k">fn</span> <span class="hl-f">law_bit</span>(m: <span class="hl-t">Shop</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">u8</span> {      <span class="hl-c">// 動作ごとに、重ならない番号
+</span>        <span class="hl-k">match</span> a { .<span class="hl-t">Pay</span> =&gt; <span class="hl-n">0</span>, .<span class="hl-t">Ship</span> =&gt; <span class="hl-n">1</span>, .<span class="hl-t">Cancel</span> =&gt; <span class="hl-n">2</span> }
+    }
+}
+
+<span class="hl-k">fn</span> <span class="hl-f">someday</span>(g: <span class="hl-t">Goal</span>) -&gt; verify.<span class="hl-t">Proof</span>&lt;<span class="hl-t">Act</span>&gt; {
+    <span class="hl-k">let</span> sp = verify.spec&lt;<span class="hl-t">Shop</span>, <span class="hl-t">Order</span>, <span class="hl-t">Act</span>&gt;(<span class="hl-t">Shop</span> {})
+    <span class="hl-k">let</span> found = sp.try_explore(.{})
+    <span class="hl-k">let</span> asks: <span class="hl-t">Vec</span>&lt;verify.<span class="hl-t">Property</span>&lt;<span class="hl-t">Goal</span>&gt;&gt; = [.<span class="hl-t">Eventually</span> { pred: g }]
+    sp.try_liveness_of(found.space, asks, [], .{})
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">いつか必ず終わる</span><span class="hl-s">"</span> {
+    someday(.<span class="hl-t">Finished</span>).assert_proved()
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">いつか必ず発送される、とは言えない</span><span class="hl-s">"</span> {
+    someday(.<span class="hl-t">Shipped</span>).assert_violated()
+}</pre>
+<div class="scroll"><table><thead><tr><th>問い</th><th>結果</th></tr></thead><tbody>
+<tr><td>いつか必ず終わる（発送か、取り消し）</td><td><b>成り立つ</b></td></tr>
+<tr><td>いつか必ず発送される</td><td><b>破れる</b>。反例は <code>Cancel</code></td></tr>
+</tbody></table></div>
+<p>2つ目の反例は、図の「カート」から「取り消し」への矢印そのものです。状態が少なければ図で、多ければ時相論理で確かめられます。「いつか必ず」の詳しいしくみは「<a href="lock-statechart.html">鍵のステートチャート</a>」にあります。</p>
+<h2>できた図の使い方</h2>
+<div class="scroll"><table><thead><tr><th>ファイル</th><th>使い方</th></tr></thead><tbody>
+<tr><td><code>order.svg</code></td><td>ブラウザで開く。HTML に貼る</td></tr>
+<tr><td><code>order.mmd</code></td><td>GitHub の Markdown など、Mermaid を表示できる所に貼る</td></tr>
+</tbody></table></div>
+<h2>図だけ欲しいとき：enum に矢印を書く</h2>
+<p>モデルを書かずに、図だけを作る方法もあります。矢印は自分で書くので、検査はできず、図が正しいかも保証されません。流れを説明するだけのときに使います。</p>
+<p><code>@derive(verify.Statechart)</code> を付け、選択肢ごとに、次の状態（<code>to</code>）ときっかけ（<code>via</code>）を書きます。</p>
+<pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>, verify.<span class="hl-t">Statechart</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Order</span> {
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">カート</span><span class="hl-s">"</span>, initial: true, to: <span class="hl-s">"</span><span class="hl-s">Paid</span><span class="hl-s">"</span>, via: <span class="hl-s">"</span><span class="hl-s">支払う</span><span class="hl-s">"</span>)
+    <span class="hl-t">Cart</span>
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">支払い済み</span><span class="hl-s">"</span>, to: <span class="hl-s">"</span><span class="hl-s">Shipped</span><span class="hl-s">"</span>, via: <span class="hl-s">"</span><span class="hl-s">発送する</span><span class="hl-s">"</span>)
+    <span class="hl-t">Paid</span>
+    @verify.<span class="hl-t">Statechart</span>(label: <span class="hl-s">"</span><span class="hl-s">発送済み</span><span class="hl-s">"</span>, terminal: true)
+    <span class="hl-t">Shipped</span>
+}</pre>
+<p><code>verify.render_enum_statechart&lt;Order&gt;("注文")</code> を呼ぶと、次の文字が返ります。<b>Mermaid</b> という、図を文字で書く形式です。</p>
+<pre>stateDiagram-v2
+    %% title: 注文
+    state "カート" as Cart
+    state "支払い済み" as Paid
+    state "発送済み" as Shipped
+    [*] --&gt; Cart
+    Cart --&gt; Paid : 支払う
+    Paid --&gt; Shipped : 発送する
+    Shipped --&gt; [*]</pre>
+<h2>図と、本物のプログラム</h2>
+<p>この図が表すのはモデルです。モデルを直したら、図も作り直します。状態が多くて途中で打ち切られたときや、違反が見つかったときは、そこまでにたどった矢印だけが描かれます。本物のプログラムが図のとおりに動くかは別の問題で、<code>conform</code> で調べます（「<a href="lock-statechart.html">鍵のステートチャート</a>」の最後）。</p>
+<h2>状態が多いとき</h2>
+<p>状態の組み合わせは、すぐ増えます。3つの状態を持つものが2つなら9通り、4つなら81通りです。図にするのは10前後までにし、それより多いときは、図ではなく <code>check</code> の結果を見るのがおすすめです。</p>
+<p>2人が同じものを取り合う例と、間違いの見つけ方は「<a href="lock-statechart.html">鍵のステートチャート</a>」にあります。あちらの図は、同じ方法で出した結果をもとに、配置だけ手で整えています。</p>
+</main></body></html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>後片付け：defer と線形型</title>
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
+<body><main>
+<h1>後片付け：defer と線形型</h1>
+<p class="sub">開いたものを、忘れずに、逆の順で閉じます。Blood 0.0.23 で試しました。</p>
+
+<h2>やりたいこと</h2>
+<p>接続を開き、使い、閉じます。途中で失敗しても閉じ、閉じ忘れたら教えてもらうのが目標です。メモリは自動で片付きますが、接続やファイルには「閉じる」という作業が要ります。</p>
+<h2>defer：どこから抜けても、片付ける</h2>
+<p>開いた直後に、閉じる処理を書いておけます。<b>書いた順と逆に</b>動きます。</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">work</span>(<span class="hl-k">mut</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;) {
+    log.push(<span class="hl-s">"</span><span class="hl-s">Aを開く</span><span class="hl-s">"</span>)
+    <span class="hl-k">defer</span> log.push(<span class="hl-s">"</span><span class="hl-s">Aを閉じる</span><span class="hl-s">"</span>)
+    log.push(<span class="hl-s">"</span><span class="hl-s">Bを開く</span><span class="hl-s">"</span>)
+    <span class="hl-k">defer</span> log.push(<span class="hl-s">"</span><span class="hl-s">Bを閉じる</span><span class="hl-s">"</span>)
+    log.push(<span class="hl-s">"</span><span class="hl-s">作業</span><span class="hl-s">"</span>)
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">逆の順で片付く</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; = []
+    work(<span class="hl-k">mut</span> log)
+    <span class="hl-k">assert</span> std.text.join(log, <span class="hl-s">"</span><span class="hl-s">、</span><span class="hl-s">"</span>) == <span class="hl-s">"</span><span class="hl-s">Aを開く、Bを開く、作業、Bを閉じる、Aを閉じる</span><span class="hl-s">"</span>
+}</pre>
+<p>B は A を使っているかもしれないので、後から開いた B を先に閉じます。<code>return</code> や <code>?</code> で途中で抜けても動きます。ただし、<code>assert</code> の失敗などで停止したときは動かない、と資料にあります。</p>
+<h2>errdefer：失敗したときだけ、取り消す</h2>
+<pre><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Bad</span> {}
+
+<span class="hl-k">fn</span> <span class="hl-f">save</span>(<span class="hl-k">mut</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;, ok: <span class="hl-t">bool</span>) <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } {
+    log.push(<span class="hl-s">"</span><span class="hl-s">書きかけ</span><span class="hl-s">"</span>)
+    <span class="hl-k">errdefer</span> log.push(<span class="hl-s">"</span><span class="hl-s">取り消し</span><span class="hl-s">"</span>)
+    <span class="hl-k">if</span> !ok { <span class="hl-k">fail</span> <span class="hl-t">Bad</span> {} }
+    log.push(<span class="hl-s">"</span><span class="hl-s">完成</span><span class="hl-s">"</span>)
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">失敗したときだけ取り消す</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> a: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; = []
+    <span class="hl-k">let</span> b: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; = []
+    <span class="hl-k">let</span> _ = <span class="hl-k">try</span> save(<span class="hl-k">mut</span> a, <span class="hl-k">true</span>)
+    <span class="hl-k">let</span> _ = <span class="hl-k">try</span> save(<span class="hl-k">mut</span> b, <span class="hl-k">false</span>)
+    <span class="hl-k">assert</span> std.text.join(a, <span class="hl-s">"</span><span class="hl-s">、</span><span class="hl-s">"</span>) == <span class="hl-s">"</span><span class="hl-s">書きかけ、完成</span><span class="hl-s">"</span>
+    <span class="hl-k">assert</span> std.text.join(b, <span class="hl-s">"</span><span class="hl-s">、</span><span class="hl-s">"</span>) == <span class="hl-s">"</span><span class="hl-s">書きかけ、取り消し</span><span class="hl-s">"</span>
+}</pre>
+<p>書きかけのファイルを消す、といった取り消しに向いています。<code>errdefer</code> に書く処理は、それ自体が失敗するものであってはいけません。</p>
+<h2>線形型：片付け忘れをエラーにする</h2>
+<p>閉じ忘れを防ぐには、型に <code>linear</code> を付けます。<b>線形型</b>（linear type）といい、ちょうど1回手放さなければなりません。Blood の型は、手放せる回数で3種類に分かれます。</p>
+<div class="scroll"><table><thead><tr><th>宣言</th><th>理論での呼び名</th><th>手放せる回数</th><th>手放さずに終わる</th><th>2回手放す</th></tr></thead><tbody>
+<tr><td><code>@derive(Copy) struct</code></td><td style="white-space:nowrap">制限なし</td><td style="white-space:nowrap">何回でも</td><td><span class="tag ok">通る</span></td><td><span class="tag ok">通る</span></td></tr>
+<tr><td><code>struct</code>（ふつうの型）</td><td style="white-space:nowrap"><b>アフィン型</b></td><td style="white-space:nowrap">1回まで</td><td><span class="tag ok">通る</span></td><td><span class="tag ng">エラー</span></td></tr>
+<tr><td><code>linear struct</code></td><td><b>線形型</b></td><td style="white-space:nowrap">ちょうど1回</td><td><span class="tag ng">エラー</span></td><td><span class="tag ng">エラー</span></td></tr>
+</tbody></table></div>
+<p>「手放す」は、<code>move</code> で渡す、呼び出し元に返す、<code>let Conn { id } = move c</code> のように分解する、のどれかです。借りて読むのは、回数に数えません。アフィン型（affine type）と線形型の違いは、<b>手放さずに終わってよいかどうか</b>だけです。エラーの名前は、手放し忘れが <code>linear_not_consumed</code>、2回目が <code>use_after_move</code> です。</p>
+<p>ふつうの型は、手放さずに終わっても、メモリが自動で片付きます。線形型は自動に任せず、後始末を書かせます。閉じ忘れや待ち忘れが困るものに向いていて、<code>fork</code> が返す <code>Task</code> も線形型です。<code>defer</code> を使うと、作った直後に後始末を書いておけます。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">使い終わったら手放す</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> ch: std.sync.<span class="hl-t">Channel</span>&lt;<span class="hl-t">u64</span>&gt; = std.sync.<span class="hl-t">Channel</span>.new(<span class="hl-n">2</span>)
+    <span class="hl-k">defer</span> std.sync.<span class="hl-t">Channel</span>.release(<span class="hl-k">move</span> ch)    <span class="hl-c">// どこから抜けても手放す
+</span>    <span class="hl-k">let</span> _ = ch.try_send(<span class="hl-n">1</span>)
+    <span class="hl-k">assert</span> ch.len() == <span class="hl-n">1</span>                       <span class="hl-c">// 見るだけなら、何度でもよい
+</span>}</pre>
+<p class="gap">Rust のふつうの型はアフィン型で、線形型にあたる言語機能はありません。<code>#[must_use]</code> という印はありますが、既定では警告が出るだけです。自分で線形型を作る例は、次の節にあります。</p>
+
+<h2>入れ子の接続を、逆の順で閉じる</h2>
+<p><code>defer</code> と線形型を組み合わせると、閉じ忘れはエラーになり、順番は自動で逆になります。コンパイラが調べるのは「手放したか」だけで、<code>close</code> に渡したかどうかも、中で本当に閉じたかも調べません。必ず <code>close</code> を通らせるには、フィールドを <code>priv</code> にするなどして、分解できる場所を限ります。</p>
+<pre><span class="hl-k">linear</span> <span class="hl-k">struct</span> <span class="hl-t">Conn</span> { id: <span class="hl-t">u64</span> }
+<span class="hl-k">fn</span> <span class="hl-f">open</span>(id: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Conn</span> { <span class="hl-t">Conn</span> { id } }
+<span class="hl-k">fn</span> <span class="hl-f">close</span>(<span class="hl-k">move</span> c: <span class="hl-t">Conn</span>, <span class="hl-k">mut</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) {
+    <span class="hl-k">let</span> <span class="hl-t">Conn</span> { id } = <span class="hl-k">move</span> c
+    log.push(id)
+}
+
+<span class="hl-k">fn</span> <span class="hl-f">work</span>(<span class="hl-k">mut</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) {
+    <span class="hl-k">let</span> a = open(<span class="hl-n">1</span>)
+    <span class="hl-k">defer</span> close(<span class="hl-k">move</span> a, <span class="hl-k">mut</span> log)
+    <span class="hl-k">let</span> b = open(<span class="hl-n">2</span>)
+    <span class="hl-k">defer</span> close(<span class="hl-k">move</span> b, <span class="hl-k">mut</span> log)
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">後で開いたものから閉じる</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = []
+    work(<span class="hl-k">mut</span> log)
+    <span class="hl-k">assert</span> log[<span class="hl-n">0</span>] == <span class="hl-n">2</span>
+    <span class="hl-k">assert</span> log[<span class="hl-n">1</span>] == <span class="hl-n">1</span>
+}</pre>
+<h2>どれを使うか</h2>
+<div class="scroll"><table><thead><tr><th>場面</th><th>使うもの</th></tr></thead><tbody>
+<tr><td>メモリだけ</td><td>何もしない。自動で片付く</td></tr>
+<tr><td>途中で抜けても閉じたい</td><td><code>defer</code></td></tr>
+<tr><td>失敗したときだけ戻したい</td><td><code>errdefer</code></td></tr>
+<tr><td>使う人に、閉じ忘れをさせたくない</td><td><code>linear struct</code></td></tr>
+</tbody></table></div>
+</main></body></html>

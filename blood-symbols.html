@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>記号とキーワードの早見表</title>
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+</style></head>
+<body><main>
+<h1>記号とキーワードの早見表</h1>
+<p class="sub">コードを読んでいて「これは何？」となりやすいものを集めました。Blood 0.0.23 で試しました。</p>
+
+<h2>やりたいこと</h2>
+<p>記号は、名前が分からないと調べられません。見た目で引けるようにします。</p>
+
+<h2>記号</h2>
+<div class="scroll"><table><thead><tr><th>記号</th><th>意味</th><th>例</th></tr></thead><tbody>
+<tr><td><code>.Some</code>（点で始まる）</td><td>型の名前を省いた選択肢。文脈から型が分かるときに使う</td><td><code>let o: Option&lt;u64&gt; = .Some(3)</code></td></tr>
+<tr><td><code>?</code></td><td>失敗したら、そこでやめて上に伝える</td><td><code>g()? + 1</code></td></tr>
+<tr><td><code>??</code></td><td>値がないとき、失敗したときの代わり</td><td><code>o ?? 5</code></td></tr>
+<tr><td><code>-&gt;</code></td><td>返す型</td><td><code>fn f() -&gt; u64</code></td></tr>
+<tr><td><code>=&gt;</code></td><td><code>match</code> と <code>catch</code> では「左の場合は、右をする」。クロージャでは、左が引数、右が中身</td><td><code>x =&gt; x &gt; 1</code></td></tr>
+<tr><td><code>_</code></td><td>それ以外すべて。または、使わない値</td><td><code>_ =&gt; 0</code></td></tr>
+<tr><td><code>0..3</code></td><td>0、1、2。終わりを含まない</td><td><code>for i in 0..3</code></td></tr>
+<tr><td><code>1..=3</code></td><td>1、2、3。終わりを含む</td><td><code>for i in 1..=3</code></td></tr>
+<tr><td><code>"$n"</code></td><td>文字列に値を埋め込む。式なら <code>${ }</code></td><td><code>"$n個、${n + 1}個"</code></td></tr>
+<tr><td><code>&lt;u64&gt;</code></td><td>中に入る型</td><td><code>Vec&lt;u64&gt;</code></td></tr>
+<tr><td><code>@</code></td><td>宣言に付ける印。<a href="blood-attributes.html">@ の一覧</a></td><td><code>@derive(Eq)</code></td></tr>
+<tr><td><code>//</code>、<code>///</code></td><td>コメントと、説明のコメント</td><td><code>/// 合計を返す</code></td></tr>
+</tbody></table></div>
+
+<h2>場合分けと失敗</h2>
+<div class="scroll"><table><thead><tr><th>言葉</th><th>意味</th><th>例</th></tr></thead><tbody>
+<tr><td><code>match</code></td><td>種類ごとに分ける</td><td><code>match c { .A =&gt; 1, _ =&gt; 0 }</code></td></tr>
+<tr><td><code>is</code></td><td>その種類かを確かめ、中身も取り出す</td><td><code>if o is .Some(n) { … }</code></td></tr>
+<tr><td><code>let … else</code></td><td>取り出せなければ、そこでやめる</td><td><code>let .Some(n) = o else { return 0 }</code></td></tr>
+<tr><td><code>fail</code></td><td>失敗を起こす</td><td><code>fail TooMany {}</code></td></tr>
+<tr><td><code>try</code></td><td>失敗を値として受け取る（失敗が1種類のとき）</td><td><code>let r = try f()</code></td></tr>
+<tr><td><code>try … catch</code></td><td>失敗の種類ごとに受け止める</td><td><code>try { g()? } catch { E {} =&gt; 9 }</code></td></tr>
+<tr><td><code>defer</code></td><td>どこから抜けても実行する。停止（trap）したときは実行しない</td><td><code>defer close(move c)</code></td></tr>
+</tbody></table></div>
+
+<h2>持ち主と借用</h2>
+<div class="scroll"><table><thead><tr><th>言葉</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>mut</code></td><td>借りて、書き換える</td></tr>
+<tr><td><code>move</code></td><td>あげる。渡した側では使えなくなる（<code>Copy</code> の型を関数に渡したときは残る）</td></tr>
+<tr><td><code>view</code></td><td>借りたまま返す</td></tr>
+<tr><td><code>.clone()</code></td><td>複製して、別の持ち主を作る</td></tr>
+</tbody></table></div>
+<p><code>needs</code>、<code>fails</code>、<code>requires</code> などは「<a href="blood-clauses.html">関数に付ける言葉</a>」にあります。</p>
+
+<h2>同時に進める</h2>
+<div class="scroll"><table><thead><tr><th>言葉</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>all { }</code></td><td>全部終わるまで待つ。1つ失敗したら、残りに中止を求める</td></tr>
+<tr><td><code>race { }</code></td><td>一番早く終わったものを採り、残りに中止を求める。失敗でも採る</td></tr>
+<tr><td><code>scope { }</code></td><td>中で始めた仕事が、抜けるまでに終わる範囲</td></tr>
+<tr><td><code>fork { }</code></td><td>仕事を始める</td></tr>
+</tbody></table></div>
+<p>詳しくは「<a href="blood-concurrency.html">並行処理とチャンネル</a>」にあります。</p>
+</main></body></html>

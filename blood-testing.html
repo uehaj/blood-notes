@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blood のテストの書き方と技法</title>
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.scroll td:first-child code{white-space:normal}
+pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
+<body><main>
+<h1>テストの書き方と技法</h1>
+<p class="sub">Blood 0.0.23 で、割り勘の関数を題材に試しました。</p>
+
+<h2>やりたいこと</h2>
+<p>合計金額を人数で割って、1人ずつの金額を返す関数を作ります。まず、素直に書きます。</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">split</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
+    <span class="hl-k">let</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = []
+    <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">0</span>..people {
+        out.push(total / people)
+    }
+    out
+}</pre>
+<p>テストも書きます。900円を3人で割ると、300円ずつです。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">3人で割り切れるとき</span><span class="hl-s">"</span> {
+    <span class="hl-k">assert</span> split(<span class="hl-n">900</span>, <span class="hl-n">3</span>) == [<span class="hl-n">300</span>, <span class="hl-n">300</span>, <span class="hl-n">300</span>]
+}</pre>
+<p>このテストは通ります。しかし、<b>この関数は間違っています</b>。1000円を3人で割ると333円が3つで、1円消えます。割り切れる例しか試していないので、気付けませんでした。</p>
+<p>余りを先頭の人から1円ずつ配るように直したものが、次の版です。以降の例では、この版を使います。</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">split</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
+    <span class="hl-k">let</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = []
+    <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">0</span>..people {
+        <span class="hl-k">let</span> extra = <span class="hl-k">if</span> i &lt; total % people { <span class="hl-n">1</span> } <span class="hl-k">else</span> { <span class="hl-n">0</span> }
+        out.push(total / people + extra)
+    }
+    out
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">sum</span>(xs: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">let</span> total = <span class="hl-n">0</span>
+    <span class="hl-k">for</span> x <span class="hl-k">in</span> xs { total += x }
+    total
+}</pre>
+<p>このページでは、テストの書き方と、こうした見落としを減らす技法を順に見ます。</p>
+
+<h2 id="basic">基本の書き方</h2>
+<p><code>test "名前" { … }</code> の中に <code>assert 条件</code> を書き、<code>blood test</code> で動かします。関数と同じファイルに書けます。</p>
+<div class="scroll"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>test "名前" { … }</code></td><td>テストを1つ作る。名前は日本語でもよい</td></tr>
+<tr><td><code>assert a == b</code></td><td>成り立たなければ失敗にする</td></tr>
+<tr><td><code>std.test.assert_eq("名札", a, b)</code></td><td>同じかを調べ、失敗したら名札を表示する</td></tr>
+<tr><td><code>f()?</code></td><td>失敗しうる関数を呼ぶ。失敗したら、テストも失敗になる</td></tr>
+<tr><td><code>let r = try f()</code></td><td>失敗を値として受け取り、中身を調べる</td></tr>
+<tr><td><code>provide { … } { … }</code></td><td>ファイルや時計などを、偽物に差し替える</td></tr>
+<tr><td><code>test "名前" (seed: u64) { … }</code></td><td><code>seed</code> を0から7まで変えて、8回動かす</td></tr>
+</tbody></table></div>
+<p>「失敗すること」を確かめるときは、<code>try</code> を使います。</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">SplitError</span> { <span class="hl-t">NoPeople</span> }
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">each</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> <span class="hl-k">fails</span> { <span class="hl-t">SplitError</span> } {
+    <span class="hl-k">if</span> people == <span class="hl-n">0</span> { <span class="hl-k">fail</span> .<span class="hl-t">NoPeople</span> }
+    total / people
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">0人なら失敗する</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> r = <span class="hl-k">try</span> each(<span class="hl-n">900</span>, <span class="hl-n">0</span>)
+    <span class="hl-k">assert</span> r <span class="hl-k">is</span> .<span class="hl-t">Err</span>(.<span class="hl-t">NoPeople</span>)
+}</pre>
+
+<h2 id="t1">技法1：表のように、条件を変えて繰り返す</h2>
+<p>同じ確認を、入力だけ変えて繰り返します。名札に入力を入れておくと、どの入力で失敗したかが分かります。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">人数を変えても合計は同じ</span><span class="hl-s">"</span> {
+    <span class="hl-k">for</span> people <span class="hl-k">in</span> <span class="hl-n">1</span>..=<span class="hl-n">5</span> {
+        std.<span class="hl-k">test</span>.assert_eq(<span class="hl-s">"</span><span class="hl-s">people=$people</span><span class="hl-s">"</span>, sum(split(<span class="hl-n">1000</span>, people)), <span class="hl-n">1000</span>)
+    }
+}</pre>
+
+<h2>準備：pkg/verify を足す</h2>
+<p>次の4つでは、公式パッケージの <code>pkg/verify</code> を使います。</p>
+<ul><li><a href="#t2">性質を書いて、入力は機械に選ばせる</a></li><li><a href="#t3">遅いが確実な版と比べる</a></li><li><a href="#t4">わざと壊して、テストの力を確かめる</a></li><li><a href="#t7">起こりうる状態を全部調べる</a></li></ul>
+<p>先に <code>blood pkg add verify</code> を1度動かします。</p>
+
+<h2 id="t2">技法2：性質を書いて、入力は機械に選ばせる</h2>
+<p>「1000円を3人なら334、333、333」のような答えではなく、<b>どんな入力でも成り立つこと</b>を書きます。property-based testing（性質によるテスト）と呼ばれます。割り勘なら「配った金額を足すと、元の金額に戻る」です。これだけでは、1人に全額を負担させる間違いは見つかりません。実際に使うなら「差は1円まで」なども足します。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">合計は必ず元の金額に戻る</span><span class="hl-s">"</span> {
+    verify.property(seed: <span class="hl-n">1</span>, trials: <span class="hl-n">200</span>) { <span class="hl-k">mut</span> t =&gt;
+        <span class="hl-k">let</span> total = t.pick(<span class="hl-n">10000</span>)
+        <span class="hl-k">let</span> people = t.pick(<span class="hl-n">10</span>) + <span class="hl-n">1</span>
+        sum(split(total, people)) == total
+    }
+}</pre>
+<p><code>t.pick(10)</code> は、0から9のどれかを選びます。<code>trials: 200</code> で200回試します。同じ入力が重なることもあります。最初の間違った版にかけると、すぐに失敗しました。</p>
+<pre class="err">property failed at trial 1 of 200: draws [1, 1]</pre>
+<p><code>draws [1, 1]</code> は、選ばれた値です。人数は1を足すので、「1円を2人で割る」にあたります。失敗した入力を、同じ失敗が起こる小さな入力まで自動で縮めてくれます（shrinking）。</p>
+<p>試すのは200回だけなので、通っても証明にはなりません。</p>
+
+<h2 id="t3">技法3：遅いが確実な版と比べる</h2>
+<p>1円ずつ順に配る版は、遅い代わりに間違えにくい書き方です。2つの答えが同じになるかを、いろいろな入力で比べます（differential testing）。</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">split_slow</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
+    <span class="hl-k">let</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = <span class="hl-t">Vec</span>.filled(people, <span class="hl-n">0</span>)
+    <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">0</span>..total { out[i % people] += <span class="hl-n">1</span> }
+    out
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">速い版と、1円ずつ配る版が一致する</span><span class="hl-s">"</span> {
+    verify.compare(.{ seed: <span class="hl-n">1</span>, trials: <span class="hl-n">200</span> },
+        { <span class="hl-k">mut</span> t =&gt; (t.pick(<span class="hl-n">1000</span>), t.pick(<span class="hl-n">10</span>) + <span class="hl-n">1</span>) },
+        { p =&gt; split(p.<span class="hl-n">0</span>, p.<span class="hl-n">1</span>) },
+        { p =&gt; split_slow(p.<span class="hl-n">0</span>, p.<span class="hl-n">1</span>) })
+}</pre>
+<p>間違った版にかけると、食い違う入力と両方の答えが出ます。</p>
+<pre class="err">smallest diverging input found (1, 2): fast [0, 0], oracle [1, 0]</pre>
+
+<h2 id="t4">技法4：わざと壊して、テストの力を確かめる</h2>
+<p>最初の例のように、通っても何も見つけられないテストがあります。関数をわざと壊し、テストが気付くかを調べます（mutation testing）。気付かなければ、このテストは失敗します。</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">split_bug</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
+    <span class="hl-t">Vec</span>.filled(people, total / people)      <span class="hl-c">// 余りを配り忘れた版
+</span>}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">わざと壊した版を、性質が見つける</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> proof = verify.check(seed: <span class="hl-n">1</span>, trials: <span class="hl-n">200</span>) { <span class="hl-k">mut</span> t =&gt;
+        <span class="hl-k">let</span> total = t.pick(<span class="hl-n">10000</span>)
+        <span class="hl-k">let</span> people = t.pick(<span class="hl-n">10</span>) + <span class="hl-n">1</span>
+        sum(split_bug(total, people)) == total
+    }
+    verify.breaks(<span class="hl-s">"</span><span class="hl-s">余りを配り忘れる</span><span class="hl-s">"</span>, proof, .{}).assert_caught()
+}</pre>
+<p>壊した版は自分で書きます。</p>
+
+<h2 id="t5">技法5：外の世界を偽物に差し替える</h2>
+<p>画面への出力は <code>Stdio.Capture</code> で受け止め、文字列として調べます。</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">report</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Stdio</span> } <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span> } {
+    <span class="hl-k">for</span> x <span class="hl-k">in</span> split(total, people) { std.sys.<span class="hl-t">Stdio</span>.write_out(<span class="hl-s">"</span><span class="hl-s">$x 円</span><span class="hl-s">\n</span><span class="hl-s">"</span>)? }
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">画面に出る文字を確かめる</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Stdio</span>.<span class="hl-t">Capture</span> } {
+        report(<span class="hl-n">1000</span>, <span class="hl-n">3</span>)?
+        <span class="hl-k">assert</span> std.sys.<span class="hl-t">Stdio</span>.<span class="hl-t">Capture</span>.stdout_text()? == <span class="hl-s">"</span><span class="hl-s">334 円</span><span class="hl-s">\n</span><span class="hl-s">333 円</span><span class="hl-s">\n</span><span class="hl-s">333 円</span><span class="hl-s">\n</span><span class="hl-s">"</span>
+    }
+}</pre>
+<p>ファイルは <code>MemFs</code> でメモリの中に、時計は <code>Clock.Test</code> で自由に進められるものにします。実際のディスクは変わらず、待ち時間もかかりません。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">ファイルに書いて読み戻す</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">MemFs</span> } {
+        std.sys.write_text(<span class="hl-s">"</span><span class="hl-s">/memo.txt</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">割り勘</span><span class="hl-s">"</span>)?
+        <span class="hl-k">assert</span> std.sys.<span class="hl-t">Fs</span>.read_text(<span class="hl-s">"</span><span class="hl-s">/memo.txt</span><span class="hl-s">"</span>)? == <span class="hl-s">"</span><span class="hl-s">割り勘</span><span class="hl-s">"</span>
+    }
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">時計を進める</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Clock</span>.<span class="hl-t">Test</span> } {
+        <span class="hl-k">let</span> a = std.sys.<span class="hl-t">Clock</span>.now()
+        std.sys.<span class="hl-t">Clock</span>.<span class="hl-t">Test</span>.advance(std.time.seconds(<span class="hl-n">5</span>))
+        <span class="hl-k">assert</span> std.sys.<span class="hl-t">Clock</span>.now() &gt; a
+    }
+}</pre>
+
+<h2 id="t6">技法6：出力を丸ごと覚えておく</h2>
+<p>期待する出力をコードに書いておき、変わったら失敗にします（snapshot testing）。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">出力を丸ごと比べる</span><span class="hl-s">"</span> {
+    std.<span class="hl-k">test</span>.expect(<span class="hl-s">"</span><span class="hl-s">${split(1000, 3)}</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">[334, 333, 333]</span><span class="hl-s">"</span>)
+}</pre>
+<p>出力を意図して変えたときは、<code>blood test --update</code> が期待値を書き換えます。<b>ソースのファイルが変わる</b>ので、間違った出力を正解として覚えさせないように、差分を確かめます。</p>
+
+<h2 id="t7">技法7：起こりうる状態を全部調べる</h2>
+<p>順番や同時実行の間違いは、入力を変えるだけでは見つけにくいものです。状態の数が限られていれば、<code>pkg/verify</code> で全部をたどれます。本物のプログラムがモデルと合っているかは <code>conform</code> で調べます。詳しくは「<a href="lock-statechart.html">鍵のステートチャート</a>」にあります。</p>
+
+<h2>どれを使うか</h2>
+<div class="scroll"><table><thead><tr><th>困りごと</th><th>向く技法</th></tr></thead><tbody>
+<tr><td>決まった例を確かめたい</td><td><a href="#basic">基本の <code>assert</code></a><br><a href="#t1">表のように、条件を変えて繰り返す</a></td></tr>
+<tr><td>思いつかない入力で壊れそう</td><td><a href="#t2">性質を書いて、入力は機械に選ばせる</a></td></tr>
+<tr><td>速くした版が、元と同じか不安</td><td><a href="#t3">遅いが確実な版と比べる</a></td></tr>
+<tr><td>テストが役に立っているか不安</td><td><a href="#t4">わざと壊して、テストの力を確かめる</a></td></tr>
+<tr><td>ファイル、画面、時刻に触る</td><td><a href="#t5">外の世界を偽物に差し替える</a></td></tr>
+<tr><td>出力が長く、1つずつ書くのが大変</td><td><a href="#t6">出力を丸ごと覚えておく</a></td></tr>
+<tr><td>順番や同時実行で壊れそう</td><td><a href="#t7">起こりうる状態を全部調べる</a></td></tr>
+</tbody></table></div>
+<p>最初は <code>assert</code> で例を2、3個書き、計算や変換の関数には「<a href="#t2">性質を書いて、入力は機械に選ばせる</a>」を1つ足す、という順がおすすめです。</p>
+
+<h2>動かし方</h2>
+<div class="scroll"><table><thead><tr><th>コマンド</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>blood test</code></td><td>テストを動かす</td></tr>
+<tr><td><code>blood test -k 合計</code></td><td>名前に「合計」を含むものだけ</td></tr>
+<tr><td><code>blood test --seeds 100</code></td><td><code>seed</code> を0から99まで変える</td></tr>
+<tr><td><code>blood test --replay 印</code></td><td>失敗のときに出た <code>bt1_…</code> の印で、同じ失敗を再現する。<code>seed</code> を受け取るテスト用。<code>verify.property</code> の印は、その <code>replay</code> の設定に渡す（資料による）</td></tr>
+<tr><td><code>blood test --fuzz 200</code></td><td>入力を変えて200回試す。<code>(seed: u64, mut t: std.Tape)</code> を受け取るテストで試した</td></tr>
+<tr><td><code>blood test --update</code></td><td>「<a href="#t6">出力を丸ごと覚えておく</a>」の期待値を書き換える</td></tr>
+</tbody></table></div>
+<p class="sub">「わざと止まること」を調べる <code>std.test.expect_trap</code> もありますが、C の機能を使う許可（<code>ffi</code>）を <code>package.blood</code> に書く必要があり、試していません。エラー文は一部を省いています。</p>
+</main></body></html>

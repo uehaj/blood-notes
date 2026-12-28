@@ -1,0 +1,153 @@
+namespace lock
+
+/// 1つのプロセスの状態。
+@derive(Copy, Eq, Hash, Show)
+pub enum Phase { Idle, Waiting, Using }
+
+/// 全体の状態は、2つのプロセスの状態の組。
+@derive(Copy, Eq, Hash, Show)
+pub struct State { pub a: Phase, pub b: Phase }
+
+/// 1回に起きること。どれが起きるかは決まっていない。
+@derive(Copy, Eq, Show)
+pub enum Act { AskA, EnterA, LeaveA, AskB, EnterB, LeaveB }
+
+/// 鍵の作り方。Broken は鍵を見ない。Simple は空いていれば入る。
+/// Polite は Simple に加えて、A が B に譲ることがある。
+@derive(Copy, Eq)
+pub enum Lock { Broken, Simple, Polite }
+
+/// Polite のとき、A が B に譲るなら true。
+fn a_yields(s: State) -> bool {
+    // TODO(human): どんな状態のとき、A は B に譲るべきか
+    false
+}
+
+fn a_can_enter(m: Lock, s: State) -> bool {
+    match m {
+        .Broken => true
+        .Simple => s.b != .Using
+        .Polite => s.b != .Using && !a_yields(s)
+    }
+}
+
+/// 状態についての問い。時相論理の式の部品になる。
+@derive(Copy, Eq)
+pub enum Prop { WaitingB, UsingB }
+
+impl verify.Model<State, Act> for Lock {
+    fn init(m: Lock, mut out: Vec<State>) {
+        out.push(State { a: .Idle, b: .Idle })
+    }
+
+    fn actions(m: Lock, s: State, mut out: Vec<Act>) {
+        match s.a {
+            .Idle => out.push(.AskA)
+            .Waiting => if a_can_enter(m, s) { out.push(.EnterA) }
+            .Using => out.push(.LeaveA)
+        }
+        match s.b {
+            .Idle => out.push(.AskB)
+            .Waiting => if m == .Broken || s.a != .Using { out.push(.EnterB) }
+            .Using => out.push(.LeaveB)
+        }
+    }
+
+    fn step(m: Lock, s: State, a: Act) -> Option<State> {
+        match a {
+            .AskA => .Some(State { a: .Waiting, b: s.b })
+            .EnterA => .Some(State { a: .Using, b: s.b })
+            .LeaveA => .Some(State { a: .Idle, b: s.b })
+            .AskB => .Some(State { a: s.a, b: .Waiting })
+            .EnterB => .Some(State { a: s.a, b: .Using })
+            .LeaveB => .Some(State { a: s.a, b: .Idle })
+        }
+    }
+
+    fn check(m: Lock, s: State, mut broken: Vec<verify.FailureId>) {
+        if s.a == .Using && s.b == .Using {
+            broken.push(verify.FailureId.invariant("both_using", .Custom("mutual_exclusion")))
+        }
+    }
+}
+
+impl verify.Temporal<State, Act, Prop, Act> for Lock {
+    fn holds(m: Lock, p: Prop, s: State) -> bool {
+        match p {
+            .WaitingB => s.b == .Waiting
+            .UsingB => s.b == .Using
+        }
+    }
+
+    // 公平性は、動作ごとに付けられるようにする。
+    fn law(m: Lock, a: Act) -> Option<Act> { .Some(a) }
+
+    fn law_bit(m: Lock, a: Act) -> u8 {
+        match a { .AskA => 0, .EnterA => 1, .LeaveA => 2, .AskB => 3, .EnterB => 4, .LeaveB => 5 }
+    }
+}
+
+/// 「B が待ったら、いつか必ず B が使える」を調べる。
+/// 時相論理の式では □(WaitingB → ◇UsingB)。
+pub fn b_gets_lock(lock: Lock, fair: Vec<verify.Fairness<Act>>) -> verify.Proof<Act> {
+    let sp = verify.spec<Lock, State, Act>(lock)
+    let found = sp.try_explore(.{})
+    let props: Vec<verify.Property<Prop>> = [.LeadsTo { trigger: .WaitingB, response: .UsingB }]
+    sp.try_liveness_of(found.space, props, fair, .{})
+}
+
+/// 「同時に使うことは決してない」を、起こりうる全部の状態で調べる。
+/// 時相論理の式では □¬(UsingA ∧ UsingB)。
+pub fn never_both(lock: Lock) -> verify.Proof<Act> {
+    verify.spec<Lock, State, Act>(lock).try_explore(.{}).verdict
+}
+
+fn names(steps: Vec<Act>) -> str {
+    std.text.join(steps.map { a => "$a".replace("Act.", "") }, " → ")
+}
+
+/// 結果を日本語の1行にする。
+pub fn describe(proof: verify.Proof<Act>) -> str {
+    match proof {
+        .Proved { stats } => "成り立つ"
+        .Violated { id, detail, witness, secondary } => match witness {
+            .Trace { steps, root } => "破れる: ${names(steps)}"
+            .Lasso { stem, cycle, root } => "破れる: ${names(stem)} の後、[${names(cycle)}] を永遠に繰り返す"
+            _ => "破れる: $detail"
+        }
+        _ => "判定できない"
+    }
+}
+
+fn weak() -> Vec<verify.Fairness<Act>> { [.Weak { law: .EnterB }] }
+
+fn strong() -> Vec<verify.Fairness<Act>> { [.Strong { law: .EnterB }] }
+
+pub fn main() fails { std.sys.IoError } {
+    let report = [
+        "■ 同時に使うことは決してない"
+        "Broken: ${describe(never_both(.Broken))}"
+        "Simple: ${describe(never_both(.Simple))}"
+        "Polite: ${describe(never_both(.Polite))}"
+        "■ B が待ったら、いつか必ず B が使える"
+        "Simple、公平性なし: ${describe(b_gets_lock(.Simple, []))}"
+        "Simple、弱い公平性: ${describe(b_gets_lock(.Simple, weak()))}"
+        "Simple、強い公平性: ${describe(b_gets_lock(.Simple, strong()))}"
+        "Polite、弱い公平性: ${describe(b_gets_lock(.Polite, weak()))}"
+    ]
+    provide { std.sys.Host } {
+        for line in report { std.sys.Stdio.write_out("$line\n")? }
+    }
+}
+
+test "lock keeps them apart" {
+    never_both(.Broken).assert_violated()
+    never_both(.Simple).assert_proved()
+    never_both(.Polite).assert_proved()
+}
+
+test "simple lock needs strong fairness for b" {
+    b_gets_lock(.Simple, []).assert_violated()
+    b_gets_lock(.Simple, weak()).assert_violated()
+    b_gets_lock(.Simple, strong()).assert_proved()
+}

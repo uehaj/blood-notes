@@ -1,0 +1,234 @@
+{
+  "title": "Blood ノート",
+  "subtitle": "Blood 0.0.23 を試しながら書いたノートです。",
+  "initial": "home",
+  "pages": [
+    {
+      "id": "tutorial",
+      "group": "第1部　まず動かす",
+      "label": "チュートリアル",
+      "desc": "家計簿を集計するコマンドを、3段階で作る",
+      "file": "../blood-tutorial.md"
+    },
+    {
+      "id": "shapes",
+      "group": "第2部　値と型を作る",
+      "label": "struct・enum・match",
+      "desc": "データの形と場合分けを図で",
+      "file": "../blood-shapes.html"
+    },
+    {
+      "id": "text",
+      "group": "第2部　値と型を作る",
+      "label": "文字列と数",
+      "desc": "バイト、コードポイント、書記素。数との変換で変わる値",
+      "file": "../blood-text.html"
+    },
+    {
+      "id": "containers",
+      "group": "第2部　値と型を作る",
+      "label": "Vec・Map・Set",
+      "desc": "値をまとめて入れる型と、選び方",
+      "file": "../blood-containers.html"
+    },
+    {
+      "id": "closures",
+      "group": "第2部　値と型を作る",
+      "label": "クロージャ",
+      "desc": "その場で書く関数と、しまっておけない理由",
+      "file": "../blood-closures.html"
+    },
+    {
+      "id": "traits",
+      "group": "第2部　値と型を作る",
+      "label": "トレイト",
+      "desc": "違う型に同じ約束をさせる。Rust との違いも",
+      "file": "../blood-traits.html"
+    },
+    {
+      "id": "borrow",
+      "group": "第3部　持ち主と借用",
+      "label": "借りる、あげる",
+      "desc": "持ち主と期限。live_view の直し方",
+      "file": "../blood-borrow.html"
+    },
+    {
+      "id": "cleanup",
+      "group": "第3部　持ち主と借用",
+      "label": "後片付け",
+      "desc": "defer、errdefer、線形型。逆の順で閉じる",
+      "file": "../blood-cleanup.html"
+    },
+    {
+      "id": "failures",
+      "group": "第4部　失敗と外の世界",
+      "label": "失敗の扱い",
+      "desc": "fails、?、??、catch、Option の使い分け",
+      "file": "../blood-failures.html"
+    },
+    {
+      "id": "effects",
+      "group": "第4部　失敗と外の世界",
+      "label": "型付きエフェクト",
+      "desc": "何に触る関数かを型に書き、本物と偽物を差し替える",
+      "file": "../blood-effects.html"
+    },
+    {
+      "id": "files",
+      "group": "第4部　失敗と外の世界",
+      "label": "ファイルと JSON",
+      "desc": "読んで、変えて、書き戻す小さな例",
+      "file": "../blood-files-json.html"
+    },
+    {
+      "id": "packages",
+      "group": "第4部　失敗と外の世界",
+      "label": "外部パッケージ",
+      "desc": "足す、固定する、許可する、自分で配る",
+      "file": "../blood-packages.html"
+    },
+    {
+      "id": "concurrency",
+      "group": "第4部　失敗と外の世界",
+      "label": "並行処理とチャンネル",
+      "desc": "3つの店に同時に値段を聞く。タスク、スレッド、チャンネル、共有データ",
+      "file": "../blood-concurrency.html"
+    },
+    {
+      "id": "refinement",
+      "group": "第5部　間違いを見つける",
+      "label": "refinement 型",
+      "desc": "「100以下の整数」のような条件付きの型",
+      "file": "../blood-refinement.html"
+    },
+    {
+      "id": "contracts",
+      "group": "第5部　間違いを見つける",
+      "label": "requires と ensures",
+      "desc": "使う側と作る側の約束を書く。ループの途中の条件も",
+      "file": "../blood-contracts.html"
+    },
+    {
+      "id": "const",
+      "group": "第5部　間違いを見つける",
+      "label": "コンパイル時の計算",
+      "desc": "const に書けるものと、動かす前に見つかる間違い",
+      "file": "../blood-const.html"
+    },
+    {
+      "id": "testing",
+      "group": "第5部　間違いを見つける",
+      "label": "テストの書き方と技法",
+      "desc": "割り勘の関数で、基本の書き方と7つの技法を試す",
+      "file": "../blood-testing.html"
+    },
+    {
+      "id": "chart",
+      "group": "第5部　間違いを見つける",
+      "label": "状態遷移図の作り方",
+      "desc": "1つのモデルから、図と時相論理の検査を出す",
+      "file": "../blood-chart.html"
+    },
+    {
+      "id": "statechart",
+      "group": "第5部　間違いを見つける",
+      "label": "鍵のステートチャート",
+      "desc": "起こりうる状態をすべて調べる。コードと、時相論理のしくみ",
+      "file": "../lock-statechart.html"
+    },
+    {
+      "id": "ui",
+      "group": "第6部　画面を作る",
+      "label": "pkg/ui の解説",
+      "desc": "窓アプリの作り方と、Flutter・SwiftUI・Electron との比較",
+      "file": "../blood-ui-public.html"
+    },
+    {
+      "id": "args",
+      "group": "ほかの言語から来た人へ",
+      "label": "Rust とのちがい",
+      "desc": "引数、文字列、エラーなど10の場面を、両方のコードで比べる",
+      "file": "../blood-vs-rust-args.html"
+    },
+    {
+      "id": "missing",
+      "group": "ほかの言語から来た人へ",
+      "label": "まだないもの",
+      "desc": "import、dyn、as など。代わりの書き方",
+      "file": "../blood-missing.html"
+    },
+    {
+      "id": "attributes",
+      "group": "早見表",
+      "label": "@ の一覧",
+      "desc": "@derive に書ける名前と、関数、テスト、型に付ける印",
+      "file": "../blood-attributes.html"
+    },
+    {
+      "id": "clauses",
+      "group": "早見表",
+      "label": "関数に付ける言葉",
+      "desc": "needs、fails、requires、ensures、move、view などの意味と順番",
+      "file": "../blood-clauses.html"
+    },
+    {
+      "id": "symbols",
+      "group": "早見表",
+      "label": "記号とキーワード",
+      "desc": "?、??、=>、.Some など、見た目で引く",
+      "file": "../blood-symbols.html"
+    },
+    {
+      "id": "errors",
+      "group": "早見表",
+      "label": "エラー名",
+      "desc": "意味と直し方を、名前で引く",
+      "file": "../blood-errors.html"
+    },
+    {
+      "id": "when",
+      "group": "早見表",
+      "label": "いつ分かるか、コマンド",
+      "desc": "動かす前に分かる間違いと、test・check・lint の違い",
+      "file": "../blood-when.html"
+    },
+    {
+      "id": "library",
+      "group": "早見表",
+      "label": "ライブラリ",
+      "desc": "標準ライブラリと公式パッケージを、したいことから引く",
+      "file": "../blood-library.html"
+    }
+  ],
+  "quick": [
+    "home",
+    "tutorial",
+    "shapes",
+    "text",
+    "containers",
+    "closures",
+    "traits",
+    "borrow",
+    "cleanup",
+    "failures",
+    "effects",
+    "files",
+    "packages",
+    "concurrency",
+    "refinement",
+    "contracts",
+    "const",
+    "testing",
+    "chart",
+    "statechart",
+    "ui",
+    "args",
+    "missing",
+    "attributes",
+    "clauses",
+    "symbols",
+    "errors",
+    "when",
+    "library"
+  ]
+}

@@ -1,0 +1,5 @@
+Package {
+    name: "lock"
+    entry: "lock.main"
+    deps: [Dep { name: "verify", source: .Blood }]
+}

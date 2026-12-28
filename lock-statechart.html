@@ -1,0 +1,278 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>鍵のモデルのステートチャート</title><style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--edge:#7d8da1;--hot:#b45f06;--bad:#b3261e;--badb:#fbe4e2;--st:#0b7a5c;--stb:#dcf2ea}
+@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--edge:#7f92a8;--hot:#f0b860;--bad:#ff9d94;--badb:#48211f;--st:#5fcfa9;--stb:#143a30}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}main{max-width:940px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.4rem,4vw,1.9rem);line-height:1.4;margin:0 0 8px}h2{font-size:1.2rem;margin:40px 0 6px}p{margin:0 0 14px;max-width:46em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}svg{display:block;width:100%;min-width:640px;height:auto}
+.e{fill:none;stroke:var(--edge);stroke-width:1.6}.e.hot{stroke:var(--hot);stroke-width:4}.mk{fill:var(--edge)}.mk.hot{fill:var(--hot)}
+.el{font:13px ui-monospace,Menlo,monospace;fill:var(--sub);paint-order:stroke;stroke:var(--panel);stroke-width:5px}.el.hot{fill:var(--hot);font-weight:700}
+.nd rect{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}.nd text{font-size:16px;fill:var(--ink)}.start rect{fill:var(--stb);stroke:var(--st);stroke-width:2.5}.bad rect{fill:var(--badb);stroke:var(--bad);stroke-width:3}.gone rect{stroke:var(--edge);stroke-dasharray:6 5;fill:none}.gone text{fill:var(--sub);text-decoration:line-through}
+b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto;margin:10px 0 0}summary{cursor:pointer}details{margin-top:12px}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--line)}thead th{border-top:0;color:var(--sub);font-size:.88rem}code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.box>pre{margin:4px}.box+p,.scroll+p{margin-top:14px}h3{font-size:1.02rem;margin:26px 0 6px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:4px 0 20px}.pics figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px}.pics img{display:block;width:100%;height:auto}.pics figcaption{text-align:center;font-weight:600;font-size:.94rem}
+.col{margin:18px 0;padding:14px 18px 6px;background:var(--stb);border-left:6px solid var(--st);border-radius:0 12px 12px 0}.col h3{margin:0 0 8px}.col pre{margin:0 0 14px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head><body><main><h1>鍵のステートチャート</h1>
+<h2>やりたいこと</h2>
+<p>A と B の2人が、1つしかない部屋を使います。同時には入れないように、鍵を作ります。確かめたいことは2つです。</p>
+<ul>
+<li><b>2人が同時に使うことは、決してないか。</b></li>
+<li><b>待っている人は、いつか必ず使えるか。</b></li>
+</ul>
+<div class="pics"><figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MjAgMjUwIj48c3R5bGU+Lnd7ZmlsbDojZmZmO3N0cm9rZTojMTcyMTJlfS5me2ZpbGw6I2UzZTlmMH0udHtmaWxsOiMxNzIxMmV9Lmx7c3Ryb2tlOiMxNzIxMmU7ZmlsbDpub25lfS5he2ZpbGw6IzFmNWZkMH0uYntmaWxsOiNiNDVmMDZ9Lmd7ZmlsbDojMGI3YTVjfS5nbHtzdHJva2U6IzBiN2E1YztmaWxsOm5vbmV9LnJ7c3Ryb2tlOiNiMzI2MWU7ZmlsbDpub25lfS5ke2ZpbGw6I2M5OWI2MztzdHJva2U6IzE3MjEyZX10ZXh0e2ZvbnQtZmFtaWx5OiJIaXJhZ2lubyBTYW5zIiwiTm90byBTYW5zIEpQIixzYW5zLXNlcmlmO2ZvbnQtd2VpZ2h0OjcwMDt0ZXh0LWFuY2hvcjptaWRkbGV9QG1lZGlhKHByZWZlcnMtY29sb3Itc2NoZW1lOmRhcmspey53e2ZpbGw6IzIyMzAzZjtzdHJva2U6I2U2ZWRmNX0uZntmaWxsOiMzMTQyNTV9LnR7ZmlsbDojZTZlZGY1fS5se3N0cm9rZTojZTZlZGY1fS5he2ZpbGw6IzRhODZlYX0uYntmaWxsOiNjZjdhMWN9Lmd7ZmlsbDojNWZjZmE5fS5nbHtzdHJva2U6IzVmY2ZhOX0ucntzdHJva2U6I2ZmOWQ5NH0uZHtmaWxsOiM4YTY1Mzk7c3Ryb2tlOiNlNmVkZjV9fTwvc3R5bGU+PHJlY3QgY2xhc3M9InciIHg9IjcwIiB5PSIzMCIgd2lkdGg9IjI4MCIgaGVpZ2h0PSIxODAiIHJ4PSI2IiBzdHJva2Utd2lkdGg9IjQiLz48cmVjdCBjbGFzcz0iZiIgeD0iNzIiIHk9IjE4NiIgd2lkdGg9IjI3NiIgaGVpZ2h0PSIyMiIvPjx0ZXh0IGNsYXNzPSJ0IiB4PSIyMTAiIHk9IjU4IiBmb250LXNpemU9IjE2Ij7pg6jlsYvjga8x44GkPC90ZXh0PjxyZWN0IGNsYXNzPSJkIiB4PSIxODAiIHk9IjE0NiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGNsYXNzPSJsIiBkPSJNMTg4IDE1NHYzNE0yMzIgMTU0djM0IiBzdHJva2Utd2lkdGg9IjQiLz48Zz48cGF0aCBjbGFzcz0iYSIgZD0iTTEwNiAxODh2LTM0YTI0IDI0IDAgMCAxIDQ4IDB2MzR6Ii8+PGNpcmNsZSBjbGFzcz0iYSIgY3g9IjEzMCIgY3k9IjExMiIgcj0iMTkiLz48Y2lyY2xlIGN4PSIxMjMiIGN5PSIxMTAiIHI9IjIuNiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjEzNyIgY3k9IjExMCIgcj0iMi42IiBmaWxsPSIjZmZmIi8+PHRleHQgeD0iMTMwIiB5PSIxNzIiIGZvbnQtc2l6ZT0iMjIiIGZpbGw9IiNmZmYiPkE8L3RleHQ+PC9nPjxnPjxwYXRoIGNsYXNzPSJiIiBkPSJNMjY2IDE4OHYtMzRhMjQgMjQgMCAwIDEgNDggMHYzNHoiLz48Y2lyY2xlIGNsYXNzPSJiIiBjeD0iMjkwIiBjeT0iMTEyIiByPSIxOSIvPjxjaXJjbGUgY3g9IjI4MyIgY3k9IjExMCIgcj0iMi42IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMjk3IiBjeT0iMTEwIiByPSIyLjYiIGZpbGw9IiNmZmYiLz48dGV4dCB4PSIyOTAiIHk9IjE3MiIgZm9udC1zaXplPSIyMiIgZmlsbD0iI2ZmZiI+QjwvdGV4dD48L2c+PHBhdGggY2xhc3M9InIiIGQ9Ik05MiA0NEwzMjggMjA0TTMyOCA0NEw5MiAyMDQiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjgyIi8+PC9zdmc+" alt="1つの部屋に A と B が同時に入っている絵に、大きなバツ印"><figcaption>1. これが起きないこと</figcaption></figure><figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MjAgMjUwIj48c3R5bGU+Lnd7ZmlsbDojZmZmO3N0cm9rZTojMTcyMTJlfS5me2ZpbGw6I2UzZTlmMH0udHtmaWxsOiMxNzIxMmV9Lmx7c3Ryb2tlOiMxNzIxMmU7ZmlsbDpub25lfS5he2ZpbGw6IzFmNWZkMH0uYntmaWxsOiNiNDVmMDZ9Lmd7ZmlsbDojMGI3YTVjfS5nbHtzdHJva2U6IzBiN2E1YztmaWxsOm5vbmV9LnJ7c3Ryb2tlOiNiMzI2MWU7ZmlsbDpub25lfS5ke2ZpbGw6I2M5OWI2MztzdHJva2U6IzE3MjEyZX10ZXh0e2ZvbnQtZmFtaWx5OiJIaXJhZ2lubyBTYW5zIiwiTm90byBTYW5zIEpQIixzYW5zLXNlcmlmO2ZvbnQtd2VpZ2h0OjcwMDt0ZXh0LWFuY2hvcjptaWRkbGV9QG1lZGlhKHByZWZlcnMtY29sb3Itc2NoZW1lOmRhcmspey53e2ZpbGw6IzIyMzAzZjtzdHJva2U6I2U2ZWRmNX0uZntmaWxsOiMzMTQyNTV9LnR7ZmlsbDojZTZlZGY1fS5se3N0cm9rZTojZTZlZGY1fS5he2ZpbGw6IzRhODZlYX0uYntmaWxsOiNjZjdhMWN9Lmd7ZmlsbDojNWZjZmE5fS5nbHtzdHJva2U6IzVmY2ZhOX0ucntzdHJva2U6I2ZmOWQ5NH0uZHtmaWxsOiM4YTY1Mzk7c3Ryb2tlOiNlNmVkZjV9fTwvc3R5bGU+PHJlY3QgY2xhc3M9InciIHg9IjIwIiB5PSIzMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIxODAiIHJ4PSI2IiBzdHJva2Utd2lkdGg9IjQiLz48cmVjdCBjbGFzcz0iZiIgeD0iMjIiIHk9IjE4NiIgd2lkdGg9IjE4NiIgaGVpZ2h0PSIyMiIvPjx0ZXh0IGNsYXNzPSJ0IiB4PSI5NiIgeT0iNTgiIGZvbnQtc2l6ZT0iMTYiPuS9v+eUqOS4rTwvdGV4dD48Zz48cGF0aCBjbGFzcz0iYSIgZD0iTTY4IDE4OHYtMzRhMjQgMjQgMCAwIDEgNDggMHYzNHoiLz48Y2lyY2xlIGNsYXNzPSJhIiBjeD0iOTIiIGN5PSIxMTIiIHI9IjE5Ii8+PGNpcmNsZSBjeD0iODUiIGN5PSIxMTAiIHI9IjIuNiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9Ijk5IiBjeT0iMTEwIiByPSIyLjYiIGZpbGw9IiNmZmYiLz48dGV4dCB4PSI5MiIgeT0iMTcyIiBmb250LXNpemU9IjIyIiBmaWxsPSIjZmZmIj5BPC90ZXh0PjwvZz48cmVjdCBjbGFzcz0iZCIgeD0iMTgwIiB5PSI4NCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjEyNiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggY2xhc3M9ImwiIGQ9Ik0xOTAgMTQ2di05YTcgNyAwIDAgMSAxNCAwdjkiIHN0cm9rZS13aWR0aD0iMy41Ii8+PHJlY3QgeD0iMTg1IiB5PSIxNDUiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxOSIgcng9IjMiIGZpbGw9IiNmMGMwNDAiIHN0cm9rZT0iIzE3MjEyZSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iMTk3IiBjeT0iMTU0IiByPSIyLjYiIGZpbGw9IiMxNzIxMmUiLz48cGF0aCBjbGFzcz0ibCIgZD0iTTIxNCAyMTBINDA0IiBzdHJva2Utd2lkdGg9IjQiLz48Zz48cGF0aCBjbGFzcz0iYiIgZD0iTTI2NiAyMDh2LTM0YTI0IDI0IDAgMCAxIDQ4IDB2MzR6Ii8+PGNpcmNsZSBjbGFzcz0iYiIgY3g9IjI5MCIgY3k9IjEzMiIgcj0iMTkiLz48Y2lyY2xlIGN4PSIyODMiIGN5PSIxMzAiIHI9IjIuNiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjI5NyIgY3k9IjEzMCIgcj0iMi42IiBmaWxsPSIjZmZmIi8+PHRleHQgeD0iMjkwIiB5PSIxOTIiIGZvbnQtc2l6ZT0iMjIiIGZpbGw9IiNmZmYiPkI8L3RleHQ+PC9nPjxjaXJjbGUgY2xhc3M9InciIGN4PSIzNjIiIGN5PSI2NiIgcj0iMjgiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGNsYXNzPSJsIiBkPSJNMzYyIDQ4djE4bDEzIDgiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGNsYXNzPSJ3IiBjeD0iMzMyIiBjeT0iMTAwIiByPSI2IiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGNsYXNzPSJ3IiBjeD0iMzIwIiBjeT0iMTEyIiByPSIzLjUiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGNsYXNzPSJnbCIgZD0iTTI3NiA5OEMyNjIgNjIgMjM4IDU0IDIyNCA3NCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjIgMTAiLz48cGF0aCBjbGFzcz0iZyIgZD0iTTIxNiA4NGwyLTIwIDE2IDExeiIvPjx0ZXh0IGNsYXNzPSJnIiB4PSIyNjIiIHk9IjQwIiBmb250LXNpemU9IjE2Ij7jgYTjgaTjgYvlv4XjgZrvvJ88L3RleHQ+PC9zdmc+" alt="A が使っている部屋の鍵のかかった扉の前で、B が時計を思い浮かべて待っている絵"><figcaption>2. 待っている B の番が来ること</figcaption></figure></div>
+<p>それぞれの人は「休む → 待つ → 使う → 休む」を繰り返します。どちらが先に動くかは決まっていないので、何回か試して大丈夫でも、安心はできません。そこで、<b>起こりうる状態を全部たどって</b>調べます。2人の状態の組は 3 × 3 で9通りしかなく、全部を図にできます。</p>
+<h2>モデルのコード</h2>
+<p>まず、2人の状態と、起こりうる動きを型で書きます。</p>
+<div class="box"><pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Phase</span> { <span class="hl-t">Idle</span>, <span class="hl-t">Waiting</span>, <span class="hl-t">Using</span> }        <span class="hl-c">// 休む、待つ、使う
+</span>
+@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>)
+<span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">State</span> { <span class="hl-k">pub</span> a: <span class="hl-t">Phase</span>, <span class="hl-k">pub</span> b: <span class="hl-t">Phase</span> }
+
+@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Act</span> { <span class="hl-t">AskA</span>, <span class="hl-t">EnterA</span>, <span class="hl-t">LeaveA</span>, <span class="hl-t">AskB</span>, <span class="hl-t">EnterB</span>, <span class="hl-t">LeaveB</span> }
+
+@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Lock</span> { <span class="hl-t">Broken</span>, <span class="hl-t">Simple</span> }               <span class="hl-c">// 鍵を見ない、空いていれば入る</span></pre></div>
+<p>次に、鍵の決まりを <code>verify.Model</code> で書きます。4つの関数の役目は「<a href="blood-chart.html">状態遷移図の作り方</a>」と同じです。ここでは、いつも守ることを書く <code>check</code> で「2人が同時に使わない」を調べます。</p>
+<div class="box"><pre><span class="hl-k">impl</span> verify.<span class="hl-t">Model</span>&lt;<span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Lock</span> {
+    <span class="hl-c">// 最初の状態
+</span>    <span class="hl-k">fn</span> <span class="hl-f">init</span>(m: <span class="hl-t">Lock</span>, <span class="hl-k">mut</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">State</span>&gt;) {
+        out.push(<span class="hl-t">State</span> { a: .<span class="hl-t">Idle</span>, b: .<span class="hl-t">Idle</span> })
+    }
+
+    <span class="hl-c">// その状態で起こりうる動き
+</span>    <span class="hl-k">fn</span> <span class="hl-f">actions</span>(m: <span class="hl-t">Lock</span>, s: <span class="hl-t">State</span>, <span class="hl-k">mut</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">Act</span>&gt;) {
+        <span class="hl-k">match</span> s.a {
+            .<span class="hl-t">Idle</span> =&gt; out.push(.<span class="hl-t">AskA</span>)
+            .<span class="hl-t">Waiting</span> =&gt; <span class="hl-k">if</span> m == .<span class="hl-t">Broken</span> || s.b != .<span class="hl-t">Using</span> { out.push(.<span class="hl-t">EnterA</span>) }
+            .<span class="hl-t">Using</span> =&gt; out.push(.<span class="hl-t">LeaveA</span>)
+        }
+        <span class="hl-k">match</span> s.b {
+            .<span class="hl-t">Idle</span> =&gt; out.push(.<span class="hl-t">AskB</span>)
+            .<span class="hl-t">Waiting</span> =&gt; <span class="hl-k">if</span> m == .<span class="hl-t">Broken</span> || s.a != .<span class="hl-t">Using</span> { out.push(.<span class="hl-t">EnterB</span>) }
+            .<span class="hl-t">Using</span> =&gt; out.push(.<span class="hl-t">LeaveB</span>)
+        }
+    }
+
+    <span class="hl-c">// 動いた後の状態
+</span>    <span class="hl-k">fn</span> <span class="hl-f">step</span>(m: <span class="hl-t">Lock</span>, s: <span class="hl-t">State</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">Option</span>&lt;<span class="hl-t">State</span>&gt; {
+        <span class="hl-k">match</span> a {
+            .<span class="hl-t">AskA</span> =&gt; .<span class="hl-t">Some</span>(<span class="hl-t">State</span> { a: .<span class="hl-t">Waiting</span>, b: s.b })
+            .<span class="hl-t">EnterA</span> =&gt; .<span class="hl-t">Some</span>(<span class="hl-t">State</span> { a: .<span class="hl-t">Using</span>, b: s.b })
+            .<span class="hl-t">LeaveA</span> =&gt; .<span class="hl-t">Some</span>(<span class="hl-t">State</span> { a: .<span class="hl-t">Idle</span>, b: s.b })
+            .<span class="hl-t">AskB</span> =&gt; .<span class="hl-t">Some</span>(<span class="hl-t">State</span> { a: s.a, b: .<span class="hl-t">Waiting</span> })
+            .<span class="hl-t">EnterB</span> =&gt; .<span class="hl-t">Some</span>(<span class="hl-t">State</span> { a: s.a, b: .<span class="hl-t">Using</span> })
+            .<span class="hl-t">LeaveB</span> =&gt; .<span class="hl-t">Some</span>(<span class="hl-t">State</span> { a: s.a, b: .<span class="hl-t">Idle</span> })
+        }
+    }
+
+    <span class="hl-c">// どの状態でも守ること：2人が同時に使わない
+</span>    <span class="hl-k">fn</span> <span class="hl-f">check</span>(m: <span class="hl-t">Lock</span>, s: <span class="hl-t">State</span>, <span class="hl-k">mut</span> broken: <span class="hl-t">Vec</span>&lt;verify.<span class="hl-t">FailureId</span>&gt;) {
+        <span class="hl-k">if</span> s.a == .<span class="hl-t">Using</span> &amp;&amp; s.b == .<span class="hl-t">Using</span> {
+            broken.push(verify.<span class="hl-t">FailureId</span>.<span class="hl-k">invariant</span>(<span class="hl-s">"</span><span class="hl-s">both_using</span><span class="hl-s">"</span>, .<span class="hl-t">Custom</span>(<span class="hl-s">"</span><span class="hl-s">mutual_exclusion</span><span class="hl-s">"</span>)))
+        }
+    }
+}</pre></div>
+<p><code>step</code> が <code>Option&lt;State&gt;</code> を返すのは、「その状態では、その動きはできない」を <code>.None</code> で表せるようにするためです。Option の読み方は「<a href="blood-failures.html">失敗の扱い</a>」にあります。</p>
+<p>鍵の違いは <code>actions</code> の <code>if</code> だけです。<code>Simple</code> は、相手が使っていないときだけ <code>Enter</code> を許します。<code>Broken</code> は確かめずに許します。</p>
+<p>状態をたどる処理は書いていません。<code>pkg/verify</code> が、この4つをもとに全部の状態を作ります。</p>
+<h2>検査したモデルを、そのまま図にする</h2>
+<p>これから見る図は、手で考えた設計図ではありません。上のモデルを <code>pkg/verify</code> が全部たどった記録です。図にするには、<code>Phase</code> と <code>State</code> の <code>@derive</code> に <code>verify.Statechart</code> を足し、次を書きます。</p>
+<div class="box"><pre><span class="hl-k">impl</span> verify.<span class="hl-t">Named</span>&lt;<span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Lock</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">action_name</span>(m: <span class="hl-t">Lock</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">str</span> { <span class="hl-s">"</span><span class="hl-s">$a</span><span class="hl-s">"</span>.replace(<span class="hl-s">"</span><span class="hl-s">Act.</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">"</span>) }    <span class="hl-c">// 矢印の名前
+</span>}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">chart</span>(lock: <span class="hl-t">Lock</span>) -&gt; <span class="hl-t">str</span> {
+    <span class="hl-k">let</span> found = verify.spec&lt;<span class="hl-t">Lock</span>, <span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt;(lock).try_explore(.{})
+    verify.<span class="hl-t">Spec</span>.render_statechart(lock, <span class="hl-s">"</span><span class="hl-s">lock</span><span class="hl-s">"</span>, found)
+}</pre></div>
+<p>時相論理で調べるときも、同じ <code>try_explore</code> の結果を使います。だから、図と検査は同じモデルを見ています。返ってくるのは Mermaid の文字なので、下の図は読みやすいように配置と色、日本語の名前を直してあります。</p>
+<h2>図の読み方</h2>
+<p>四角が2人の状態の組、矢印が1回の動きです。<code>Ask</code> は待ち始める、<code>Enter</code> は使い始める、<code>Leave</code> は使い終わる動きです。横に進むと A が、縦に進むと B が動きます。<b class="s">緑</b>が最初の状態です。</p>
+<h2>Simple：空いていれば入れる鍵</h2><p>「両方が使う」に入る矢印はありません。だから、同時に使うことは決してありません。<b class="h">太い輪</b>は、この章の後半で調べる「待てば、いつか必ず使える」が破れる例です。B が待ったまま、A だけが回り続けます。</p><div class="box"><svg viewBox="0 0 800 490" role="img" aria-label="Simple の状態遷移図。8状態、14本の矢印"><defs><marker id="nsimple" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="mk "/></marker><marker id="hsimple" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="mk hot"/></marker></defs><path class="e " d="M218 120 L348 120" marker-end="url(#nsimple)"/><path class="e " d="M150 150 L150 246" marker-end="url(#nsimple)"/><path class="e " d="M488 120 L618 120" marker-end="url(#nsimple)"/><path class="e " d="M420 150 L420 246" marker-end="url(#nsimple)"/><path class="e " d="M150 310 L150 406" marker-end="url(#nsimple)"/><path class="e " d="M690 90 Q420 4 162 87" marker-end="url(#nsimple)"/><path class="e " d="M690 150 L690 246" marker-end="url(#nsimple)"/><path class="e " d="M420 310 L420 406" marker-end="url(#nsimple)"/><path class="e " d="M218 440 L348 440" marker-end="url(#nsimple)"/><path class="e " d="M82 440 Q10 280 79 130" marker-end="url(#nsimple)"/><path class="e " d="M352 440 Q280 280 349 130" marker-end="url(#nsimple)"/><path class="e hot" d="M218 280 L348 280" marker-end="url(#hsimple)"/><path class="e hot" d="M488 280 L618 280" marker-end="url(#hsimple)"/><path class="e hot" d="M690 250 Q420 164 162 247" marker-end="url(#hsimple)"/><g class="nd start"><rect x="82" y="90" width="136" height="60" rx="10"/><text x="150" y="115" text-anchor="middle">A 休む</text><text x="150" y="138" text-anchor="middle">B 休む</text></g><g class="nd "><rect x="82" y="250" width="136" height="60" rx="10"/><text x="150" y="275" text-anchor="middle">A 休む</text><text x="150" y="298" text-anchor="middle">B 待つ</text></g><g class="nd "><rect x="82" y="410" width="136" height="60" rx="10"/><text x="150" y="435" text-anchor="middle">A 休む</text><text x="150" y="458" text-anchor="middle">B 使う</text></g><g class="nd "><rect x="352" y="90" width="136" height="60" rx="10"/><text x="420" y="115" text-anchor="middle">A 待つ</text><text x="420" y="138" text-anchor="middle">B 休む</text></g><g class="nd "><rect x="352" y="250" width="136" height="60" rx="10"/><text x="420" y="275" text-anchor="middle">A 待つ</text><text x="420" y="298" text-anchor="middle">B 待つ</text></g><g class="nd "><rect x="352" y="410" width="136" height="60" rx="10"/><text x="420" y="435" text-anchor="middle">A 待つ</text><text x="420" y="458" text-anchor="middle">B 使う</text></g><g class="nd "><rect x="622" y="90" width="136" height="60" rx="10"/><text x="690" y="115" text-anchor="middle">A 使う</text><text x="690" y="138" text-anchor="middle">B 休む</text></g><g class="nd "><rect x="622" y="250" width="136" height="60" rx="10"/><text x="690" y="275" text-anchor="middle">A 使う</text><text x="690" y="298" text-anchor="middle">B 待つ</text></g><g class="nd gone"><rect x="622" y="410" width="136" height="60" rx="10"/><text x="690" y="435" text-anchor="middle">A 使う</text><text x="690" y="458" text-anchor="middle">B 使う</text></g><text class="el " x="303" y="112" text-anchor="middle">AskA</text><text class="el " x="180" y="220" text-anchor="middle">AskB</text><text class="el " x="573" y="112" text-anchor="middle">EnterA</text><text class="el " x="450" y="220" text-anchor="middle">AskB</text><text class="el " x="180" y="380" text-anchor="middle">EnterB</text><text class="el " x="538" y="49" text-anchor="middle">LeaveA</text><text class="el " x="720" y="220" text-anchor="middle">AskB</text><text class="el " x="450" y="380" text-anchor="middle">EnterB</text><text class="el " x="303" y="432" text-anchor="middle">AskA</text><text class="el " x="52" y="352" text-anchor="middle">LeaveB</text><text class="el " x="322" y="352" text-anchor="middle">LeaveB</text><text class="el hot" x="303" y="272" text-anchor="middle">AskA</text><text class="el hot" x="573" y="272" text-anchor="middle">EnterA</text><text class="el hot" x="538" y="209" text-anchor="middle">LeaveA</text></svg></div>
+<details><summary>Blood が出力した Mermaid</summary><pre>stateDiagram-v2
+    %% suite: lock
+    %% verdict: PROVED lock (8 states, 14 edges, depth 4)
+    [*] --&gt; State_a_3dIdle_2c_20b_3dIdle
+    State_a_3dIdle_2c_20b_3dIdle --&gt; State_a_3dWaiting_2c_20b_3dIdle : AskA
+    State_a_3dIdle_2c_20b_3dIdle --&gt; State_a_3dIdle_2c_20b_3dWaiting : AskB
+    State_a_3dWaiting_2c_20b_3dIdle --&gt; State_a_3dUsing_2c_20b_3dIdle : EnterA
+    State_a_3dWaiting_2c_20b_3dIdle --&gt; State_a_3dWaiting_2c_20b_3dWaiting : AskB
+    State_a_3dIdle_2c_20b_3dWaiting --&gt; State_a_3dWaiting_2c_20b_3dWaiting : AskA
+    State_a_3dIdle_2c_20b_3dWaiting --&gt; State_a_3dIdle_2c_20b_3dUsing : EnterB
+    State_a_3dUsing_2c_20b_3dIdle --&gt; State_a_3dIdle_2c_20b_3dIdle : LeaveA
+    State_a_3dUsing_2c_20b_3dIdle --&gt; State_a_3dUsing_2c_20b_3dWaiting : AskB
+    State_a_3dWaiting_2c_20b_3dWaiting --&gt; State_a_3dUsing_2c_20b_3dWaiting : EnterA
+    State_a_3dWaiting_2c_20b_3dWaiting --&gt; State_a_3dWaiting_2c_20b_3dUsing : EnterB
+    State_a_3dIdle_2c_20b_3dUsing --&gt; State_a_3dWaiting_2c_20b_3dUsing : AskA
+    State_a_3dIdle_2c_20b_3dUsing --&gt; State_a_3dIdle_2c_20b_3dIdle : LeaveB
+    State_a_3dUsing_2c_20b_3dWaiting --&gt; State_a_3dIdle_2c_20b_3dWaiting : LeaveA
+    State_a_3dWaiting_2c_20b_3dUsing --&gt; State_a_3dWaiting_2c_20b_3dIdle : LeaveB</pre></details>
+<h2>Broken：鍵を見ない版</h2><p>右下の<b class="b">両方が使う</b>状態に入れてしまいます。<b class="h">太い矢印</b>は、最初の状態からそこに着く手順です。違反が見つかった所で調べるのをやめるので、その状態から出る矢印は描かれていません。</p><div class="box"><svg viewBox="0 0 800 490" role="img" aria-label="Broken の状態遷移図。9状態、16本の矢印。両方が使う状態に入れる"><defs><marker id="nbroken" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="mk "/></marker><marker id="hbroken" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="mk hot"/></marker></defs><path class="e " d="M150 150 L150 246" marker-end="url(#nbroken)"/><path class="e " d="M420 150 L420 246" marker-end="url(#nbroken)"/><path class="e " d="M218 280 L348 280" marker-end="url(#nbroken)"/><path class="e " d="M150 310 L150 406" marker-end="url(#nbroken)"/><path class="e " d="M690 90 Q420 4 162 87" marker-end="url(#nbroken)"/><path class="e " d="M488 280 L618 280" marker-end="url(#nbroken)"/><path class="e " d="M420 310 L420 406" marker-end="url(#nbroken)"/><path class="e " d="M218 440 L348 440" marker-end="url(#nbroken)"/><path class="e " d="M82 440 Q10 280 79 130" marker-end="url(#nbroken)"/><path class="e " d="M690 250 Q420 164 162 247" marker-end="url(#nbroken)"/><path class="e " d="M488 440 L618 440" marker-end="url(#nbroken)"/><path class="e " d="M352 440 Q280 280 349 130" marker-end="url(#nbroken)"/><path class="e hot" d="M218 120 L348 120" marker-end="url(#hbroken)"/><path class="e hot" d="M488 120 L618 120" marker-end="url(#hbroken)"/><path class="e hot" d="M690 150 L690 246" marker-end="url(#hbroken)"/><path class="e hot" d="M690 310 L690 406" marker-end="url(#hbroken)"/><g class="nd start"><rect x="82" y="90" width="136" height="60" rx="10"/><text x="150" y="115" text-anchor="middle">A 休む</text><text x="150" y="138" text-anchor="middle">B 休む</text></g><g class="nd "><rect x="82" y="250" width="136" height="60" rx="10"/><text x="150" y="275" text-anchor="middle">A 休む</text><text x="150" y="298" text-anchor="middle">B 待つ</text></g><g class="nd "><rect x="82" y="410" width="136" height="60" rx="10"/><text x="150" y="435" text-anchor="middle">A 休む</text><text x="150" y="458" text-anchor="middle">B 使う</text></g><g class="nd "><rect x="352" y="90" width="136" height="60" rx="10"/><text x="420" y="115" text-anchor="middle">A 待つ</text><text x="420" y="138" text-anchor="middle">B 休む</text></g><g class="nd "><rect x="352" y="250" width="136" height="60" rx="10"/><text x="420" y="275" text-anchor="middle">A 待つ</text><text x="420" y="298" text-anchor="middle">B 待つ</text></g><g class="nd "><rect x="352" y="410" width="136" height="60" rx="10"/><text x="420" y="435" text-anchor="middle">A 待つ</text><text x="420" y="458" text-anchor="middle">B 使う</text></g><g class="nd "><rect x="622" y="90" width="136" height="60" rx="10"/><text x="690" y="115" text-anchor="middle">A 使う</text><text x="690" y="138" text-anchor="middle">B 休む</text></g><g class="nd "><rect x="622" y="250" width="136" height="60" rx="10"/><text x="690" y="275" text-anchor="middle">A 使う</text><text x="690" y="298" text-anchor="middle">B 待つ</text></g><g class="nd bad"><rect x="622" y="410" width="136" height="60" rx="10"/><text x="690" y="435" text-anchor="middle">A 使う</text><text x="690" y="458" text-anchor="middle">B 使う</text></g><text class="el " x="180" y="220" text-anchor="middle">AskB</text><text class="el " x="450" y="220" text-anchor="middle">AskB</text><text class="el " x="303" y="272" text-anchor="middle">AskA</text><text class="el " x="180" y="380" text-anchor="middle">EnterB</text><text class="el " x="538" y="49" text-anchor="middle">LeaveA</text><text class="el " x="573" y="272" text-anchor="middle">EnterA</text><text class="el " x="450" y="380" text-anchor="middle">EnterB</text><text class="el " x="303" y="432" text-anchor="middle">AskA</text><text class="el " x="52" y="352" text-anchor="middle">LeaveB</text><text class="el " x="538" y="209" text-anchor="middle">LeaveA</text><text class="el " x="573" y="432" text-anchor="middle">EnterA</text><text class="el " x="322" y="352" text-anchor="middle">LeaveB</text><text class="el hot" x="303" y="112" text-anchor="middle">AskA</text><text class="el hot" x="573" y="112" text-anchor="middle">EnterA</text><text class="el hot" x="720" y="220" text-anchor="middle">AskB</text><text class="el hot" x="720" y="380" text-anchor="middle">EnterB</text></svg></div>
+<details><summary>Blood が出力した Mermaid</summary><pre>stateDiagram-v2
+    %% suite: lock
+    %% verdict: VIOLATED explore both_using custom:mutual_exclusion — explore breaks both_using custom:mutual_exclusion after 4 steps
+    note right of State_a_3dIdle_2c_20b_3dIdle : VIOLATED explore both_using custom:mutual_exclusion
+    [*] --&gt; State_a_3dIdle_2c_20b_3dIdle
+    State_a_3dIdle_2c_20b_3dIdle --&gt; State_a_3dWaiting_2c_20b_3dIdle : AskA
+    State_a_3dIdle_2c_20b_3dIdle --&gt; State_a_3dIdle_2c_20b_3dWaiting : AskB
+    State_a_3dWaiting_2c_20b_3dIdle --&gt; State_a_3dUsing_2c_20b_3dIdle : EnterA
+    State_a_3dWaiting_2c_20b_3dIdle --&gt; State_a_3dWaiting_2c_20b_3dWaiting : AskB
+    State_a_3dIdle_2c_20b_3dWaiting --&gt; State_a_3dWaiting_2c_20b_3dWaiting : AskA
+    State_a_3dIdle_2c_20b_3dWaiting --&gt; State_a_3dIdle_2c_20b_3dUsing : EnterB
+    State_a_3dUsing_2c_20b_3dIdle --&gt; State_a_3dIdle_2c_20b_3dIdle : LeaveA
+    State_a_3dUsing_2c_20b_3dIdle --&gt; State_a_3dUsing_2c_20b_3dWaiting : AskB
+    State_a_3dWaiting_2c_20b_3dWaiting --&gt; State_a_3dUsing_2c_20b_3dWaiting : EnterA
+    State_a_3dWaiting_2c_20b_3dWaiting --&gt; State_a_3dWaiting_2c_20b_3dUsing : EnterB
+    State_a_3dIdle_2c_20b_3dUsing --&gt; State_a_3dWaiting_2c_20b_3dUsing : AskA
+    State_a_3dIdle_2c_20b_3dUsing --&gt; State_a_3dIdle_2c_20b_3dIdle : LeaveB
+    State_a_3dUsing_2c_20b_3dWaiting --&gt; State_a_3dIdle_2c_20b_3dWaiting : LeaveA
+    State_a_3dUsing_2c_20b_3dWaiting --&gt; State_a_3dUsing_2c_20b_3dUsing : EnterB
+    State_a_3dWaiting_2c_20b_3dUsing --&gt; State_a_3dUsing_2c_20b_3dUsing : EnterA
+    State_a_3dWaiting_2c_20b_3dUsing --&gt; State_a_3dWaiting_2c_20b_3dIdle : LeaveB
+    %% counterexample: AskA -&gt; EnterA -&gt; AskB -&gt; EnterB</pre></details>
+<h2>「いつか必ず」を調べる：時相論理のしくみ</h2>
+<p>「同時に使わない」は、状態を1つずつ見れば分かります。しかし「待てば、いつか必ず使える」は、1つの状態を見ても分かりません。その先の、時間の流れを見る必要があります。こうした「いつも」「いつか」を扱うのが<b>時相論理</b>（temporal logic）です。</p>
+<p>Blood では、付属のパッケージ <code>pkg/verify</code> がこれを扱います。言語の文法ではなく、ふつうの enum とトレイトで書き、<code>blood test</code> で調べます。</p>
+
+<h3>書ける性質</h3>
+<div class="scroll"><table><thead><tr><th>言いたいこと</th><th>記号</th><th>Blood での書き方</th><th>Simple の鍵で試した結果</th></tr></thead><tbody>
+<tr><td>いつも P</td><td>□P</td><td><code>Model</code> の <code>check</code></td><td>「同時に使わない」は成り立つ</td></tr>
+<tr><td>いつか P</td><td>◇P</td><td><code>.Eventually</code></td><td>「いつか B が使う」は成り立つ</td></tr>
+<tr><td>何度でも P</td><td>□◇P</td><td><code>.AlwaysEventually</code></td><td>「B は何度でも使う」は成り立つ</td></tr>
+<tr><td>いつかから先は、ずっと P</td><td>◇□P</td><td><code>.EventuallyAlways</code></td><td>「B がずっと使い続ける」は<b class="b">破れる</b>。使い終わるから</td></tr>
+<tr><td>P になったら、いつか Q</td><td>P ⇝ Q</td><td><code>.LeadsTo</code></td><td>「B が待てば、いつか使える」は成り立つ</td></tr>
+</tbody></table></div>
+<p>◇、□◇、◇□ の行は、「B の <code>EnterB</code> に強い公平性、<code>AskB</code> に弱い公平性」を付けた結果です。⇝ は <code>EnterB</code> の強い公平性だけで成り立ちました。公平性は、この後で説明します。</p>
+
+<h3>P や Q に名前を付ける</h3>
+<p>性質に出てくる「B が待っている」「B が使っている」を enum にし、どの状態で成り立つかを <code>holds</code> に書きます。</p>
+<div class="box"><pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>)
+<span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Prop</span> { <span class="hl-t">WaitingB</span>, <span class="hl-t">UsingB</span> }
+
+<span class="hl-k">impl</span> verify.<span class="hl-t">Temporal</span>&lt;<span class="hl-t">State</span>, <span class="hl-t">Act</span>, <span class="hl-t">Prop</span>, <span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Lock</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">holds</span>(m: <span class="hl-t">Lock</span>, p: <span class="hl-t">Prop</span>, s: <span class="hl-t">State</span>) -&gt; <span class="hl-t">bool</span> {
+        <span class="hl-k">match</span> p {
+            .<span class="hl-t">WaitingB</span> =&gt; s.b == .<span class="hl-t">Waiting</span>
+            .<span class="hl-t">UsingB</span> =&gt; s.b == .<span class="hl-t">Using</span>
+        }
+    }
+
+    <span class="hl-c">// 公平性（後で説明）を付ける相手。ここでは、動きをそのまま使う
+</span>    <span class="hl-c">// law_bit は、その相手ごとに重ならない番号を付ける
+</span>    <span class="hl-k">fn</span> <span class="hl-f">law</span>(m: <span class="hl-t">Lock</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">Option</span>&lt;<span class="hl-t">Act</span>&gt; { .<span class="hl-t">Some</span>(a) }
+
+    <span class="hl-k">fn</span> <span class="hl-f">law_bit</span>(m: <span class="hl-t">Lock</span>, a: <span class="hl-t">Act</span>) -&gt; <span class="hl-t">u8</span> {
+        <span class="hl-k">match</span> a { .<span class="hl-t">AskA</span> =&gt; <span class="hl-n">0</span>, .<span class="hl-t">EnterA</span> =&gt; <span class="hl-n">1</span>, .<span class="hl-t">LeaveA</span> =&gt; <span class="hl-n">2</span>, .<span class="hl-t">AskB</span> =&gt; <span class="hl-n">3</span>, .<span class="hl-t">EnterB</span> =&gt; <span class="hl-n">4</span>, .<span class="hl-t">LeaveB</span> =&gt; <span class="hl-n">5</span> }
+    }
+}</pre></div>
+
+<h3>調べる</h3>
+<div class="box"><pre><span class="hl-c">// 2人が同時に使うことは、決してない
+</span><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">never_both</span>(lock: <span class="hl-t">Lock</span>) -&gt; verify.<span class="hl-t">Proof</span>&lt;<span class="hl-t">Act</span>&gt; {
+    verify.spec&lt;<span class="hl-t">Lock</span>, <span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt;(lock).try_explore(.{}).verdict
+}
+
+<span class="hl-c">// B が待ったら、いつか必ず B が使える
+</span><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">b_gets_lock</span>(lock: <span class="hl-t">Lock</span>, fair: <span class="hl-t">Vec</span>&lt;verify.<span class="hl-t">Fairness</span>&lt;<span class="hl-t">Act</span>&gt;&gt;) -&gt; verify.<span class="hl-t">Proof</span>&lt;<span class="hl-t">Act</span>&gt; {
+    <span class="hl-k">let</span> sp = verify.spec&lt;<span class="hl-t">Lock</span>, <span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt;(lock)
+    <span class="hl-k">let</span> found = sp.try_explore(.{})
+    <span class="hl-k">let</span> props: <span class="hl-t">Vec</span>&lt;verify.<span class="hl-t">Property</span>&lt;<span class="hl-t">Prop</span>&gt;&gt; = [.<span class="hl-t">LeadsTo</span> { trigger: .<span class="hl-t">WaitingB</span>, response: .<span class="hl-t">UsingB</span> }]
+    sp.try_liveness_of(found.space, props, fair, .{})
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">鍵を見れば、同時には使わない</span><span class="hl-s">"</span> {
+    never_both(.<span class="hl-t">Broken</span>).assert_violated()
+    never_both(.<span class="hl-t">Simple</span>).assert_proved()
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">B が必ず使えるには、強い公平性が要る</span><span class="hl-s">"</span> {
+    b_gets_lock(.<span class="hl-t">Simple</span>, []).assert_violated()
+    b_gets_lock(.<span class="hl-t">Simple</span>, [.<span class="hl-t">Weak</span> { law: .<span class="hl-t">EnterB</span> }]).assert_violated()
+    b_gets_lock(.<span class="hl-t">Simple</span>, [.<span class="hl-t">Strong</span> { law: .<span class="hl-t">EnterB</span> }]).assert_proved()
+}</pre></div>
+
+<h3>反例は「輪」になる</h3>
+<p>「いつか必ず」が破れるのは、<b>ずっと待っても起こらない</b>ときです。状態の数は限られているので、ずっと続く動きは、どこかで同じ状態に戻り、輪になります。そこで <code>pkg/verify</code> は、たどった図の中から、B が使えないまま回り続けられる輪を探します。</p>
+<div class="box"><pre><span class="hl-t">AskB</span> の後、[<span class="hl-t">AskA</span> → <span class="hl-t">EnterA</span> → <span class="hl-t">LeaveA</span>] を永遠に繰り返す</pre></div>
+<p>これが実際に出た反例で、上の Simple の図の太い輪です。</p>
+
+<h3>公平性：ありえない不運を除く</h3>
+<p>この輪では、B は入れる瞬間があるのに、一度も順番が回ってきません。「そこまで不運なことは起こらない」という前提を置くのが<b>公平性</b>（fairness）です。</p>
+<div class="scroll"><table><thead><tr><th>前提</th><th>意味</th><th>B は必ず使えるか</th></tr></thead><tbody>
+<tr><td>なし</td><td>どんな不運もありえる</td><td><b class="b">破れる</b></td></tr>
+<tr><td><code>.Weak</code>（弱い公平性）</td><td><b>ずっと</b>できる動きなら、いつか起こる</td><td><b class="b">破れる</b></td></tr>
+<tr><td><code>.Strong</code>（強い公平性）</td><td><b>何度も</b>できるようになる動きなら、いつか起こる</td><td><b class="s">成り立つ</b></td></tr>
+</tbody></table></div>
+<p>輪の中で、A が使っている間は B は入れません。「ずっとできる」わけではないので、弱い公平性ではこの輪を除けません。A が使い終わるたびに「何度も」入れるようにはなるので、強い公平性なら除けます。</p>
+<p>つまり、このモデルでは「B が入れる機会が何度も来るなら、いつか入る」と仮定すれば、待たされ続けません。OS が実行時間を公平に配っても、この仮定が満たされるとは限りません。本物では、鍵の側に、先に待った人から入れるなどの決まりを足す方法があります。</p>
+
+<h3>これで分かること、分からないこと</h3>
+<ul>
+<li>Simple は8つの状態を全部調べたので、このモデルについては、偶然通ったのではないと言えます。</li>
+<li>調べたのはモデルです。本物の鍵のプログラムがモデルどおりに動くかは、次の <code>conform</code> で調べます。</li>
+<li>状態が増えると調べきれないことがあります。上限で止まったときは、<code>.Proved</code>（証明できた）ではなく <code>.Bounded</code>（途中まで）という結果になります。</li>
+</ul>
+<h2>本物のプログラムは、モデルどおりか：conform</h2>
+<p>モデルが正しくても、本物の鍵を書き間違えれば意味がありません。<code>conform</code> は、モデルの矢印を1本ずつ本物にも行わせ、<b>状態が食い違わないか</b>を調べます。Quint という仕様の言語と Rust のプログラムをつなぐ Quint Connect と、似た役目です（Quint Connect は一般的な知識によるもので、試していません）。</p>
+<p>本物の鍵は、モデルとは違う形で書いてあります。使っている人の名前と、待っている人の名簿です。</p>
+<div class="box"><pre><span class="hl-s">/// 本物の鍵。使っている人を1人だけ覚え、待っている人は名簿に入れる。
+</span><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Door</span> { <span class="hl-k">pub</span> user: <span class="hl-t">Option</span>&lt;<span class="hl-t">str</span>&gt;, <span class="hl-k">pub</span> queue: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; }
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Door</span>.new() -&gt; <span class="hl-t">Door</span> { <span class="hl-t">Door</span> { user: .<span class="hl-t">None</span>, queue: [] } }
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Door</span>.ask(<span class="hl-k">mut</span> d: <span class="hl-t">Door</span>, who: <span class="hl-t">str</span>) { d.queue.push(who.clone()) }
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Door</span>.enter(<span class="hl-k">mut</span> d: <span class="hl-t">Door</span>, who: <span class="hl-t">str</span>) -&gt; <span class="hl-t">bool</span> {
+    <span class="hl-k">if</span> d.user.is_some() || !d.queue.contains(who) { <span class="hl-k">return</span> <span class="hl-k">false</span> }
+    d.queue.retain { x =&gt; x != who }
+    d.user = .<span class="hl-t">Some</span>(who.clone())
+    <span class="hl-k">true</span>
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Door</span>.leave(<span class="hl-k">mut</span> d: <span class="hl-t">Door</span>) {
+    d.user = .<span class="hl-t">None</span>
+}
+
+<span class="hl-k">fn</span> <span class="hl-f">phase</span>(d: <span class="hl-t">Door</span>, who: <span class="hl-t">str</span>) -&gt; <span class="hl-t">Phase</span> {
+    <span class="hl-k">if</span> d.user <span class="hl-k">is</span> .<span class="hl-t">Some</span>(u) { <span class="hl-k">if</span> u == who { <span class="hl-k">return</span> .<span class="hl-t">Using</span> } }
+    <span class="hl-k">if</span> d.queue.contains(who) { .<span class="hl-t">Waiting</span> } <span class="hl-k">else</span> { .<span class="hl-t">Idle</span> }
+}</pre></div>
+<p>次に、モデルの動作と本物の操作をつなぎます。書くのは3つです。<code>reset</code> は最初に戻す、<code>apply</code> は動作を本物に行わせる、<code>observe</code> は本物の状態をモデルの言葉に直す、です。</p>
+<div class="box"><pre><span class="hl-s">/// モデルの動作を、本物の操作につなぐ。
+</span><span class="hl-k">impl</span> verify.<span class="hl-t">Sut</span>&lt;<span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt; <span class="hl-k">for</span> <span class="hl-t">Door</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">reset</span>(<span class="hl-k">mut</span> d: <span class="hl-t">Door</span>) { d = <span class="hl-t">Door</span>.new() }
+
+    <span class="hl-k">fn</span> <span class="hl-f">apply</span>(<span class="hl-k">mut</span> d: <span class="hl-t">Door</span>, a: <span class="hl-t">Act</span>) <span class="hl-k">fails</span> { verify.<span class="hl-t">Refused</span> } {
+        <span class="hl-k">match</span> a {
+            .<span class="hl-t">AskA</span> =&gt; d.ask(<span class="hl-s">"</span><span class="hl-s">A</span><span class="hl-s">"</span>)
+            .<span class="hl-t">AskB</span> =&gt; d.ask(<span class="hl-s">"</span><span class="hl-s">B</span><span class="hl-s">"</span>)
+            .<span class="hl-t">EnterA</span> =&gt; <span class="hl-k">if</span> !d.enter(<span class="hl-s">"</span><span class="hl-s">A</span><span class="hl-s">"</span>) { <span class="hl-k">fail</span> verify.<span class="hl-t">Refused</span> {} }
+            .<span class="hl-t">EnterB</span> =&gt; <span class="hl-k">if</span> !d.enter(<span class="hl-s">"</span><span class="hl-s">B</span><span class="hl-s">"</span>) { <span class="hl-k">fail</span> verify.<span class="hl-t">Refused</span> {} }
+            .<span class="hl-t">LeaveA</span> =&gt; d.leave()
+            .<span class="hl-t">LeaveB</span> =&gt; d.leave()
+        }
+    }
+
+    <span class="hl-k">fn</span> <span class="hl-f">observe</span>(d: <span class="hl-t">Door</span>) -&gt; <span class="hl-t">State</span> { <span class="hl-t">State</span> { a: phase(d, <span class="hl-s">"</span><span class="hl-s">A</span><span class="hl-s">"</span>), b: phase(d, <span class="hl-s">"</span><span class="hl-s">B</span><span class="hl-s">"</span>) } }
+}</pre></div>
+<p>あとは、テストから <code>conform</code> を呼びます。ここでは、上の鍵のうち <code>Simple</code> だけを取り出して <code>struct Simple</code> にしたモデルを使っています。<code>verify.Model</code> と <code>verify.Named</code> は、<code>Lock</code> と同じように書きます。上の <code>Lock</code> のままなら、<code>verify.spec&lt;Lock, State, Act&gt;(.Simple)</code> と書きます。</p>
+<div class="box"><pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">本物の鍵は、モデルどおりに動く</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> sp = verify.spec&lt;<span class="hl-t">Simple</span>, <span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt;(<span class="hl-t">Simple</span> {})
+    <span class="hl-k">let</span> found = sp.try_explore(.{})
+    <span class="hl-k">let</span> door = <span class="hl-t">Door</span>.new()
+    sp.conform(found.space, <span class="hl-k">mut</span> door, .{})
+}</pre></div>
+<p>このテストは通りました。次に、<code>leave</code> にわざと間違いを入れます。待っている人の名簿まで消す1行、<code>d.queue.clear()</code> です。</p>
+<div class="box"><pre>expected proved, got violated conform <span class="hl-t">LeaveA</span> conform.drift:
+conform and its code disagree on <span class="hl-t">LeaveA</span></pre></div>
+<p>「<code>LeaveA</code> をしたとき、モデルと本物の状態がずれた（drift）」と、間違えた操作の名前まで出ました。</p>
+<h3>conform でも分からないこと</h3>
+<ul>
+<li>調べるのは、モデルにある動作だけです。たとえば、A が使っている間に B を入れてしまう間違いは、このモデルでは見つかりません。</li>
+<li>動作を1つずつ順に行わせます。この例の鍵も、スレッドを使わない1本道のものです。本当に同時に動かしたときは、その記録を <code>linearizable</code> という別の機能で調べます。こちらは資料で読んだだけです。</li>
+<li><code>observe</code> を間違えると、本物の間違いを見逃します。</li>
+</ul>
+</main></body></html>

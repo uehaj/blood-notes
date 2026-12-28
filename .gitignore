@@ -1,0 +1,16 @@
+# 公開してよいものだけを挙げる
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/requirements.txt
+!/blood-*.html
+/blood-all.html
+/blood-ui.html
+!/blood-tutorial.md
+!/lock-statechart.html
+!/tools/
+!/docs/
+!/lock/
+/lock/.blood/
+__pycache__/

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blood の並行処理</title>
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--code:#f5f8fb;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--code:#121c28;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
+<body><main>
+<h1>並行処理：待つ仕事を、同時に進める</h1>
+<p class="sub">タスク、スレッド、チャンネル、共有データの順に見ます。Blood 0.0.23 で試しました。</p>
+
+<h2>やりたいこと</h2>
+<p>3つの店に値段を聞いて、合計します。1軒の返事に0.1秒かかります。順番に聞くと0.3秒ですが、ほとんどは待っているだけの時間です。<b>3軒に同時に聞けば、0.1秒で済むはず</b>です。</p>
+<div class="tls"><div class="tl"><span>順番に聞く</span><div><i class="A" style="left:0%;width:32%">A</i><i class="B" style="left:33%;width:32%">B</i><i class="C" style="left:66%;width:32%">C</i></div><b>303ミリ秒</b></div><div class="par"><div class="tl"><span>同時に聞く</span><div><i class="A" style="left:0%;width:32%">A</i><i class="B" style="left:0%;width:32%">B</i><i class="C" style="left:0%;width:32%">C</i></div><b>102ミリ秒</b></div></div></div>
+<p>右の数字は、1回動かしたときの実測です。店の代わりに、決まった時間だけ待つ関数を使います。</p>
+<pre><span class="hl-c">// 店に値段を聞く。返事が来るまで ms ミリ秒かかる
+</span><span class="hl-k">fn</span> <span class="hl-f">ask</span>(shop: <span class="hl-t">str</span>, ms: <span class="hl-t">i64</span>) -&gt; <span class="hl-t">u64</span>
+    <span class="hl-k">needs</span> { std.tasks.<span class="hl-t">Tasks</span> } <span class="hl-k">fails</span> { std.tasks.<span class="hl-t">Cancelled</span> } {
+    std.tasks.sleep(std.time.millis(ms))?
+    shop.len() * <span class="hl-n">100</span>
+}</pre>
+
+<h2>まとめて待つ：all</h2>
+<p>順番に聞く版との違いは、<code>all</code> で囲むことだけです。</p>
+<div class="two"><div><pre><span class="hl-k">let</span> a = ask(<span class="hl-s">"</span><span class="hl-s">a</span><span class="hl-s">"</span>, <span class="hl-n">100</span>)?
+<span class="hl-k">let</span> b = ask(<span class="hl-s">"</span><span class="hl-s">bb</span><span class="hl-s">"</span>, <span class="hl-n">100</span>)?
+<span class="hl-k">let</span> c = ask(<span class="hl-s">"</span><span class="hl-s">ccc</span><span class="hl-s">"</span>, <span class="hl-n">100</span>)?
+a + b + c</pre></div><div><pre><span class="hl-k">let</span> r = all {
+    ask(<span class="hl-s">"</span><span class="hl-s">a</span><span class="hl-s">"</span>, <span class="hl-n">100</span>)?
+    ask(<span class="hl-s">"</span><span class="hl-s">bb</span><span class="hl-s">"</span>, <span class="hl-n">100</span>)?
+    ask(<span class="hl-s">"</span><span class="hl-s">ccc</span><span class="hl-s">"</span>, <span class="hl-n">100</span>)?
+}
+r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="hl-n">2</span></pre></div></div>
+<p>3つとも終わるまで待ち、結果を組で返します。<code>r.0</code> が1つ目の結果です。1つが失敗すると、残りに中止を伝え、止まるのを待ってから、失敗を呼び出し元に渡します。</p>
+<p>Blood には、JavaScript や Rust にある <code>async</code> / <code>await</code> の書き方が見当たりませんでした。<code>ask</code> は、ふつうの関数と同じ形です。</p>
+
+<h2>自分で始めて、後で受け取る：scope と fork</h2>
+<p><code>fork</code> で仕事を始め、<code>join</code> で結果を受け取ります。始めた仕事を<b>タスク</b>（task）と呼びます。</p>
+<pre><span class="hl-k">fn</span> <span class="hl-f">two</span>() -&gt; <span class="hl-t">u64</span> <span class="hl-k">needs</span> { std.tasks.<span class="hl-t">Tasks</span> } <span class="hl-k">fails</span> { std.tasks.<span class="hl-t">Cancelled</span> } {
+    scope {
+        <span class="hl-k">let</span> x = fork { ask(<span class="hl-s">"</span><span class="hl-s">a</span><span class="hl-s">"</span>, <span class="hl-n">100</span>)? }
+        <span class="hl-k">let</span> y = fork { ask(<span class="hl-s">"</span><span class="hl-s">bb</span><span class="hl-s">"</span>, <span class="hl-n">100</span>)? }
+        <span class="hl-c">// ここで、別の仕事もできる
+</span>        <span class="hl-k">let</span> rx = std.tasks.<span class="hl-t">Task</span>.join(<span class="hl-k">move</span> x)
+        <span class="hl-k">let</span> ry = std.tasks.<span class="hl-t">Task</span>.join(<span class="hl-k">move</span> y)
+        rx? + ry?
+    }
+}</pre>
+<p><b><code>fork</code> は <code>scope</code> の中で使い、<code>scope</code> を抜けるときには、始めた仕事がすべて終わっています。</b>誰も見ていない仕事が、裏で動き続けることを防げます（構造化された並行性、structured concurrency）。</p>
+<p>タスクは、必ず受け取るか中止するかしなければなりません。<code>join</code> を書き忘れると、コンパイルエラーです。次は、別の例でタスク <code>a</code> を受け取り忘れたときのものです。</p>
+<pre class="err">linear_not_consumed: linear value `a` must be consumed before scope exit</pre>
+
+<h2>スレッドはどこにあるか：PoolTasks</h2>
+<p>ここまでのコードに「スレッド」は出てきません。何で動かすかは、<code>main</code> で <code>provide</code> するものが決めます。</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">main</span>() <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span>, std.tasks.<span class="hl-t">Cancelled</span> } {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Host</span>, std.tasks.<span class="hl-t">PoolTasks</span> } {
+        std.sys.<span class="hl-t">Stdio</span>.write_out(<span class="hl-s">"</span><span class="hl-s">${two()?}</span><span class="hl-s">\n</span><span class="hl-s">"</span>)?
+    }
+}</pre>
+<div class="scroll"><table><thead><tr><th>渡すもの</th><th>動き方</th></tr></thead><tbody>
+<tr><td><code>std.tasks.PoolTasks</code></td><td>OS のスレッドで、本当に同時に動かす</td></tr>
+<tr><td><code>std.tasks.Tasks.Deterministic</code></td><td>テスト用。<code>blood test --engine vm</code> で動かすと、毎回同じ順番で、仮想の時計で進む</td></tr>
+</tbody></table></div>
+<p>関数の側は <code>needs { std.tasks.Tasks }</code> とだけ書きます。しくみは「<a href="blood-effects.html">型付きエフェクト</a>」と同じです。</p>
+<p>テスト用のものを使うと、時間のかかる処理もすぐに試せます。次のテストは、<code>blood test --engine vm</code> で動かすと、すぐに終わりました。資料によると、仮想の時計で進むためです。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">1時間待つ店も、すぐ試せる</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">Tasks</span>.<span class="hl-t">Deterministic</span> } {
+        <span class="hl-k">let</span> r = race { ask(<span class="hl-s">"</span><span class="hl-s">slow</span><span class="hl-s">"</span>, <span class="hl-n">3600000</span>)?, ask(<span class="hl-s">"</span><span class="hl-s">a</span><span class="hl-s">"</span>, <span class="hl-n">1000</span>)? }
+        <span class="hl-k">assert</span> r == <span class="hl-n">100</span>
+    }
+}</pre>
+
+<aside class="col"><h3>コラム：Java の ForkJoinPool と同じもの？</h3>
+<p><b>仕組みは、ほぼ同じ種類です。</b><code>PoolTasks</code> の説明には「work-stealing pool」（仕事を盗み合うスレッドの集まり）とあります。</p>
+<ul>
+<li><b>スレッドを使い回します。</b><code>fork</code> した仕事は列に入り、スレッドが順に取っていきます。同時に計算する数は、既定では CPU の数です。</li>
+<li><b>仕事を盗みます。</b>手の空いたスレッドは、ほかのスレッドの列から仕事を取ります。</li>
+<li><b>待つ間も働きます。</b><code>join</code> で待つスレッドは、同じ <code>scope</code> に残っている仕事を進めます。</li>
+</ul>
+<p>違うところもあります。</p>
+<div class="scroll"><table><thead><tr><th></th><th>ForkJoinPool</th><th>PoolTasks</th></tr></thead><tbody>
+<tr><td>待つ仕事（通信など）</td><td>苦手。<code>ManagedBlocker</code> で知らせる</td><td>多くの待ちでは、自動で別のスレッドに席を譲る</td></tr>
+<tr><td><code>join</code> 忘れ</td><td>気付かないことがある</td><td>コンパイルエラー</td></tr>
+<tr><td>再帰で半分ずつ分ける</td><td>代表的な使い方</td><td>0.0.23 では、試した書き方がすべてエラー</td></tr>
+</tbody></table></div>
+<p>再帰は、<code>fork</code>、<code>all</code>、<code>par_map</code> の3通りで試し、どれも次のエラーになりました。今は、<code>par_map</code> などで一度に分けるのがよさそうです。</p>
+<pre class="err">unsupported link: bad_callback</pre>
+<p class="gap"><code>scope</code> を抜けるまでに全部終わる点は、Java の <code>StructuredTaskScope</code> に似ています。</p>
+</aside>
+
+<h2>早い者勝ちと、時間切れ：race、with_timeout</h2>
+<p><code>race</code> は、最初に終わったものの結果を使い、残りを中止します。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">先に返事が来たほうを使う</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
+        <span class="hl-k">let</span> r = race { ask(<span class="hl-s">"</span><span class="hl-s">slow</span><span class="hl-s">"</span>, <span class="hl-n">500</span>)?, ask(<span class="hl-s">"</span><span class="hl-s">a</span><span class="hl-s">"</span>, <span class="hl-n">10</span>)? }
+        <span class="hl-k">assert</span> r == <span class="hl-n">100</span>
+    }
+}</pre>
+<p><code>with_timeout</code> は、決めた時間を過ぎると中止を求め、<code>Timeout</code> という失敗にします。中止を求められた処理が終わるまでは待つので、その時間ちょうどに戻るとは限りません。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">20ミリ秒で諦める</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
+        <span class="hl-k">let</span> r = <span class="hl-k">try</span> {
+            with_timeout(std.time.millis(<span class="hl-n">20</span>)) { ask(<span class="hl-s">"</span><span class="hl-s">a</span><span class="hl-s">"</span>, <span class="hl-n">5000</span>)? }
+        } <span class="hl-k">catch</span> {
+            std.tasks.<span class="hl-t">Timeout</span> { .. } =&gt; <span class="hl-n">0</span>
+            std.tasks.<span class="hl-t">Cancelled</span> { .. } =&gt; <span class="hl-n">1</span>
+        }
+        <span class="hl-k">assert</span> r == <span class="hl-n">0</span>
+    }
+}</pre>
+<p>中止は強制終了ではなく、「やめてほしい」という合図です。<code>sleep</code> やチャンネルで待っている所では気付きますが、計算を続けるだけの処理は、自分で確かめない限り止まりません。</p>
+
+<h2>値を順に渡す：チャンネル</h2>
+<p>結果を1つ返すだけでなく、<b>作った値を次々に渡したい</b>ときは、チャンネル（channel）を使います。片方から入れ、もう片方から入れた順に取り出す、筒のようなものです。</p>
+<div class="flow"><span>作る人</span>send →<span class="q">3 ・ 2</span>→ recv<span>受け取る人</span></div>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">作る人と、受け取る人</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
+        <span class="hl-k">let</span> ch: std.sync.<span class="hl-t">Channel</span>&lt;<span class="hl-t">u64</span>&gt; = std.sync.<span class="hl-t">Channel</span>.new(<span class="hl-n">2</span>)     <span class="hl-c">// 2つまで溜められる
+</span>        <span class="hl-k">let</span> sum: <span class="hl-t">u64</span> = <span class="hl-n">0</span>
+        scope {
+            <span class="hl-k">let</span> maker = fork {
+                <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">1</span>..=<span class="hl-n">5</span> {
+                    <span class="hl-c">// いっぱいなら、空くまで待つ。閉じていたら、送るのをやめる
+</span>                    <span class="hl-k">if</span> ch.send(i).is_err() { <span class="hl-k">break</span> }
+                }
+                std.sync.<span class="hl-t">Channel</span>.close(ch)         <span class="hl-c">// もう送らない、と知らせる
+</span>            }
+            <span class="hl-k">loop</span> {
+                <span class="hl-k">let</span> .<span class="hl-t">Ok</span>(n) = <span class="hl-k">try</span> ch.recv() <span class="hl-k">else</span> { <span class="hl-k">break</span> }    <span class="hl-c">// 空で閉じていたら終わり
+</span>                sum += n
+            }
+            std.tasks.<span class="hl-t">Task</span>.join_ok(<span class="hl-k">move</span> maker)
+        }
+        std.sync.<span class="hl-t">Channel</span>.release(<span class="hl-k">move</span> ch)
+        <span class="hl-k">assert</span> sum == <span class="hl-n">15</span>
+    }
+}</pre>
+<p><code>join_ok</code> は、失敗しない仕事の結果を受け取る <code>join</code> です。</p>
+<div class="scroll"><table><thead><tr><th>場面</th><th>どうなるか</th></tr></thead><tbody>
+<tr><td>いっぱいのときに <code>send</code></td><td>空くまで待つ。作るのが速すぎても、溜まり続けない</td></tr>
+<tr><td>閉じた後に <code>send</code></td><td>送れず、失敗の値が返る。結果を見ないと気付けない</td></tr>
+<tr><td>空のときに <code>recv</code></td><td>次の値が来るまで待つ</td></tr>
+<tr><td>空で、閉じてあるときに <code>recv</code></td><td><code>ChannelClosed</code> という失敗になる。ここで終われる</td></tr>
+</tbody></table></div>
+<p><b><code>close</code> を忘れると、受け取る人が次の値を待ち続けます。</b><code>Channel.new(0)</code> は「溜められる数に上限なし」の意味です。Go や Rust の「容量0」（受け渡しが済むまで待つ）とは違うので、同じつもりで書くと、待たずに溜まり続けます。</p>
+
+<aside class="col"><h3>コラム：Go のチャンネルとの違い</h3>
+<p>考え方は同じです。入れた順に渡し、いっぱいなら送る側が、空なら受け取る側が待ちます。違いは、間違えたときの扱いと、複数を同時に待つときの書き方に出ます。</p>
+<div class="scroll"><table><thead><tr><th></th><th>Go</th><th>Blood</th></tr></thead><tbody>
+<tr><td>容量 <code>0</code> の意味</td><td>受け手が来るまで待つ</td><td><b>上限なし</b>。100個送っても待たなかった</td></tr>
+<tr><td>閉じた後に送る</td><td>panic で止まる</td><td>失敗の値が返る</td></tr>
+<tr><td>二重に閉じる</td><td>panic で止まる</td><td>何も起きない</td></tr>
+<tr><td>空で閉じたものから受け取る</td><td>ゼロ値。<code>v, ok := &lt;-ch</code> で見分ける</td><td><code>ChannelClosed</code> という失敗</td></tr>
+<tr><td>渡した後の値</td><td>ポインタなどは、送った側からも触れる</td><td><code>move</code> した値に触るとコンパイルエラー</td></tr>
+<tr><td>片付け</td><td>GC に任せる</td><td><code>release</code> が必要。忘れるとコンパイルエラー（「<a href="blood-cleanup.html">後片付け</a>」）</td></tr>
+<tr><td>順に受け取る</td><td><code>for v := range ch</code></td><td><code>for</code> では書けず、<code>loop</code> と <code>recv</code> で書く</td></tr>
+<tr><td>複数を同時に待つ</td><td><code>select</code> 文</td><td>専用の文は見当たらない。<code>std.sync.wait_any</code> を使う（試していない）</td></tr>
+</tbody></table></div>
+<p>複数を待つ書き方は、Go には <code>select</code> という専用の構文があります。ただ、時間切れだけなら <code>with_timeout</code>、早い者勝ちなら <code>race</code> で足ります。</p>
+<p>Go には「メモリを共有して通信するのではなく、通信してメモリを共有せよ」という標語があります。Go では心がけですが、Blood では、<code>Vec</code> などを渡すと、渡した側では使えなくなります。数のように複製できる値は、渡した後も使えます。</p>
+</aside>
+
+<p><code>release</code> を忘れるとエラーになるのは、<code>Channel</code> が<b>線形型</b>（ちょうど1回手放さなければならない型）だからです。詳しくは「<a href="blood-cleanup.html">後片付け</a>」にあります。</p>
+
+<h2>同じデータに触る：Atomic と Mutex</h2>
+<p>2つのタスクから、同じ数に1を足します。ほかの言語では、足した分が消えることがある、有名な間違いです。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">2人で同時に足す</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
+        <span class="hl-k">let</span> n: <span class="hl-t">u64</span> = <span class="hl-n">0</span>
+        scope {
+            <span class="hl-k">let</span> a = fork { n += <span class="hl-n">1</span> }
+            <span class="hl-k">let</span> b = fork { n += <span class="hl-n">1</span> }
+            std.tasks.<span class="hl-t">Task</span>.join_ok(<span class="hl-k">move</span> a)
+            std.tasks.<span class="hl-t">Task</span>.join_ok(<span class="hl-k">move</span> b)
+        }
+        <span class="hl-k">assert</span> n == <span class="hl-n">2</span>
+    }
+}</pre>
+<p>Blood では、コンパイルエラーになります。タスクの中から、外の変数を直接は書き換えられません。</p>
+<pre class="err">worker_violation: parallel callbacks can only read captures</pre>
+<p class="gap">数や <code>bool</code> なら <code>Atomic</code> を使います。途中で割り込まれずに足せます。<code>.Relaxed</code> は、ほかのデータとの順番までは保証しない、という指定です。数を足すだけなら足ります。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">数を安全に足す</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
+        <span class="hl-k">let</span> n = std.sync.<span class="hl-t">Atomic</span>.new&lt;<span class="hl-t">u64</span>&gt;(<span class="hl-n">0</span>)
+        scope {
+            <span class="hl-k">let</span> a = fork { <span class="hl-k">let</span> before = n.fetch_add(<span class="hl-n">1</span>, .<span class="hl-t">Relaxed</span>) }
+            <span class="hl-k">let</span> b = fork { <span class="hl-k">let</span> before = n.fetch_add(<span class="hl-n">1</span>, .<span class="hl-t">Relaxed</span>) }
+            std.tasks.<span class="hl-t">Task</span>.join_ok(<span class="hl-k">move</span> a)
+            std.tasks.<span class="hl-t">Task</span>.join_ok(<span class="hl-k">move</span> b)
+        }
+        <span class="hl-k">assert</span> n.load(.<span class="hl-t">Relaxed</span>) == <span class="hl-n">2</span>
+    }
+}</pre>
+<p><code>Vec</code> などは <code>Mutex</code> に入れます。<code>with</code> の中にいる間だけ、1人が中身に触れます。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">鍵をかけて足す</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
+        <span class="hl-k">let</span> m = std.sync.<span class="hl-t">Mutex</span>.new&lt;<span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;&gt;([])
+        scope {
+            <span class="hl-k">let</span> a = fork { m.with { <span class="hl-k">mut</span> v =&gt; v.push(<span class="hl-n">1</span>) } }
+            <span class="hl-k">let</span> b = fork { m.with { <span class="hl-k">mut</span> v =&gt; v.push(<span class="hl-n">2</span>) } }
+            std.tasks.<span class="hl-t">Task</span>.join_ok(<span class="hl-k">move</span> a)
+            std.tasks.<span class="hl-t">Task</span>.join_ok(<span class="hl-k">move</span> b)
+        }
+        <span class="hl-k">let</span> v = std.sync.<span class="hl-t">Mutex</span>.into_inner(<span class="hl-k">move</span> m)
+        <span class="hl-k">assert</span> v.len() == <span class="hl-n">2</span>
+    }
+}</pre>
+<p>2つの値の順番は、どちらのタスクが先に着くかで変わります。そのため、テストでは個数だけを確かめています。</p>
+
+<h2>なぜ動かす前に止められるのか</h2>
+<p>同時に書き換える間違い（<b>データ競合</b>、data race）は、次の3つがそろうと起こります。</p>
+<ul><li>複数のタスクが、同じデータに触る</li><li>そのうちの誰かが、書き換える</li><li>同時に触るのを防ぐ仕組みがない</li></ul>
+<p>Blood には、並行処理とは関係なく「<b>読む人は何人いてもよいが、書き換える人がいるなら1人だけ</b>」という借用のルールがあります。これはタスクの間でも効きます。タスクが読んでいる間に、元の側で書き換えようとすると、<code>live_view</code> というエラーになりました。タスクから外側の変数を書き換える例は、それより厳しいタスク専用の決まり（<code>worker_violation</code>）で止まります。Mutex などを使うと、順番に1人ずつ触る形で共有できます。Blood 0.0.23 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">開発元が書いています</a>ので、すべてを防げるとは限りません。</p>
+<div class="scroll"><table><thead><tr><th>試したこと</th><th>結果</th><th>止めたもの</th></tr></thead><tbody>
+<tr><td>2つのタスクが、同じ <code>Vec</code> を読む</td><td><span class="tag ok">通る</span></td><td></td></tr>
+<tr><td>タスクが読んでいる間に、元の側で <code>push</code></td><td><span class="tag ng">live_view</span></td><td>借用のルール</td></tr>
+<tr><td>チャンネルで渡した後に、渡した側で <code>push</code></td><td><span class="tag ng">use_after_move</span></td><td>所有権</td></tr>
+<tr><td>タスクの中から、外の変数を書き換える</td><td><span class="tag ng">worker_violation</span></td><td>タスク専用の決まり</td></tr>
+<tr><td><code>par_for_chunks_mut</code> で、重ならない部分を書き換える</td><td><span class="tag ok">通る</span></td><td></td></tr>
+</tbody></table></div>
+<p>タスク専用の決まりは2つあります。</p>
+<ul>
+<li><b><code>fork</code> の中から外の変数へは、読むことしかできません。</b>書き換えるタスクが1つだけでも、エラーになりました。</li>
+<li><b>受け渡せる型かどうかを調べます。</b>エラー文によると、共有するものは <code>Shareable</code>、渡すものは <code>Portable</code> でなければなりません。Rust の <code>Sync</code> と <code>Send</code> にあたります。</li>
+</ul>
+<p>「同時に触るのを防ぐ仕組みがない」という条件を無くすのが <code>Mutex</code> です。順番は決めませんが、1人ずつしか触れないので、書き換えても壊れません。</p>
+<p><b>止められるのは、データ競合だけです。</b>たとえば、残高を確かめてから引き出すまでの間に、ほかの人が引き出す間違いは残ります。確認と更新を別々にロックすると、1回ずつは安全でも、全体では間違えます。</p>
+
+<h2>計算を手分けする：par_map</h2>
+<p>待つ仕事ではなく、重い計算を複数の CPU コアに分けるときは、<code>par_map</code> が簡単です。結果は、元と同じ順番で返ります。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">手分けして2乗する</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
+        <span class="hl-k">let</span> xs: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = [<span class="hl-n">1</span>, <span class="hl-n">2</span>, <span class="hl-n">3</span>, <span class="hl-n">4</span>]
+        <span class="hl-k">assert</span> std.tasks.par_map(xs) { x =&gt; x * x } == [<span class="hl-n">1</span>, <span class="hl-n">4</span>, <span class="hl-n">9</span>, <span class="hl-n">16</span>]
+    }
+}</pre>
+<p>この例のように軽い計算では、分ける手間のほうが大きくなりがちです。速さは測っていません。</p>
+
+<h2>数を抑える、途中でやめる</h2>
+<p>100件の問い合わせを一度に送ると、相手に迷惑です。<code>for_n_bounded</code> は、同時に動く数を決められます。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">同時に2つまで</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
+        <span class="hl-k">let</span> v = std.tasks.for_n_bounded(<span class="hl-n">5</span>, <span class="hl-n">2</span>) { i =&gt; i * <span class="hl-n">10</span> }    <span class="hl-c">// 5個を、2つずつ
+</span>        <span class="hl-k">assert</span> v.len() == <span class="hl-n">5</span>
+        <span class="hl-k">assert</span> v[<span class="hl-n">4</span>] == <span class="hl-n">40</span>
+    }
+}</pre>
+<p>失敗したものは飛ばし、最初に<b>成功した</b>結果を採るには <code>race_ok</code> を使います。<code>race</code> は、失敗でも最初の結果を採ります。</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Down</span> {}
+<span class="hl-k">fn</span> <span class="hl-f">ask</span>(ok: <span class="hl-t">bool</span>, n: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> <span class="hl-k">fails</span> { <span class="hl-t">Down</span> } {
+    <span class="hl-k">if</span> ok { n } <span class="hl-k">else</span> { <span class="hl-k">fail</span> <span class="hl-t">Down</span> {} }
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">最初の成功を採る</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
+        <span class="hl-k">let</span> r = race_ok {
+            ask(<span class="hl-k">false</span>, <span class="hl-n">1</span>)?,
+            ask(<span class="hl-k">true</span>, <span class="hl-n">2</span>)?,
+        }
+        <span class="hl-k">assert</span> r == <span class="hl-n">2</span>
+    }
+}</pre>
+<p>自分でやめさせるには、合図（<code>CancelToken</code>）を出します。計算し続けるタスクは、自分で合図を見る必要があります。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">途中でやめる</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
+        scope {
+            <span class="hl-k">let</span> tok = std.tasks.scope_token()
+            <span class="hl-k">let</span> t = fork {
+                <span class="hl-k">let</span> n: <span class="hl-t">u64</span> = <span class="hl-n">0</span>
+                <span class="hl-k">while</span> !std.tasks.scope_cancelled() { n += <span class="hl-n">1</span> }    <span class="hl-c">// やめる合図を見る
+</span>                n
+            }
+            tok.cancel()                                          <span class="hl-c">// 合図を出す
+</span>            <span class="hl-k">let</span> _ = std.tasks.<span class="hl-t">Task</span>.join(<span class="hl-k">move</span> t)
+            <span class="hl-k">assert</span> tok.is_cancelled()
+        }
+    }
+}</pre>
+
+<h2>どれを使うか</h2>
+<div class="scroll"><table><thead><tr><th>やりたいこと</th><th>使うもの</th></tr></thead><tbody>
+<tr><td>いくつかの仕事を同時に進め、全部の結果がほしい</td><td><code>all</code></td></tr>
+<tr><td>仕事を始めておき、途中で別のこともしたい</td><td><code>scope</code> と <code>fork</code></td></tr>
+<tr><td>いちばん早い結果だけほしい</td><td><code>race</code></td></tr>
+<tr><td>時間が過ぎたら、中止を求めたい</td><td><code>with_timeout</code></td></tr>
+<tr><td>作った値を、次々に渡したい</td><td>チャンネル</td></tr>
+<tr><td>同じ数やデータを、みんなで更新したい</td><td><code>Atomic</code>、<code>Mutex</code></td></tr>
+<tr><td>重い計算を分けたい</td><td><code>par_map</code></td></tr>
+</tbody></table></div>
+<p>迷ったら <code>all</code> から始め、共有データはできるだけ避けるのがおすすめです。結果を戻り値で受け取れば、<code>Mutex</code> が要らないことも多くあります。</p>
+
+<h2>Rust との違い</h2>
+<div class="scroll"><table><thead><tr><th></th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>非同期の書き方</td><td><code>async</code> / <code>await</code>。動かす仕組みは、tokio などのライブラリを選ぶ</td><td>ふつうの関数と <code>fork</code>。動かす仕組みは <code>provide</code> で渡す</td></tr>
+<tr><td>範囲を区切るスレッド</td><td><code>thread::scope</code>。区切らない <code>thread::spawn</code> もある</td><td><code>scope</code></td></tr>
+<tr><td>同時に書き換える間違い</td><td>コンパイルエラー（<code>unsafe</code> を除く）</td><td>試した例はコンパイルエラー。検査に漏れがある</td></tr>
+<tr><td>並行処理をするか</td><td>関数の型に出ないことがある</td><td>呼ぶ側に求めるなら <code>needs</code> に出る。中で用意すれば出ない</td></tr>
+</tbody></table></div>
+
+<h2>試していないこと</h2>
+<ul>
+<li>本物の通信。店の代わりに <code>sleep</code> を使いました。付属の資料には、通信の待ちにも中止が伝わる、とあります。</li>
+<li>たくさんのタスクを動かしたときの速さと、メモリの量。付属の説明によると、同時にスレッドを使える仕事は、CPU が16個までなら254ほどが上限です。何万もの接続を1つずつタスクで待つ使い方には向かず、多くの接続には <code>std.sys.Poll</code> が勧められています。</li>
+<li>デッドロック（互いに待ち合って止まること）。コンパイラが見つけてくれるとは限りません。順番の問題は「<a href="lock-statechart.html">鍵のステートチャート</a>」の方法で調べられます。</li>
+</ul>
+<p class="sub">仕様の説明は、付属の <code>blood guide concurrency</code> によります。Go、Java、JavaScript、Rust の説明は、一般的な知識によるものです。エラー文は一部を省いています。</p>
+</main></body></html>

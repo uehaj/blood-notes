@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rust とのちがい</title>
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#17212e;--sub:#55657a;--line:#cbd5e0;--read:#1f5fd0;--read-b:#e6eefc;--edit:#96590a;--edit-b:#fbefd9;--take:#0b7a5c;--take-b:#dcf2ea}
+@media(prefers-color-scheme:dark){:root{--bg:#101822;--panel:#182331;--ink:#e6edf5;--sub:#a0b0c3;--line:#334458;--read:#82aefc;--read-b:#1b2f52;--edit:#f0b860;--edit-b:#3d2e14;--take:#5fcfa9;--take-b:#143a30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:36px 20px 64px}
+h1{font-size:1.7rem;line-height:1.4;margin:0 0 8px}
+p{margin:0 0 20px;color:var(--sub);max-width:46em}
+code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.92em;white-space:nowrap}
+.pre{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 32px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:20px}
+.note{font-size:.86rem;margin:10px 0 0}
+h2{font-size:1.05rem;margin:0 0 10px}
+.pre>div{overflow-x:auto}
+svg{width:100%;max-width:420px}
+svg text{fill:var(--ink);font-size:13px}
+svg .n,svg .ch{font:700 15px ui-monospace,Menlo,monospace}
+svg .v{fill:var(--read)}
+svg rect{fill:var(--panel);stroke:var(--line)}
+svg rect.in{fill:var(--read-b);stroke:var(--read)}
+.own,.see{fill:none;stroke:var(--ink);stroke-width:2}.see{stroke:var(--read)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{text-align:left;padding:12px 16px;border-top:1px solid var(--line);vertical-align:middle}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+tbody th{vertical-align:top;font-weight:400;background:var(--b);border-left:6px solid var(--c)}
+tbody tr:first-child>*{border-top:2px solid var(--c)}
+.k{display:block;font-weight:700;color:var(--c);font-size:1.05rem;margin-bottom:8px}
+.k small,td small{font-size:.82rem;font-weight:600}
+td small{color:var(--sub);font-weight:400}
+.d{display:grid;grid-template-columns:3.4em auto;gap:4px 8px;align-items:baseline}
+.d span{color:var(--sub);font-size:.82rem}
+.read{--c:var(--read);--b:var(--read-b)}.edit{--c:var(--edit);--b:var(--edit-b)}.take{--c:var(--take);--b:var(--take-b)}
+b{color:var(--c)}
+
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:0 0 20px}
+.ways>div{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:14px 16px}
+.ways>div>span{display:block;margin-top:8px;font-size:.94rem}
+main>h2{font-size:1.2rem;margin:32px 0 8px}
+/* Blood の列を強調 */
+.scroll tr>:last-child{background:#fae6ea;border-left:2px solid #a3213a;border-right:2px solid #a3213a}
+.scroll thead tr>:last-child{background:#a3213a;color:#fff;font-weight:700}
+.scroll tbody tr>:last-child code{font-size:1.02em;font-weight:600}
+.scroll tbody tr>:last-child code b{font-weight:800}
+@media(prefers-color-scheme:dark){.scroll tr>:last-child{background:#3a1c25;border-color:#ff93a6}.scroll thead tr>:last-child{background:#ff93a6;color:#2a1018}}
+
+main h3{font-size:1.05rem;margin:0 0 10px}main>h2{margin-top:44px}ul{padding-left:1.4em;color:var(--sub);max-width:46em}
+b.in{color:var(--ink)}p.gap,.pair+p,.scroll+p{margin-top:16px}
+tbody:not([class]) tr:first-child>*{border-top:1px solid var(--line)}
+pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;font:13.5px/1.65 ui-monospace,"SF Mono",Menlo,monospace}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.pair>div{min-width:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.pair b{display:block;padding:5px 14px;color:var(--ink);background:var(--line)}.pair pre{border:0;border-radius:0}
+.pair .bd{border-color:#a3213a}.pair .bd b{background:#a3213a;color:#fff}
+@media(prefers-color-scheme:dark){.pair .bd{border-color:#ff93a6}.pair .bd b{background:#ff93a6;color:#2a1018}}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style>
+</head>
+<body><main>
+<h1>Rust とのちがい</h1>
+<h2>やりたいこと</h2>
+<p>Rust と Blood は、目指すものが似ています。どちらも、使い終わったメモリをまとめて片付ける仕組み（GC）を使わず、所有権と借用をコンパイラが調べます。ただし、同じ強さではありません。Blood 0.0.23 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">開発元が書いています</a>。ここでは、<b class="in">同じことを書いたときの違い</b>を並べます。Rust を知らなくても、右の Blood の列だけで読めます。</p>
+<h2>まず、デフォルトが逆</h2>
+<p><b class="in">何も書かなかったときの意味</b>が、引数と変数で Rust と逆になります。</p>
+<div class="scroll"><table><thead><tr><th>何も書かないと</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>引数</td><td>移動する（<code>Copy</code> の型はコピー）</td><td>読み取り専用で借りる</td></tr>
+<tr><td>変数</td><td>書き換えられない</td><td>書き換えられる</td></tr>
+<tr><td>書いて示すこと</td><td>借りる <code>&amp;</code>、書き換える <code>mut</code></td><td>あげる <code>move</code>、借りて書き換える <code>mut</code></td></tr>
+</tbody></table></div>
+<p>Blood で書き換えられるのは、<b class="in">自分が持っているものと、<code>mut</code> で借りたもの</b>です。<code>let</code> の変数、<code>for i in 0..n</code> の <code>i</code>、<code>move</code> や <code>mut</code> の引数がそうです。<code>for x in xs</code> の <code>x</code> は借りているだけなので、書き換えるなら <code>for x in mut xs</code> と書きます。何も付けない引数は借りているだけなので、<code>u64</code> のような数でも書き換えられません。</p>
+<p>変数を「書き換えない」と宣言する方法は、見つけていません。関数の中に <code>const n: u64 = 1</code> と書くと、<code>let</code> で書くように、というエラーになりました。</p>
+
+<h2>場面ごとの違い</h2>
+<div class="scroll"><table><thead><tr><th>場面</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>1. 引数を渡す</td><td>借りるときに <code>&amp;</code> を付ける</td><td>あげるときに <code>move</code> を付ける</td></tr>
+<tr><td>2. 変数を書き換える</td><td><code>let mut</code> が必要</td><td><code>let</code> だけでよい</td></tr>
+<tr><td>3. 別の変数に入れる</td><td><code>Copy</code> の型以外は移動する</td><td>読むだけなら借用、書き換えるなら移動</td></tr>
+<tr><td>4. 文字列の型</td><td><code>String</code> と <code>&amp;str</code></td><td><code>str</code></td></tr>
+<tr><td>5. 借りた値を返す</td><td><code>'a</code>（ライフタイム）を書くことがある</td><td><code>view</code> を付ける</td></tr>
+<tr><td>6. 失敗を伝える</td><td><code>Result&lt;T, E&gt;</code> を返す</td><td><code>fails { … }</code> に並べる</td></tr>
+<tr><td>7. 画面やファイルに触る</td><td>書き方による。直接触ると、型には出ない</td><td><code>needs { … }</code> に書く</td></tr>
+<tr><td>8. 値の範囲を決める</td><td>専用の型を作り、実行時に調べる</td><td><code>where</code> で型に条件を付ける</td></tr>
+<tr><td>9. 片付け忘れを防ぐ</td><td>自動で片付く（<code>Drop</code>）</td><td>自動に加え、<code>linear</code> で明示を強制できる</td></tr>
+<tr><td>10. 桁あふれ</td><td>標準の設定では、リリース版は一周する</td><td>リリース版でも止まる</td></tr>
+<tr><td>11. メソッドとトレイト</td><td><code>impl Square { … }</code> と <code>impl Area for Square</code></td><td><code>fn Square.area(…)</code> と <code>impl Area for Square</code></td></tr>
+</tbody></table></div>
+
+<h2>1. 引数を渡す</h2>
+<p>文字列を1つ持っていて、それを関数に渡します。頼み方は3通りあり、関数が何をしてよいかと、呼んだ後に自分の手元に残るかが違います。</p>
+<div class="ways">
+<div class="read"><b class="k">読んでもらう</b><code>read(s)</code><span>長さを数える、など。中身は変わらず、<code>s</code> はその後も使えます。</span></div>
+<div class="edit"><b class="k">書き換えてもらう</b><code>edit(mut s)</code><span>末尾に「!」を足す、など。<code>s</code> は使えますが、中身が変わっています。</span></div>
+<div class="take"><b class="k">あげる</b><code>take(move s)</code><span>相手のものになります。その後で <code>s</code> を使うと、コンパイルエラーです。</span></div>
+</div>
+<p>上は Blood の書き方です。同じ3通りを Rust ではどう書くかを、下の表で並べます。渡すものが文字列の全体か、一部か、直接書いた文字かでも、書き方が変わります。</p>
+<h3>表の読み方</h3>
+<p><code>read</code>、<code>edit</code>、<code>take</code> は、説明用に作った関数の名前です。<code>s</code> は文字列の持ち主（owner）の変数、<code>w</code> は <code>s</code> の一部を見るビュー（view、Rust では slice）です。色付きの部分が、渡し方を決める印や変換です。</p>
+<section class="pre">
+<div><h3>前提：<code>s</code> と <code>w</code> の作り方</h3>
+<div class="d"><span>Rust</span><code>let <b class="edit">mut</b> s = String::from("hello world");</code><span></span><code>let w = &amp;s[0..5];</code><span>Blood</span><code>let s = "hello world"</code><span></span><code>let w = s[0..5]</code></div><p class="note"><code>edit</code> に渡すため、Rust では <code>mut</code> が必要です。Blood の <code>let</code> は最初から書き換えられます。</p></div>
+<svg viewBox="0 0 400 128" role="img" aria-label="s は hello world 全体を持ち、w はその先頭5バイトの hello を見ている"><g id="cells"></g>
+<text x="4" y="24" class="n">s</text><text x="24" y="24">持ち主。全体を持つ</text><path d="M34 34H364" class="own"/>
+<path d="M34 88V96H184V88" class="see"/><text x="4" y="118" class="n v">w</text><text x="24" y="118">ビュー。先頭の5バイトを見るだけ</text></svg>
+</section>
+<div class="scroll"><table>
+<thead><tr><th>関数の宣言</th><th>渡す物</th><th>Rust の呼び出し</th><th>Blood の呼び出し</th></tr></thead>
+<tbody class="read">
+<tr><th rowspan="3" scope="rowgroup"><span class="k">借りて読む<small>（shared borrow、共有借用）</small></span><div class="d"><span>Rust</span><code>fn read(s: <b>&amp;</b>str)</code><span>Blood</span><code>fn read(s: str)</code></div></th><td>持ち主<small>（owner）</small></td><td><code>read(<b>&amp;</b>s)</code></td><td><code>read(s)</code></td></tr>
+<tr><td>ビュー<small>（view / slice）</small></td><td><code>read(w)</code></td><td><code>read(w)</code></td></tr>
+<tr><td>リテラル<small>（literal）</small></td><td><code>read("tea")</code></td><td><code>read("tea")</code></td></tr>
+</tbody>
+<tbody class="edit">
+<tr><th scope="rowgroup"><span class="k">借りて書き換える<small>（mutable borrow、可変借用）</small></span><div class="d"><span>Rust</span><code>fn edit(s: <b>&amp;mut</b> String)</code><span>Blood</span><code>fn edit(<b>mut</b> s: str)</code></div></th><td>持ち主<small>（owner）</small></td><td><code>edit(<b>&amp;mut</b> s)</code></td><td><code>edit(<b>mut</b> s)</code></td></tr>
+</tbody>
+<tbody class="take">
+<tr><th rowspan="3" scope="rowgroup"><span class="k">もらう<small>（move、所有権の移動）</small></span><div class="d"><span>Rust</span><code>fn take(s: String)</code><span>Blood</span><code>fn take(<b>move</b> s: str)</code></div></th><td>持ち主<small>（owner）</small></td><td><code>take(s)</code></td><td><code>take(<b>move</b> s)</code></td></tr>
+<tr><td>ビュー<small>（view / slice）</small></td><td><code>take(w<b>.to_string()</b>)</code></td><td><code>take(w<b>.clone()</b>)</code></td></tr>
+<tr><td>リテラル<small>（literal）</small></td><td><code>take("tea"<b>.to_string()</b>)</code></td><td><code>take("tea")</code></td></tr>
+</tbody>
+</table></div>
+
+<p class="gap">Rust では、何も付けないと「あげる」になります（数値などの <code>Copy</code> の型は複製）。Blood では、何も付けないと「読んでもらう」になります。<b class="in">印を付けない場合の意味が逆</b>です。</p>
+<p class="gap">これは、関数の宣言の話です。宣言が <code>move</code> の関数は、呼ぶ側で <code>take(s)</code> と省いても通り、<code>s</code> は移動しました。呼び出しだけを見ても移動が分かるように、資料は <code>take(move s)</code> と書くよう勧めています。<code>mut</code> は、呼ぶ側で省くとエラーになります。</p>
+
+<h2>2. 変数を書き換える</h2>
+<p>Blood の <code>let</code> は、最初から書き換えられます。</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">let</span> <span class="hl-k">mut</span> n: <span class="hl-t">u64</span> = <span class="hl-n">1</span>;
+n += <span class="hl-n">1</span>;</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">let</span> n: <span class="hl-t">u64</span> = <span class="hl-n">1</span>
+n += <span class="hl-n">1</span></pre></div></div>
+
+<h2>3. 別の変数に入れる</h2>
+<p>同じ形のコードでも、結果が違います。</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = <span class="hl-f">vec!</span>[<span class="hl-n">1</span>];
+<span class="hl-k">let</span> w = v;            <span class="hl-c">// v の中身は w に移る
+</span><span class="hl-f">assert!</span>(v.len() == w.len());  <span class="hl-c">// エラー：v は使えない</span></pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = [<span class="hl-n">1</span>]
+<span class="hl-k">let</span> w = v             <span class="hl-c">// 読むだけなので、借りる扱い
+</span><span class="hl-k">assert</span> v.len() == w.len()     <span class="hl-c">// 通る</span></pre></div></div>
+<p>試した範囲では、後の使い方で扱いが変わりました。上の例で <code>w.push(2)</code> と書き換えると、<code>v</code> の中身は <code>w</code> に移り、その後で <code>v</code> を使うとエラーになります。必ず移したいときは <code>let w = move v</code> と書きます。</p>
+
+<h2>4. 文字列の型</h2>
+<p>Rust では、持ち主の <code>String</code> と、借りて見る <code>&amp;str</code> を書き分けます。Blood では、どちらも <code>str</code> と書きます。持ち主かどうかは、型の名前ではなく、<code>move</code> や <code>view</code> と、変数の使い方で決まります。</p>
+
+<h2>5. 借りた値を返す</h2>
+<p>2つの文字列のうち、長いほうを返します。返すのは複製ではなく、元の文字列を見るビューです。</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">fn</span> <span class="hl-f">longest</span>&lt;'a&gt;(a: <span class="hl-k">&amp;</span>'a <span class="hl-t">str</span>, b: <span class="hl-k">&amp;</span>'a <span class="hl-t">str</span>) -&gt; <span class="hl-k">&amp;</span>'a <span class="hl-t">str</span> {
+    <span class="hl-k">if</span> a.len() &gt; b.len() { a } <span class="hl-k">else</span> { b }
+}</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">fn</span> <span class="hl-f">longest</span>(a: <span class="hl-t">str</span>, b: <span class="hl-t">str</span>) -&gt; <span class="hl-k">view</span> <span class="hl-t">str</span> {
+    <span class="hl-k">if</span> a.len() &gt; b.len() { a } <span class="hl-k">else</span> { b }
+}</pre></div></div>
+<p>Rust の <code>'a</code> は「返す値は、<code>a</code> と <code>b</code> の両方が残っている間だけ使える」という印です。この例では省略できません。Blood は <code>view</code> と書くだけで通りました。借りた元を書く <code>from { a, b }</code> という書き方もあります。</p>
+
+<h2>6. 失敗を伝える</h2>
+<p>文字列を数に直します。空だった場合は自分で決めた失敗、数に直せなかった場合は標準の失敗にします。</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">use</span> std::num::<span class="hl-t">ParseIntError</span>;
+
+<span class="hl-k">enum</span> <span class="hl-t">LoadError</span> { <span class="hl-t">Empty</span>, <span class="hl-t">Number</span>(<span class="hl-t">ParseIntError</span>) }
+
+<span class="hl-k">impl</span> <span class="hl-t">From</span>&lt;<span class="hl-t">ParseIntError</span>&gt; <span class="hl-k">for</span> <span class="hl-t">LoadError</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">from</span>(e: <span class="hl-t">ParseIntError</span>) -&gt; <span class="hl-t">Self</span> { <span class="hl-t">LoadError</span>::<span class="hl-t">Number</span>(e) }
+}
+
+<span class="hl-k">fn</span> <span class="hl-f">parse</span>(s: <span class="hl-k">&amp;</span><span class="hl-t">str</span>) -&gt; <span class="hl-t">Result</span>&lt;<span class="hl-t">u64</span>, <span class="hl-t">LoadError</span>&gt; {
+    <span class="hl-k">if</span> s.is_empty() { <span class="hl-k">return</span> <span class="hl-t">Err</span>(<span class="hl-t">LoadError</span>::<span class="hl-t">Empty</span>) }
+    <span class="hl-t">Ok</span>(s.parse::&lt;<span class="hl-t">u64</span>&gt;()?)
+}</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">LoadError</span> { <span class="hl-t">Empty</span> }
+
+<span class="hl-k">fn</span> <span class="hl-f">parse</span>(s: <span class="hl-t">str</span>) -&gt; <span class="hl-t">u64</span>
+    <span class="hl-k">fails</span> { <span class="hl-t">LoadError</span>, std.<span class="hl-t">Malformed</span>, std.<span class="hl-t">Overflow</span> } {
+    <span class="hl-k">if</span> s.is_empty() { <span class="hl-k">fail</span> .<span class="hl-t">Empty</span> }
+    std.num.parse_u64(s)?
+}</pre></div></div>
+<p>Rust の戻り値に書けるエラーの型は1つなので、自分の失敗と標準の失敗をまとめる型と変換を用意します（手間を減らす外部ライブラリもあります）。Blood は、起こりうる失敗をそのまま並べます。どちらも、呼び出しに <code>?</code> を付けると、失敗を呼び出し元へ渡せます。</p>
+
+<h2>7. 画面やファイルに触る</h2>
+<p>文字を画面に出す関数です。</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">use</span> std::io::{self, <span class="hl-t">Write</span>};
+
+<span class="hl-k">fn</span> <span class="hl-f">save</span>(s: <span class="hl-k">&amp;</span><span class="hl-t">str</span>) -&gt; io::<span class="hl-t">Result</span>&lt;()&gt; {
+    io::stdout().write_all(s.as_bytes())
+}</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">fn</span> <span class="hl-f">save</span>(s: <span class="hl-t">str</span>) <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Stdio</span> }
+    <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span> } {
+    std.sys.<span class="hl-t">Stdio</span>.write_out(s)?
+}</pre></div></div>
+<p>この Rust の例の型から分かるのは「入出力で失敗しうる」ことまでです。出力先を <code>impl Write</code> の引数で受け取れば、Rust でも型に出せます。Blood では、何に触るかが <code>needs</code> に出ます。書き忘れるとコンパイルエラーです。テストでは偽物に差し替えられます。詳しくは「<a href="blood-effects.html">型付きエフェクト</a>」にあります。</p>
+
+<h2>8. 値の範囲を決める</h2>
+<p>「100以下の整数」という型を作ります。</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">struct</span> <span class="hl-t">Percent</span>(<span class="hl-t">u8</span>);
+
+<span class="hl-k">impl</span> <span class="hl-t">Percent</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">new</span>(n: <span class="hl-t">u8</span>) -&gt; <span class="hl-t">Option</span>&lt;<span class="hl-t">Percent</span>&gt; {
+        <span class="hl-k">if</span> n &lt;= <span class="hl-n">100</span> { <span class="hl-t">Some</span>(<span class="hl-t">Percent</span>(n)) } <span class="hl-k">else</span> { <span class="hl-t">None</span> }
+    }
+}</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">pub</span> <span class="hl-k">type</span> <span class="hl-t">Percent</span> = <span class="hl-t">u8</span> <span class="hl-k">where</span> self &lt;= <span class="hl-n">100</span>
+
+<span class="hl-k">fn</span> <span class="hl-f">half</span>(p: <span class="hl-t">Percent</span>) -&gt; <span class="hl-t">u8</span> { p / <span class="hl-n">2</span> }
+
+<span class="hl-c">// half(150) は、実行する前にエラー</span></pre></div></div>
+<p>Rust では、専用の型を作り、入口の関数で調べるのが一般的です。定数なら、コンパイル時に調べる書き方もあります。Blood では条件を型に書け、分かる範囲なら実行前に止めます。実行前に調べられるのは、符号なし整数の範囲などに限られます。詳しくは「<a href="blood-refinement.html">refinement 型</a>」にあります。</p>
+
+<h2>9. 片付け忘れを防ぐ</h2>
+<p>どちらの言語も、使い終わったメモリは自動で片付きます。Blood ではさらに、型に <code>linear</code> を付けると、「閉じる」などの後始末を<b class="in">書き忘れただけでエラー</b>になります。調べるのは、値を手放したかどうかです。渡した先で本当に閉じたかまでは調べません。</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">linear</span> <span class="hl-k">struct</span> <span class="hl-t">Conn</span> { id: <span class="hl-t">u64</span> }
+<span class="hl-k">fn</span> <span class="hl-f">open</span>() -&gt; <span class="hl-t">Conn</span> { <span class="hl-t">Conn</span> { id: <span class="hl-n">1</span> } }
+<span class="hl-k">fn</span> <span class="hl-f">close</span>(<span class="hl-k">move</span> c: <span class="hl-t">Conn</span>) { <span class="hl-k">let</span> <span class="hl-t">Conn</span> { id } = <span class="hl-k">move</span> c }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">接続を閉じる</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> c = open()
+    close(<span class="hl-k">move</span> c)       <span class="hl-c">// この行を消すと、エラーになる
+</span>}</pre>
+<h3 style="margin-top:26px"><code>defer</code>：途中で抜けても片付ける</h3>
+<p>開いた後に失敗しうる処理があると、<code>?</code> で途中から抜ける道ができます。片付けを最後の行にだけ書くと、その道では閉じません。<code>linear</code> の型なら、これもエラーになります。</p>
+<div class="box"><pre><span class="hl-k">enum</span> <span class="hl-t">Bad</span> { <span class="hl-t">Refused</span> }
+<span class="hl-k">fn</span> <span class="hl-f">send</span>(c: <span class="hl-t">Conn</span>, n: <span class="hl-t">u64</span>) <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } { <span class="hl-k">if</span> n == <span class="hl-n">0</span> { <span class="hl-k">fail</span> .<span class="hl-t">Refused</span> } }
+
+<span class="hl-k">fn</span> <span class="hl-f">talk</span>(n: <span class="hl-t">u64</span>) <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } {
+    <span class="hl-k">let</span> c = open()
+    send(c, n)?          <span class="hl-c">// ここで抜けると、閉じない
+</span>    close(<span class="hl-k">move</span> c)
+}</pre></div>
+<pre class="err" style="margin:10px 0 18px">linear_not_consumed: linear value `c` must be consumed before scope exit</pre>
+<p><code>defer</code> を使うと、開いた直後に片付けを書いておけます。最後まで進んでも、<code>?</code> で抜けても実行されます。</p>
+<div class="box"><pre><span class="hl-k">fn</span> <span class="hl-f">talk</span>(n: <span class="hl-t">u64</span>) <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } {
+    <span class="hl-k">let</span> c = open()
+    <span class="hl-k">defer</span> close(<span class="hl-k">move</span> c)  <span class="hl-c">// どこから抜けても閉じる
+</span>    send(c, n)?
+}</pre></div>
+<ul style="margin-top:18px">
+<li><b><code>linear</code></b>：片付けの書き忘れを、動かす前に見つける</li>
+<li><b><code>defer</code></b>：どの道で抜けても、片付けを実行する</li>
+<li><b>両方</b>：書き忘れればエラー、書けばどの道でも閉じる</li>
+</ul>
+<p>ふつうの型にも <code>defer</code> は使えますが、書き忘れてもエラーになりません。また、桁あふれなどでプログラムが停止（trap）したときは、<code>defer</code> は実行されません。順番などは「<a href="blood-cleanup.html">後片付け</a>」にあります。</p>
+<p class="gap">Rust で似たことをするときは、片付けの処理を <code>Drop</code> に書き、値の役目が終わったときに自動で実行させるのが一般的です。<code>defer</code> を毎回書く必要はありません。代わりに、片付けに失敗したことを呼び出し元に返せません。</p>
+
+<h2>10. 桁あふれ</h2>
+<p><code>u8</code>（0から255まで）の2つの引数を足す関数に、200 と 100 を渡します。Rust では、<code>200u8 + 100u8</code> と直接書くとコンパイルエラーになるので、関数にして比べました。</p>
+<div class="scroll"><table><thead><tr><th>動かし方</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>開発用</td><td>止まる</td><td>止まる</td></tr>
+<tr><td>リリース用</td><td><code>44</code> になる</td><td>止まる</td></tr>
+</tbody></table></div>
+<p class="gap">Rust でも、設定でリリース版を止められます。一周させたいときは、Rust では <code>wrapping_add</code>、Blood では <code>@overflow(wrap)</code> を使います。</p>
+
+<h2>11. メソッドとトレイト</h2>
+<p><code>trait</code> と <code>impl Trait for 型</code> は、ほぼそのまま残っています。トレイトなしの <code>impl</code> だけがなくなり、関数の名前に型を付けて書きます。</p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">impl</span> <span class="hl-t">Square</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">area</span>(&amp;self) -&gt; <span class="hl-t">u64</span> { self.side * self.side }
+}
+
+<span class="hl-k">impl</span> <span class="hl-t">Area</span> <span class="hl-k">for</span> <span class="hl-t">Square</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">area</span>(&amp;self) -&gt; <span class="hl-t">u64</span> { self.side * self.side }
+}</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">fn</span> <span class="hl-t">Square</span>.area(s: <span class="hl-t">Square</span>) -&gt; <span class="hl-t">u64</span> { s.side * s.side }
+
+<span class="hl-k">impl</span> <span class="hl-t">Area</span> <span class="hl-k">for</span> <span class="hl-t">Square</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">area</span>(s: <span class="hl-t">Square</span>) -&gt; <span class="hl-t">u64</span> { s.side * s.side }
+}</pre></div></div>
+<p>どちらも、2つの書き方の見本です。<code>&amp;self</code> がないので、引数には好きな名前を付けます。ないものの一覧は「<a href="blood-missing.html">まだないもの</a>」、書き方の詳しい例は「<a href="blood-traits.html">トレイト</a>」にあります。</p>
+
+<h2>変わらないこと</h2>
+<ul>
+<li>あげた値を、その後で使うとエラーになります。</li>
+<li>誰かが見ている間は、元の値を書き換えられません。たとえば、<code>Vec</code> の一部を見ているときに <code>push</code> すると、どちらの言語でもエラーです。</li>
+<li>enum と <code>match</code> で場合分けをし、失敗は値として扱います。</li>
+</ul>
+
+<h2>どちらを選ぶか</h2>
+<p>実際の仕事に使うなら、今は Rust です。安定版があり、ライブラリも資料もそろっています。Blood は正式版より前の段階で、書き方が変わることがあります。Blood は、書く印が少なく、触るものや失敗が型に出る設計を試したい人に向いています。</p>
+<p>Rust 1.99.1 と Blood 0.0.23 で、掲載したコードを確かめました。並行処理は「<a href="blood-concurrency.html">並行処理とチャンネル</a>」で少し比べています。マクロ、トレイトの細かな違い、速度は比べていません。</p>
+</main>
+<script>
+document.getElementById('cells').innerHTML=Array.from('hello world').map(function(c,i){return '<rect'+(i<5?' class="in"':'')+' x="'+(34+i*30)+'" y="44" width="30" height="36"/><text class="ch" text-anchor="middle" x="'+(49+i*30)+'" y="67">'+c+'</text>'}).join('');
+</script></body></html>
