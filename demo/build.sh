@@ -4,6 +4,7 @@
 set -eu
 cd "$(dirname "$0")"
 sed 's/^namespace shapes$/namespace lock_ui/' shapes/frame.blood > lock/frame.blood   # 橋渡しの関数は共通
+sed 's/^namespace shapes$/namespace counter/' shapes/frame.blood > counter/frame.blood
 
 build() {   # build フォルダ パッケージ名
     out=../../docs/demo/$1
@@ -20,5 +21,6 @@ build() {   # build フォルダ パッケージ名
 
 build shapes shapes
 build lock lock_ui
+build counter counter
 # JavaScript と WGSL は docs/demo/shapes/ のものを使う。ライセンス表示は、wasm と同じフォルダにも置く
-cp shapes/web/*.txt shapes/web/*.md ../docs/demo/lock/
+for d in lock counter; do cp shapes/web/*.txt shapes/web/*.md "../docs/demo/$d/"; done

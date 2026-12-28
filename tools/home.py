@@ -79,10 +79,17 @@ ROUTES = [  # (あなたが, 読む順番)
     ("エラーで止まっている", ["errors"]),
 ]
 
+# 目次の先頭に出す、言語の説明と来歴。事実は公式の README、変更履歴、GitHub の記録（2026-12-28 時点）による。
+INTRO = """<section class="intro">
+<p><b>Blood は、ネイティブコードと WebAssembly にコンパイルする、システムプログラミング言語です。</b>公式の説明によると、ガベージコレクタを使わず、値の持ち主をコンパイル時に調べて、メモリの安全を守ります（0.0.23 の検査には漏れがあることも、開発元が書いています）。関数が使う外の機能（ファイルや時計など）と、起こりうる失敗は、関数の宣言に書きます。検査とテストは、前回の結果を使い回すしくみです。</p>
+<p class="past"><b>来歴：</b>AI コーディングツール <a href="https://github.com/anomalyco/opencode">OpenCode</a> の開発元 Anomaly が作り、MIT License で<a href="https://github.com/anomalyco/blood">公開</a>しています。GitHub の記録では、変更の数が一番多いのは Kit Langton です（2026年12月28日時点。プロフィールの所属は Anomaly）。最初の公開版は、2026年12月22日（協定世界時）の <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.19">0.0.19</a> です。その後も続けて新しい版が出ていて、このノートは 0.0.23 のものです。コンパイラも Blood で書かれています。まだ 1.0 より前の早い段階で、版が変わると書き方も変わることがあります。</p>
+</section>"""
+
 CSS = """<style>
 main{max-width:1060px}
 .top{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin:.4rem 0 1rem}
 .top h1{font-size:2.3rem;border:0;margin:0;padding:0;letter-spacing:-.01em}.top p{margin:0;opacity:.8}
+.intro{margin:0 0 1.2rem;max-width:52rem;line-height:1.85}.intro p{margin:0 0 .7rem}.intro .past{font-size:.88rem}
 .note{border-left:5px solid #d08700;background:color-mix(in srgb,#d08700 11%,var(--bg));border-radius:6px;padding:.7rem 1.1rem;font-size:.88rem;line-height:1.7}
 .note p{margin:.3rem 0}.note ul{margin:.5rem 0;padding-left:1.3em}.note summary{cursor:pointer}
 .go{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:.8rem;margin:1.4rem 0 2.6rem}
@@ -125,7 +132,7 @@ def home(title, sub, pages, note):
     e = html.escape
     href = {p["id"]: pathlib.Path(p["file"]).name for p in pages}
     name = {p["id"]: p["label"] for p in pages}
-    out = [CSS, f'<div class="top"><h1>{DROP}{e(title)}</h1><p>{e(sub)}</p></div>', note, '<div class="go">']
+    out = [CSS, f'<div class="top"><h1>{DROP}{e(title)}</h1><p>{e(sub)}<a href="https://github.com/uehaj/blood-notes">GitHub で原稿とコードを見る</a></p></div>', INTRO, note, '<div class="go">']
     for who, ids in ROUTES:
         steps = "".join(f'<li><a href="{href[i]}">{e(name[i])}</a></li>' for i in ids)
         out.append(f"<section><h2>{e(who)}</h2><ol>{steps}</ol></section>")

@@ -1,0 +1,48 @@
+/// 「pkg/ui の解説」の章の、触って試せるカウンター。公式 README（MIT, Copyright (c) 2026 Anomaly）の例をもとにした。
+namespace counter
+
+@derive(Copy, Eq)
+pub enum Msg { Add, Reset }
+
+@derive(Copy)
+pub struct State { count: u64 = 0 }
+
+// Web 版は文字の幅が近似なので、記事の v.text と v.button では末尾が切れる。幅を広く取る
+fn button(mut v: ui.View<Msg>, key: str, label: str, msg: Msg) {
+    let st = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0x3B4252, 1.0))
+        color: .Some(ui.Color.from_rgb(0xFFFFFF, 1.0))
+        radius: 8.0
+        font: ui.Font.aligned(14.0, ui.FACE_REGULAR, .Center)
+    })
+    v.button_box(key, label, .Fixed(84.0), .Fixed(36.0), st, msg)
+}
+
+pub fn draw(s: State, mut v: ui.View<Msg>) {
+    let page = v.style(ui.Style { bg: .Some(ui.Color.from_rgb(0x17181B, 1.0)) })
+    v.col("root", ui.Box { gap: 12.0, h: .Fill, align: .Center, justify: .Center, style: page }) { mut v =>
+        let big = v.style(ui.Style { font: ui.Font.aligned(28.0, ui.FACE_REGULAR, .Center), color: .Some(ui.Color.from_rgb(0xFFFFFF, 1.0)) })
+        v.text_box("count", "${s.count} 回", .Fill, .Hug, big)
+        v.row("buttons", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+            button(mut v, "add", "増やす", .Add)
+            button(mut v, "reset", "戻す", .Reset)
+        }
+    }
+}
+
+pub fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match msg {
+        .Add => s.count += 1
+        .Reset => s.count = 0
+    }
+    move cmds
+}
+
+test "add counts up and reset clears" {
+    let s = State {}
+    let cmds = ui.Cmds.new<Msg>()
+    for _ in 0..3 { cmds = on(mut s, .Add, move cmds) }
+    assert s.count == 3
+    cmds = on(mut s, .Reset, move cmds)
+    assert s.count == 0
+}
