@@ -39,11 +39,12 @@ def rep(a, b):
     t = t.replace(a, b)
 
 
-# 選んだ言語を覚え、いま開いている章のまま移る。リンク先は相対パス。手元のファイルから開いても働くように、ファイル名まで書く
+# 選んだ言語を覚え、いま開いている章のまま移る。リンク先は相対パス。手元のファイルから開いても働くように、ファイル名まで書く。
+# ?lang=ja は、localStorage が使えないブラウザでも、日本語を選んだことを伝えるため
 OTHER = "ja" if EN else "en"
 TOGGLE = f"""<a id="lang" href="{"blood-all.html" if EN else "blood-all-en.html"}" hreflang="{OTHER}" lang="{OTHER}" onclick="try{{localStorage.setItem('lang','{OTHER}')}}catch(e){{}}this.hash=location.hash">{"日本語" if EN else "English"}</a>"""
 # 日本語版を開いたとき、選んだ言語か、ブラウザの第1言語が日本語でなければ英語版へ移る。/en/ は明示の URL なので移らない
-REDIRECT = """<script>(function(){var s;try{s=localStorage.getItem('lang')}catch(e){}
+REDIRECT = """<script>(function(){var s;if(new URLSearchParams(location.search).get('lang')==='ja')return;try{s=localStorage.getItem('lang')}catch(e){}
 s=s||(/^ja\\b/i.test((navigator.languages||[])[0]||navigator.language||'')?'ja':'en');if(s==='en')location.replace('en/index.html'+location.hash)})()</script>\n"""
 
 subs = {}
@@ -179,7 +180,7 @@ header .title { text-decoration:none; }
 """ + t[i:]
 OUT.write_text(t, encoding="utf-8")
 SITE.mkdir(exist_ok=True)
-t = re.sub(r'id="lang" href="[^"]+"', f'id="lang" href="{"../index.html" if EN else "en/index.html"}"', t, count=1)
+t = re.sub(r'id="lang" href="[^"]+"', f'id="lang" href="{"../index.html?lang=ja" if EN else "en/index.html"}"', t, count=1)
 (SITE / "index.html").write_text(t if EN else t.replace("<link rel=\"icon\"", REDIRECT + "<link rel=\"icon\"", 1), encoding="utf-8")  # GitHub Pages 用（main ブランチの docs/ を公開する）
 if not EN:
     (SITE / ".nojekyll").touch()
