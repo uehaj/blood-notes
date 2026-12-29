@@ -5,6 +5,7 @@ import pathlib
 
 import en
 from deco import DROP
+from share import share
 
 # クラス: l=線 f=塗り(薄い) s=塗り(濃い) d=点線 t=文字 w=濃い塗りの上の文字
 def box(x, y, w, h, c="f", r=5):
@@ -36,6 +37,7 @@ ART = {
     "containers": "".join(box(8 + i * 18, 8, 18, 20, "f", 1) + txt(17 + i * 18, 23, str(i + 1), 12) for i in range(6)) + box(20, 38, 30, 20, "s") + arrow(52, 48, 72, 48) + box(77, 38, 30, 20),
     "closures": txt(64, 40, "{ x => x+1 }", 14),
     "traits": box(14, 10, 26, 18, "s") + dot(27, 47, 10, "s") + line("M42 19H64V47H40M64 32H78") + box(80, 18, 36, 28) + txt(98, 37, "T", 15),
+    "codegen": box(8, 14, 34, 36, "f") + line("M15 24H35M15 32H35M15 40H28") + arrow(46, 32, 70, 32) + txt(58, 22, "@", 15) + "".join(box(76 + i * 6, 10 + i * 8, 34, 28, "s" if i == 2 else "f", 2) for i in range(3)),
     "borrow": box(10, 18, 32, 28, "s") + arrow(46, 25, 82, 25) + arrow(82, 41, 48, 41, "l d") + box(87, 18, 32, 28, "d"),
     "cleanup": "".join(line(f"M{18 + i * 14} 56V{12 + i * 13}H{110 - i * 14}V56") for i in range(3)) + "".join(txt(25 + i * 14, 56, str(i + 1), 9) + txt(103 - i * 14, 56, str(i + 1), 9) for i in range(3)),
     "failures": dot(16, 32) + line("M21 32H50C66 32 62 16 80 16H92") + line("M50 32C66 32 62 48 80 48H92") + dot(104, 16, 11, "f") + line("M100 16" + OK) + dot(104, 48, 11, "s") + line("M100.500 44.500" + NG, "w"),
@@ -50,6 +52,7 @@ ART = {
     "chart": dot(64, 6, 4) + line("M64 10V18") + box(48, 18, 32, 13, "s", 4) + arrow(56, 31, 36, 45) + arrow(72, 31, 92, 45) + box(14, 47, 34, 13, "f", 4) + box(80, 47, 34, 13, "f", 4),
     "statechart": line("M54 28V20a10 10 0 0 1 20 0V28") + box(47, 28, 34, 26, "s") + dot(64, 41, 4, "f") + '<path d="M38 50A28 28 0 0 1 36 18" class="l" marker-end="url(#a)"/><path d="M90 18A28 28 0 0 1 92 50" class="l" marker-end="url(#a)"/>',
     "ui": box(22, 6, 84, 52) + line("M22 18H106") + dot(29, 12, 2) + dot(36, 12, 2) + box(44, 30, 40, 16, "s", 8) + line("M76 40L90 46L84 48L81 55Z", "f"),
+    "cui": box(22, 6, 84, 52, "s") + txt(38, 24, "$ _", 12, "w") + box(32, 34, 28, 14, "f", 2) + box(68, 34, 28, 14, "f", 2),
     "args": box(8, 16, 46, 32) + txt(31, 37, "Rust", 14) + line("M60 28H68M60 36H68M67 22L61 42") + box(74, 16, 46, 32, "s") + txt(97, 37, "Blood", 14, "w"),
     "missing": box(22, 14, 84, 36, "d") + txt(64, 37, "import", 15) + line("M30 44L98 20"),
     "attributes": txt(64, 47, "@", 42),
@@ -67,7 +70,7 @@ LEAD = {
     "持ち主と借用": "値は誰のものか",
     "失敗と外の世界": "思いどおりにいかないとき",
     "間違いを見つける": "動かす前に、どこまで分かるか",
-    "画面を作る": "窓とブラウザ",
+    "画面を作る": "窓、ブラウザ、ターミナル",
     "ほかの言語から来た人へ": "知っている言葉との違い",
     "早見表": "困ったときに引く",
 }
@@ -82,7 +85,7 @@ ROUTES = [  # (あなたが, 読む順番)
 
 # 目次の先頭に出す、言語の説明と来歴。事実は公式の README、変更履歴、GitHub の記録（2026-12-28 時点）による。
 INTRO = """<section class="intro">
-<p><b>Blood は、ネイティブコードと WebAssembly にコンパイルする、システムプログラミング言語です。</b>公式の説明によると、ガベージコレクタを使わず、値の持ち主をコンパイル時に調べて、メモリの安全を守ります（0.0.23 の検査には漏れがあることも、開発元が書いています）。文法は Rust によく似ていますが、借用の期限を表す印（<code>&#39;a</code>）は書きません。一方で、関数が使う外の機能（ファイルや時計など）は、起こりうる失敗とともに、関数の宣言に書きます。</p>
+<p><b>Blood は、ネイティブコードと WebAssembly にコンパイルする、システムプログラミング言語です。</b>公式の説明によると、ガベージコレクタを使わず、値の持ち主をコンパイル時に調べて、メモリの安全を守ることを目指しています（0.0.23 の検査にはまだ漏れがあると、開発元が書いています）。文法は Rust によく似ていますが、より平明に書けるように、改良が施されています。型付きエフェクト、refinement 型、時相論理を使ったモデル検査（公式パッケージ）などの、さまざまな工夫が取り入れられています。</p>
 <p class="past"><b>来歴：</b><a href="https://github.com/anomalyco/opencode">OpenCode</a> の開発元 Anomaly が、2026年12月に<a href="https://github.com/anomalyco/blood">公開</a>しました。まだ 1.0 より前で、書き方は変わることがあります。</p>
 </section>"""
 
@@ -134,7 +137,7 @@ def home(title, sub, pages, note, lang="ja"):
     intro, lead, routes, repo = (en.INTRO, en.LEAD, en.ROUTES, en.REPO) if lang == "en" else (INTRO, LEAD, ROUTES, "GitHub で原稿とコードを見る")
     href = {p["id"]: pathlib.Path(p["file"]).name for p in pages}
     name = {p["id"]: p["label"] for p in pages}
-    out = [CSS, f'<div class="top"><h1>{DROP}{e(title)}</h1><p>{e(sub)}{" " if lang == "en" else ""}<a href="https://github.com/uehaj/blood-notes">{repo}</a></p></div>', intro, note, '<div class="go">']
+    out = [CSS, share(title, "", lang, mini=True), f'<div class="top"><h1>{DROP}{e(title)}</h1><p>{e(sub)}{" " if lang == "en" else ""}<a href="https://github.com/uehaj/blood-notes">{repo}</a></p></div>', intro, note, '<div class="go">']
     for who, ids in routes:
         steps = "".join(f'<li><a href="{href[i]}">{e(name[i])}</a></li>' for i in ids)
         out.append(f"<section><h2>{e(who)}</h2><ol>{steps}</ol></section>")

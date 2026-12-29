@@ -62,7 +62,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <p class="gap"><code>@derive(…)</code> の行を消すと、<code>a == b</code> で止まり、足すものを教えてくれます。</p>
 <pre class="err">trait_impl: no impl of `std.Eq` for `hello.Point`
 hint: add `@derive(std.Eq)` on `hello.Point`</pre>
-<p class="gap"><code>@</code> の印は、大きく2種類あります。<b><code>@derive(…)</code> は型などに機能を付けるもの、それ以外はコンパイラやテストへの指示</b>です。</p>
+<p class="gap"><code>@</code> の印は、大きく2種類あります。<b><code>@derive(…)</code> は型などに機能を付けるもの、それ以外はコンパイラやテストへの指示</b>です。<code>@derive</code> が作るコードの中身と、自作の方法は、「<a href="blood-codegen.html">コンパイル時のコード生成</a>」で説明します。</p>
 <p>表の右端は、どこまで確かめたかです。<span class="tag ok">動かした</span> はテストで動きまで確認、<span class="tag run">検査だけ</span> は <code>blood check</code> が通ることだけ確認、<span class="tag doc">資料だけ</span> は資料で読んだだけです。</p>
 
 <h2>@derive：よく使うもの</h2>
@@ -78,7 +78,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 
 <h2>@derive：用途が決まっているもの</h2>
 <div class="scroll"><table><thead><tr><th>名前</th><th>付けるとできること</th><th>確認</th></tr></thead><tbody>
-<tr><td><code>cli.Command</code></td><td>構造体や関数から、コマンドの引数の読み取りを作る</td><td><span class="tag run">検査だけ</span></td></tr>
+<tr><td><code>cli.Command</code></td><td>構造体や関数から、コマンドの引数の読み取りを作る</td><td><span class="tag ok">動かした</span></td></tr>
 <tr><td><code>bind.Pack</code></td><td>バイト列に詰める、戻す</td><td><span class="tag run">検査だけ</span></td></tr>
 <tr><td><code>std.Draw</code></td><td>テスト用に、いろいろな値を作る</td><td><span class="tag run">検査だけ</span></td></tr>
 <tr><td><code>std.SoA</code></td><td>フィールドごとに別の <code>Vec</code> で持つ</td><td><span class="tag run">検査だけ</span></td></tr>
@@ -109,7 +109,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 <tr><td><code>@align(128)</code></td><td>メモリ上の置き場所をそろえる</td><td><span class="tag run">検査だけ</span></td></tr>
 <tr><td><code>@repr(C)</code>、<code>@repr(transparent)</code></td><td>メモリ上の並びを、C や中身の型に合わせる</td><td><span class="tag run">検査だけ</span></td></tr>
 <tr><td><code>@std.Json(omit_empty)</code></td><td>JSON に書くとき、空のフィールドを省く</td><td><span class="tag ok">動かした</span></td></tr>
-<tr><td><code>@cli.Command(short: "w")</code></td><td>コマンドの引数に、短い名前を付ける</td><td><span class="tag run">検査だけ</span></td></tr>
+<tr><td><code>@cli.Command(short: "w")</code></td><td>コマンドの引数に、短い名前を付ける</td><td><span class="tag ok">動かした</span></td></tr>
 </tbody></table></div>
 
 <h2>ほかの言語とつなぐ印、標準ライブラリの印</h2>

@@ -89,7 +89,7 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 <tr><td><code>provide { … } { … }</code></td><td>ファイルや時計などを、偽物に差し替える</td></tr>
 <tr><td><code>test "名前" (seed: u64) { … }</code></td><td><code>seed</code> を0から7まで変えて、8回動かす</td></tr>
 </tbody></table></div>
-<p>「失敗すること」を確かめるときは、<code>try</code> を使います。</p>
+<p>「失敗すること」を確かめるときは、<code>try</code> を使います。上の <code>split</code> は0人を調べず、空の一覧を返します。そこで、0人なら失敗する別の関数 <code>each</code>（1人あたりの金額）で試します。</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">SplitError</span> { <span class="hl-t">NoPeople</span> }
 
 <span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">each</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> <span class="hl-k">fails</span> { <span class="hl-t">SplitError</span> } {
@@ -116,7 +116,8 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 <p>先に <code>blood pkg add verify</code> を1度動かします。</p>
 
 <h2 id="t2">技法2：性質を書いて、入力は機械に選ばせる</h2>
-<p>「1000円を3人なら334、333、333」のような答えではなく、<b>どんな入力でも成り立つこと</b>を書きます。property-based testing（性質によるテスト）と呼ばれます。割り勘なら「配った金額を足すと、元の金額に戻る」です。これだけでは、1人に全額を負担させる間違いは見つかりません。実際に使うなら「差は1円まで」なども足します。</p>
+<p>「1000円を3人なら334、333、333」のような答えではなく、<b>正しい入力なら、いつも成り立つこと</b>を書きます。ここでは、1人以上を正しい入力とします。property-based testing（性質によるテスト）と呼ばれます。割り勘なら「配った金額を足すと、元の金額に戻る」です。これだけでは、1人に全額を負担させる間違いは見つかりません。実際に使うなら「差は1円まで」なども足します。</p>
+<figure class="fig" data-fig="property-loop" style="margin:1.2rem 0"><svg viewBox="0 0 340 234" role="img" aria-label="入力を選び、関数を動かし、性質を調べる。成り立てば200回まで繰り返し、破れたら入力を小さくして見せる" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="20" y="4" width="190" height="38" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="115.0" y="27.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">入力を自動で選ぶ</text></g><path d="M115 46L115 62" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M115 62L111 55L119 55Z" style="fill:var(--sub)"/><g class="b"><rect x="20" y="66" width="190" height="38" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="115.0" y="89.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">split(total, people)</text></g><path d="M115 108L115 124" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M115 124L111 117L119 117Z" style="fill:var(--sub)"/><g class="b"><rect x="20" y="128" width="190" height="38" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="115.0" y="151.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">足すと、元の金額に戻る？</text></g><path d="M214 147L270 147L270 23L214 23" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M214 23L221 27L221 19Z" style="fill:var(--ok)"/><text x="276" y="80" style="fill:var(--ok);font-size:12px;text-anchor:start;font-weight:700">はい</text><text x="276" y="97" style="fill:var(--sub);font-size:12px;text-anchor:start">200回まで</text><path d="M115 170L115 190" style="fill:none;stroke:var(--ng);stroke-width:1.6"/><path d="M115 190L111 183L119 183Z" style="fill:var(--ng)"/><text x="125" y="185" style="fill:var(--ng);font-size:12px;text-anchor:start;font-weight:700">いいえ</text><g class="b"><rect x="20" y="194" width="300" height="36" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="170.0" y="216.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">同じ失敗が起こる、小さな入力にして見せる</text></g></svg></figure>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">合計は必ず元の金額に戻る</span><span class="hl-s">"</span> {
     verify.property(seed: <span class="hl-n">1</span>, trials: <span class="hl-n">200</span>) { <span class="hl-k">mut</span> t =&gt;
         <span class="hl-k">let</span> total = t.pick(<span class="hl-n">10000</span>)
@@ -198,7 +199,7 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 <p>出力を意図して変えたときは、<code>blood test --update</code> が期待値を書き換えます。<b>ソースのファイルが変わる</b>ので、間違った出力を正解として覚えさせないように、差分を確かめます。</p>
 
 <h2 id="t7">技法7：起こりうる状態を全部調べる</h2>
-<p>順番や同時実行の間違いは、入力を変えるだけでは見つけにくいものです。状態の数が限られていれば、<code>pkg/verify</code> で全部をたどれます。本物のプログラムがモデルと合っているかは <code>conform</code> で調べます。詳しくは「<a href="lock-statechart.html">鍵のステートチャート</a>」にあります。</p>
+<p>順番や同時実行の間違いは、入力を変えるだけでは見つけにくいものです。状態の数が少なく、最後までたどり終えられれば、<code>pkg/verify</code> で起こりうる状態を全部調べられます。モデルに挙げた動作について、本物のプログラムの状態が合っているかは <code>conform</code> で調べます。詳しくは「<a href="lock-statechart.html">モデル検査</a>」にあります。</p>
 
 <h2>どれを使うか</h2>
 <div class="scroll"><table><thead><tr><th>困りごと</th><th>向く技法</th></tr></thead><tbody>

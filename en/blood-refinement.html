@@ -63,10 +63,10 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 
 <h2>Checking happens at one of two times</h2>
 <div class="two">
-<div class="card ok"><h3>Proved before running</h3><p>A contiguous range on an unsigned integer. You can pass it without writing a conversion.</p><pre><span class="hl-k">if</span> n &lt;= <span class="hl-n">100</span> {
+<div class="card ok"><h3>Proved before running</h3><p>A contiguous range on an unsigned integer, when the compiler can prove it. You can pass it without writing a conversion.</p><pre><span class="hl-k">if</span> n &lt;= <span class="hl-n">100</span> {
     discount(<span class="hl-n">1000</span>, n)
 }</pre></div>
-<div class="card run"><h3>Checked at runtime</h3><p>Any other condition. You build a value of the type by passing a check.</p><pre><span class="hl-t">Percent</span>(n)          <span class="hl-c">// stops if it fails
+<div class="card run"><h3>Checked at runtime</h3><p>Any other condition, and ranges that could not be proved. You build a value of the type by passing a check. Inside a <code>const</code>, this check also runs during compilation.</p><pre><span class="hl-t">Percent</span>(n)          <span class="hl-c">// stops if it fails
 </span><span class="hl-t">Percent</span>.check(n)    <span class="hl-c">// .None if it fails</span></pre></div>
 </div>
 <p style="margin-top:14px">Either way, <b>passing an unchecked value is a compile error</b>. Forgetting the check is caught before running. The exception, covered below, is writing a number literal directly into a <code>let</code> with a type annotation.</p>
@@ -117,7 +117,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <tr><td><code>while i &lt; s.len()</code></td><td><span class="tag ng">Error</span></td><td>The compiler can't tell it always terminates</td></tr>
 <tr><td><code>for c in s.chars()</code></td><td><span class="tag ng">Error</span></td><td>Same reason: a form that pulls characters out one at a time isn't among the allowed shapes</td></tr>
 </tbody></table></div>
-<p style="margin-top:14px">Looking at them, a person can see that all of these terminate. Even so, the third one, <code>s.chars()</code>, can't be used. So we rewrote it in the first form, indexing by number. In that form, what you read is bytes, not characters. Hiragana, katakana, and most kanji are 3 bytes per character in UTF-8, so <b>we read 3 bytes at a time and assembled them into a character</b>.</p>
+<p style="margin-top:14px">Looking at them, a person can see that all of these terminate. Even so, the third one, <code>s.chars()</code>, can't be used. So we rewrote it in the first form, indexing by number. In that form, what you read is bytes, not characters. Hiragana, katakana, and many kanji are 3 bytes per character in UTF-8, so <b>we read 3 bytes at a time and assembled them into a character</b>. This works only because the example accepts nothing but 3-byte characters. A UTF-8 character takes 1 to 4 bytes, so it is not a way to read strings in general.</p>
 <h4>Using const resolves it before running</h4>
 <p>A <code>const</code> value is computed during compilation, and the condition check runs along with it. For a string whose contents are fixed, this let us check it before running.</p>
 <pre><span class="hl-k">const</span> <span class="hl-t">HANAKO</span>: <span class="hl-t">Ja</span> = <span class="hl-t">Ja</span>(<span class="hl-s">"</span><span class="hl-s">花子</span><span class="hl-s">"</span>)    <span class="hl-c">// OK. You can pass it as greet(HANAKO)
@@ -160,7 +160,7 @@ greet(to_ja(<span class="hl-s">"</span><span class="hl-s">花子</span><span cla
 <div class="scroll"><table>
 <thead><tr><th>Feature</th><th>What the condition attaches to</th><th>When it's checked</th></tr></thead>
 <tbody>
-<tr><td><code>where</code></td><td>A type, when you reuse the same condition repeatedly</td><td>Before running for unsigned integer ranges, at runtime otherwise</td></tr>
+<tr><td><code>where</code></td><td>A type, when you reuse the same condition repeatedly</td><td>Before running for unsigned integer ranges that can be proved, at runtime otherwise (during compilation inside a <code>const</code>)</td></tr>
 <tr><td><code>requires</code> / <code>ensures</code></td><td>A function, when you write a relation between its arguments</td><td>Mostly at runtime</td></tr>
 </tbody></table></div>
 <p class="sub" style="margin-top:12px">Tools like Liquid Haskell use an automated proof tool called an SMT solver to prove even relations between variables. I found no sign of an SMT solver in Blood's docs or executables. I didn't check the compiler's source.</p>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The statechart of a lock</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Model checking</title><style>
 :root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--edge:#9a8a8a;--hot:#b45f06;--bad:#b3261e;--badb:#fbe4e2;--st:#0b7a5c;--stb:#dcf2ea}
 @media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--edge:#948685;--hot:#f0b860;--bad:#ff9d94;--badb:#48211f;--st:#5fcfa9;--stb:#143a30}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}main{max-width:940px;margin:auto;padding:36px 20px 64px}
@@ -13,7 +13,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:4px 0 20px}.pics figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px}.pics img{display:block;width:100%;height:auto}.pics figcaption{text-align:center;font-weight:600;font-size:.94rem}
 .col{margin:18px 0;padding:14px 18px 6px;background:var(--stb);border-left:6px solid var(--st);border-radius:0 12px 12px 0}.col h3{margin:0 0 8px}.col pre{margin:0 0 14px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 </style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
-@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head><body><main><h1>The statechart of a lock</h1>
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head><body><main><h1>Model checking: exploring every state of a shared lock</h1>
 <h2>What we want</h2>
 <p>Two people, A and B, share a single room. We build a lock so they cannot both be in at once. There are two things we want to confirm.</p>
 <ul>
@@ -188,7 +188,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
     never_both(.<span class="hl-t">Simple</span>).assert_proved()
 }
 
-<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">B always getting to use it needs strong fairness</span><span class="hl-s">"</span> {
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">B always gets to use it, assuming strong fairness</span><span class="hl-s">"</span> {
     b_gets_lock(.<span class="hl-t">Simple</span>, []).assert_violated()
     b_gets_lock(.<span class="hl-t">Simple</span>, [.<span class="hl-t">Weak</span> { law: .<span class="hl-t">EnterB</span> }]).assert_violated()
     b_gets_lock(.<span class="hl-t">Simple</span>, [.<span class="hl-t">Strong</span> { law: .<span class="hl-t">EnterB</span> }]).assert_proved()
@@ -207,16 +207,16 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 <tr><td><code>.Strong</code> (strong fairness)</td><td>A move that becomes possible <b>over and over</b> eventually happens</td><td><b class="s">Holds</b></td></tr>
 </tbody></table></div>
 <p>In the loop, B cannot enter while A is using it. Since it is not possible "forever," weak fairness cannot rule out this loop. But it becomes possible "over and over," every time A finishes using it, so strong fairness can rule it out.</p>
-<p>In other words, for this model, assuming "if B's chance to enter keeps coming up, B eventually enters" means B is never left waiting forever. The OS sharing execution time fairly does not guarantee this assumption holds. In the real thing, you can add a rule to the lock itself, such as letting whoever waited first enter first.</p>
+<p>In other words, for this model, assuming "if B's chance to enter keeps coming up, B eventually enters" lets us say that B is never left waiting forever. The lock itself has nothing that prevents endless waiting, and I have not shown that the real thing meets this assumption. The OS sharing execution time fairly does not guarantee this assumption holds. In the real thing, you can add a rule to the lock itself, such as letting whoever waited first enter first.</p>
 
 <h3>What this tells us, and what it does not</h3>
 <ul>
-<li>Simple was checked across all 8 of its states, so for this model, we can say it did not just happen to pass.</li>
+<li>Simple was checked across all 8 of its reachable states. So for this model, "two people never use it at the same time" did not just happen to pass.</li>
 <li>What I checked was the model. Whether the real lock program behaves as the model says is checked next, with <code>conform</code>.</li>
 <li>When there are more states, checking everything may not be possible. If it stops at the limit, the result is not <code>.Proved</code> (proved) but <code>.Bounded</code> (checked only partway).</li>
 </ul>
 <h2>Does the real program match the model: conform</h2>
-<p>Even a correct model is pointless if you get the real lock wrong. <code>conform</code> runs the model's arrows one by one against the real thing too, and checks <b>whether the states ever disagree</b>. It plays a similar role to Quint Connect, which connects the specification language Quint to a Rust program (Quint Connect is from general knowledge; we have not tried it).</p>
+<p>Even a correct model does not help if you get the real lock wrong. <code>conform</code> runs the model's arrows one by one against the real thing too, and checks <b>whether the states ever disagree</b>. It tries only the moves the model offers in <code>actions</code>. The model in this chapter does not offer impossible moves, such as entering while the room is in use, so whether the real lock refuses them was not checked. It also does not tell you what happens when things really run at the same time. It plays a similar role to <a href="https://github.com/quint-co/quint-connect">Quint Connect</a>, which connects the specification language Quint to a Rust program (we only read its official description and have not tried it).</p>
 <p>The real lock is written in a different shape from the model: the name of the person using it, and a roster of the people waiting.</p>
 <div class="box"><pre><span class="hl-s">/// The real lock. Remembers only one person using it; waiting people go into the roster.
 </span><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Door</span> { <span class="hl-k">pub</span> user: <span class="hl-t">Option</span>&lt;<span class="hl-t">str</span>&gt;, <span class="hl-k">pub</span> queue: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; }
@@ -259,7 +259,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
     <span class="hl-k">fn</span> <span class="hl-f">observe</span>(d: <span class="hl-t">Door</span>) -&gt; <span class="hl-t">State</span> { <span class="hl-t">State</span> { a: phase(d, <span class="hl-s">"</span><span class="hl-s">A</span><span class="hl-s">"</span>), b: phase(d, <span class="hl-s">"</span><span class="hl-s">B</span><span class="hl-s">"</span>) } }
 }</pre></div>
 <p>All that is left is to call <code>conform</code> from a test. Here we use a model that takes just <code>Simple</code> out of the lock above and turns it into <code>struct Simple</code>. <code>verify.Model</code> and <code>verify.Named</code> are written the same way as for <code>Lock</code>. If you kept <code>Lock</code> as above, you would write <code>verify.spec&lt;Lock, State, Act&gt;(.Simple)</code>.</p>
-<div class="box"><pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">the real lock behaves as the model says</span><span class="hl-s">"</span> {
+<div class="box"><pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">the real lock reaches the same states on the model's moves</span><span class="hl-s">"</span> {
     <span class="hl-k">let</span> sp = verify.spec&lt;<span class="hl-t">Simple</span>, <span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt;(<span class="hl-t">Simple</span> {})
     <span class="hl-k">let</span> found = sp.try_explore(.{})
     <span class="hl-k">let</span> door = <span class="hl-t">Door</span>.new()

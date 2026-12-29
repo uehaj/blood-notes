@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>鍵のステートチャート</title><style>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>モデル検査</title><style>
 :root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--edge:#9a8a8a;--hot:#b45f06;--bad:#b3261e;--badb:#fbe4e2;--st:#0b7a5c;--stb:#dcf2ea}
 @media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--edge:#948685;--hot:#f0b860;--bad:#ff9d94;--badb:#48211f;--st:#5fcfa9;--stb:#143a30}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}main{max-width:940px;margin:auto;padding:36px 20px 64px}
@@ -13,7 +13,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:4px 0 20px}.pics figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px}.pics img{display:block;width:100%;height:auto}.pics figcaption{text-align:center;font-weight:600;font-size:.94rem}
 .col{margin:18px 0;padding:14px 18px 6px;background:var(--stb);border-left:6px solid var(--st);border-radius:0 12px 12px 0}.col h3{margin:0 0 8px}.col pre{margin:0 0 14px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 </style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
-@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head><body><main><h1>鍵のステートチャート</h1>
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head><body><main><h1>モデル検査：1つの鍵の取り合いを、すべての状態で確かめる</h1>
 <h2>やりたいこと</h2>
 <p>A と B の2人が、1つしかない部屋を使います。同時には入れないように、鍵を作ります。確かめたいことは2つです。</p>
 <ul>
@@ -188,7 +188,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
     never_both(.<span class="hl-t">Simple</span>).assert_proved()
 }
 
-<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">B が必ず使えるには、強い公平性が要る</span><span class="hl-s">"</span> {
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">強い公平性を仮定すれば、B は必ず使える</span><span class="hl-s">"</span> {
     b_gets_lock(.<span class="hl-t">Simple</span>, []).assert_violated()
     b_gets_lock(.<span class="hl-t">Simple</span>, [.<span class="hl-t">Weak</span> { law: .<span class="hl-t">EnterB</span> }]).assert_violated()
     b_gets_lock(.<span class="hl-t">Simple</span>, [.<span class="hl-t">Strong</span> { law: .<span class="hl-t">EnterB</span> }]).assert_proved()
@@ -207,16 +207,16 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 <tr><td><code>.Strong</code>（強い公平性）</td><td><b>何度も</b>できるようになる動きなら、いつか起こる</td><td><b class="s">成り立つ</b></td></tr>
 </tbody></table></div>
 <p>輪の中で、A が使っている間は B は入れません。「ずっとできる」わけではないので、弱い公平性ではこの輪を除けません。A が使い終わるたびに「何度も」入れるようにはなるので、強い公平性なら除けます。</p>
-<p>つまり、このモデルでは「B が入れる機会が何度も来るなら、いつか入る」と仮定すれば、待たされ続けません。OS が実行時間を公平に配っても、この仮定が満たされるとは限りません。本物では、鍵の側に、先に待った人から入れるなどの決まりを足す方法があります。</p>
+<p>つまり、このモデルでは「B が入れる機会が何度も来るなら、いつか入る」と仮定すれば、待たされ続けないと言えます。鍵そのものに、待たされ続けるのを防ぐしくみはありません。本物がこの仮定を満たすことも、確かめていません。OS が実行時間を公平に配っても、この仮定が満たされるとは限りません。本物では、鍵の側に、先に待った人から入れるなどの決まりを足す方法があります。</p>
 
 <h3>これで分かること、分からないこと</h3>
 <ul>
-<li>Simple は8つの状態を全部調べたので、このモデルについては、偶然通ったのではないと言えます。</li>
+<li>Simple は、たどり着ける8つの状態を全部調べました。このモデルで「2人が同時に使うことはない」のは、偶然通ったのではないと言えます。</li>
 <li>調べたのはモデルです。本物の鍵のプログラムがモデルどおりに動くかは、次の <code>conform</code> で調べます。</li>
 <li>状態が増えると調べきれないことがあります。上限で止まったときは、<code>.Proved</code>（証明できた）ではなく <code>.Bounded</code>（途中まで）という結果になります。</li>
 </ul>
 <h2>本物のプログラムは、モデルどおりか：conform</h2>
-<p>モデルが正しくても、本物の鍵を書き間違えれば意味がありません。<code>conform</code> は、モデルの矢印を1本ずつ本物にも行わせ、<b>状態が食い違わないか</b>を調べます。Quint という仕様の言語と Rust のプログラムをつなぐ Quint Connect と、似た役目です（Quint Connect は一般的な知識によるもので、試していません）。</p>
+<p>モデルが正しくても、本物の鍵を書き間違えれば役に立ちません。<code>conform</code> は、モデルの矢印を1本ずつ本物にも行わせ、<b>状態が食い違わないか</b>を調べます。調べるのは、モデルが候補（<code>actions</code>）に挙げた動作だけです。この章のモデルは、使用中に入るような、できない動作を候補に挙げていないので、本物がそれを断るかは調べていません。本当に同時に動かしたときのことも、これでは分かりません。Quint という仕様の言語と Rust のプログラムをつなぐ <a href="https://github.com/quint-co/quint-connect">Quint Connect</a> と、似た役目です（Quint Connect は公式の説明を読んだだけで、試していません）。</p>
 <p>本物の鍵は、モデルとは違う形で書いてあります。使っている人の名前と、待っている人の名簿です。</p>
 <div class="box"><pre><span class="hl-s">/// 本物の鍵。使っている人を1人だけ覚え、待っている人は名簿に入れる。
 </span><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Door</span> { <span class="hl-k">pub</span> user: <span class="hl-t">Option</span>&lt;<span class="hl-t">str</span>&gt;, <span class="hl-k">pub</span> queue: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; }
@@ -259,7 +259,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
     <span class="hl-k">fn</span> <span class="hl-f">observe</span>(d: <span class="hl-t">Door</span>) -&gt; <span class="hl-t">State</span> { <span class="hl-t">State</span> { a: phase(d, <span class="hl-s">"</span><span class="hl-s">A</span><span class="hl-s">"</span>), b: phase(d, <span class="hl-s">"</span><span class="hl-s">B</span><span class="hl-s">"</span>) } }
 }</pre></div>
 <p>あとは、テストから <code>conform</code> を呼びます。ここでは、上の鍵のうち <code>Simple</code> だけを取り出して <code>struct Simple</code> にしたモデルを使っています。<code>verify.Model</code> と <code>verify.Named</code> は、<code>Lock</code> と同じように書きます。上の <code>Lock</code> のままなら、<code>verify.spec&lt;Lock, State, Act&gt;(.Simple)</code> と書きます。</p>
-<div class="box"><pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">本物の鍵は、モデルどおりに動く</span><span class="hl-s">"</span> {
+<div class="box"><pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">モデルの動作では、本物の鍵も同じ状態になる</span><span class="hl-s">"</span> {
     <span class="hl-k">let</span> sp = verify.spec&lt;<span class="hl-t">Simple</span>, <span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt;(<span class="hl-t">Simple</span> {})
     <span class="hl-k">let</span> found = sp.try_explore(.{})
     <span class="hl-k">let</span> door = <span class="hl-t">Door</span>.new()

@@ -200,7 +200,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <li><code>std.perf.now_ns()</code> は時計を読みますが、<code>.Clock</code> の許可は要りません。<code>dbg</code> は画面に出しますが、<code>.Stdio</code> の許可は要りません。</li>
 <li>C などのコードの中身は、コンパイラには見えません。使うかどうかを <code>allow_ffi</code> でパッケージごとに決めます。許可すると、そのコードはプログラム全体と同じことができます。</li>
 <li>引数の書き換えは <code>needs</code> ではなく、<code>mut</code> で示します。</li>
-<li>自分のパッケージで <code>caps</code> を省くと、すべて許可した扱いになります。外から取ってきたパッケージは逆で、許可しない限りエラーです（「<a href="blood-packages.html">外部パッケージ</a>」）。</li>
+<li>自分のパッケージで <code>caps</code> を省くと、<code>caps</code> で制限できる機能（ファイル、通信、時計など）は、どれも許可した扱いになります。C のコードや <code>Unsafe</code> の制限は、これとは別に残ります。外から取ってきたパッケージは逆で、許可しない限りエラーです（「<a href="blood-packages.html">外部パッケージ</a>」）。</li>
 </ul>
 <p class="sub gap">Blood 0.0.23 で、載せたコードの検査、テスト、実行を行い、エラーも実際に出して確かめました。エラー文は一部を省いています。仕様の説明は、付属の <code>blood guide effects</code> と <code>blood guide packages</code> によります。<code>Greeter</code> の例は、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/skills/blood/references/language.md">公式の言語資料</a>（MIT License）の例に近い形です。Koka は <a href="https://koka-lang.github.io/koka/doc/book.html">公式の本</a>、OCaml は <a href="https://ocaml.org/manual/5.3/effects.html">公式マニュアル</a>にあります。</p>
 </main></body></html>

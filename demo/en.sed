@@ -10,7 +10,7 @@ s/"${s.count} 回"/"Count: ${s.count}"/
 s/"増やす"/"Add"/
 s/"戻す"/"Reset"/
 s/"鍵を手で動かす"/"Work the lock by hand"/
-s/"\([AB]\) が頼む"/"\1 asks"/
+s/"\([AB]\) が待つ"/"\1 waits"/
 s/"\([AB]\) が入る"/"\1 enters"/
 s/"\([AB]\) が出る"/"\1 leaves"/
 s/"休み"/"Idle"/

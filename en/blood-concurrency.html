@@ -342,7 +342,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <ul>
 <li>Real network calls. I used <code>sleep</code> instead of real shops. The bundled docs say cancellation reaches network waits too.</li>
 <li>Speed and memory use with a large number of tasks running. Per the bundled docs, for up to 16 CPUs the limit on jobs that can use a thread at once is around 254. This isn't suited to waiting on tens of thousands of connections one task each; <code>std.sys.Poll</code> is recommended for many connections.</li>
-<li>Deadlock (where things wait on each other forever). The compiler won't necessarily catch it. Ordering problems can be investigated with the method in "<a href="lock-statechart.html">The statechart of a lock</a>".</li>
+<li>Deadlock (where things wait on each other forever). The compiler won't necessarily catch it. Ordering problems can be investigated with the method in "<a href="lock-statechart.html">Model checking</a>".</li>
 </ul>
 <p class="sub">The spec descriptions follow the bundled <code>blood guide concurrency</code>. The descriptions of Go, Java, JavaScript, and Rust come from general knowledge. Some error text has been trimmed.</p>
 </main></body></html>

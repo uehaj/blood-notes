@@ -134,7 +134,7 @@ f(s)
 <tr><td>Give it to a function (move ownership)</td><td><code>take(move v)</code></td><td>Use this when you're done with it. Even if the other side changes it, it doesn't affect you.</td></tr>
 <tr><td>Used between threads or tasks</td><td>Pass it to a channel with <code>move</code>, or guard it with <code>Mutex</code></td><td>First, consider whether you can pass it without sharing</td></tr>
 </tbody></table></div>
-<p><b class="in"><code>move</code> isn't a borrow; it's a way of passing something, ownership and all, that removes sharing itself</b>. After you pass it, using your own variable is a compile error. Since only the receiving side can touch the value, it can change it freely there without anyone else being surprised.</p>
+<p><b class="in"><code>move</code> isn't a borrow; it's a way of handing over ownership of the value</b>. After you pass it, using your own variable is a compile error (<code>Copy</code> types are the exception: they are duplicated, so you can still use yours). With a <code>Vec</code>, for example, the original variable can no longer be used, so the receiving side can change it without troubling the caller. Some types, such as channels, still share what lies behind the value with other tasks after the move.</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">add</span>(<span class="hl-k">move</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
     v.push(<span class="hl-n">9</span>)            <span class="hl-c">// it's been given to you, so you can change it without mut
 </span>    v
@@ -145,7 +145,7 @@ f(s)
 <div class="scroll plain"><table><thead><tr><th>Way of passing</th><th>Sharing</th><th>The other side changing it</th><th>Why it's safe</th></tr></thead><tbody>
 <tr><td>Write nothing (shared borrow)</td><td>Yes. Any number of borrows at once is fine.</td><td>No</td><td>Because no one changes it while it's borrowed</td></tr>
 <tr><td><code>mut</code> (mutable borrow)</td><td>No. Only one borrow at a time.</td><td>Yes</td><td>Because nothing else can touch it during the borrow — though it's changed by the time you get it back</td></tr>
-<tr><td><code>move</code> (ownership transfer)</td><td>No. It's not a borrow either.</td><td>Yes</td><td>Because the original variable can't be used anymore</td></tr>
+<tr><td><code>move</code> (ownership transfer)</td><td>No. It's not a borrow either.</td><td>Yes</td><td>Because the original variable can't be used anymore (for a <code>Copy</code> type, because a duplicate is passed)</td></tr>
 </tbody></table></div>
 <p><code>mut</code> on a mutable borrow is a marker meaning "from here on, another function changes this value too." You write it both in the declaration and at the call site, so you can notice an unintended change. Forgetting it in the declaration gives <code>cannot_mutate_immutable_borrow</code>; forgetting it at the call site gives <code>convention_mismatch</code>. <code>move</code>, if it's in the declaration, passes even if you omit it at the call site, and moves silently. It's recommended to write it at the call site too, so a reader can tell it's being given away. What happens between threads is in <a href="blood-concurrency.html">Concurrency and channels</a>.</p>
 <p>Rust also prevents sharing and changing from overlapping, through its borrow rules. The difference is that Rust also requires a <code>let mut</code> marker for changing a variable. Blood narrowed that marker down to just passing things to functions.</p>
@@ -363,7 +363,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 
 <h2>What stays the same</h2>
 <ul>
-<li>Using a value after giving it away is an error.</li>
+<li>Using a value after giving it away is an error (except for <code>Copy</code> types).</li>
 <li>You can't change the original value while someone is looking at it. For instance, calling <code>push</code> while viewing part of a <code>Vec</code> is an error in both languages.</li>
 <li>You branch with enum and <code>match</code>, and treat failure as a value.</li>
 </ul>

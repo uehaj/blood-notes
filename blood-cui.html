@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ターミナルのアプリ</title>
+<style>
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+.term{background:#0f1216;color:#dee2e7;border-color:#333}.term u{background:#232930;text-decoration:none;padding:1px 0}</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
+<body><main>
+<h1>ターミナルのアプリ（CUI）</h1>
+<p class="sub">Blood 0.0.23、macOS の tmux の中で試しました。</p>
+
+<h2>やりたいこと</h2>
+<p>「<a href="blood-ui-public.html">pkg/ui の解説</a>」で作ったカウンターを、窓ではなくターミナルの中で動かします。始めの回数はコマンドの引数で決め、Tab と Enter で操作し、<code>q</code> で終わります。</p>
+<pre class="term">$ ./cui --start 5
+
+ <b>5 回</b>
+
+ <u> 増やす </u>   0に戻す
+
+ Tab で移動、Enter で押す、q で終わる</pre>
+<p>使う部品は2つです。引数は <code>cli</code>（標準に付属）が読み、画面は公式パッケージの <code>tui</code> が描きます。</p>
+
+<h2>準備：tui を足す</h2>
+<p><code>tui</code> と、それが使う <code>terminal</code> は、環境変数を読み、OS の C の関数を呼びます。そのため、<code>package.blood</code> に許可を書きます。書いたら <code>blood pkg lock</code> を実行します。ワークスペースの中なら、<code>grants</code> は <code>workspace.blood</code> に書きます（README の説明）。</p>
+<pre><span class="hl-t">Package</span> {
+    name: <span class="hl-s">"</span><span class="hl-s">cui</span><span class="hl-s">"</span>
+    entry: <span class="hl-s">"</span><span class="hl-s">cui.main</span><span class="hl-s">"</span>
+    ffi: <span class="hl-t">Ffi</span> {}
+    deps: [<span class="hl-t">Dep</span> { name: <span class="hl-s">"</span><span class="hl-s">tui</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span>, caps: [.<span class="hl-t">Env</span>], allow_ffi: true }]
+    grants: [<span class="hl-t">Grant</span> { via: [<span class="hl-s">"</span><span class="hl-s">tui</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">terminal</span><span class="hl-s">"</span>], caps: [.<span class="hl-t">Env</span>], allow_ffi: true }]
+}</pre>
+<p><code>grants</code> の行は、<code>tui</code> が中で使う <code>terminal</code> への許可です。何を書けばよいかは、<code>blood pkg add tui</code> が表示します。<code>ffi: Ffi {}</code> は、<code>main</code> の中で <code>std.os.Libc</code> を渡すために要ります。許可の考え方は「<a href="blood-packages.html">外部パッケージ</a>」にあります。</p>
+<figure class="fig" data-fig="tui-grant" style="margin:1.2rem 0"><svg viewBox="0 0 340 196" role="img" aria-label="cui が tui を使い、tui が terminal を使う。deps は tui への許可、grants は terminal への許可" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="4" width="110" height="40" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="59.0" y="28.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">cui</text></g><text x="124" y="28" style="fill:var(--sub);font-size:12px;text-anchor:start">自分のアプリ。ffi: Ffi {}</text><path d="M59 48L59 74" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M59 74L55 67L63 67Z" style="fill:var(--sub)"/><text x="70" y="66" style="fill:var(--ok);font-size:12px;text-anchor:start;font-weight:700">deps で許可</text><g class="b"><rect x="4" y="78" width="110" height="40" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="59.0" y="102.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">tui</text></g><text x="124" y="102" style="fill:var(--sub);font-size:12px;text-anchor:start">画面を描く</text><path d="M59 122L59 148" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M59 148L55 141L63 141Z" style="fill:var(--sub)"/><text x="70" y="140" style="fill:var(--ok);font-size:12px;text-anchor:start;font-weight:700">grants で許可</text><g class="b"><rect x="4" y="152" width="110" height="40" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="59.0" y="176.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">terminal</text></g><text x="124" y="176" style="fill:var(--sub);font-size:12px;text-anchor:start">ターミナルを操作する</text></svg></figure>
+
+<h2>引数を読む：cli</h2>
+<p>受け取りたい引数を struct で書き、<code>@derive(cli.Command)</code> を付けます。引数の定義と、読み取った値を <code>Counter</code> にするコードが、コンパイル時に作られます。動かしたときは、<code>cli.parse</code> が引数を読み、<code>cli.report</code> がヘルプやエラーを表示します。</p>
+<pre>@derive(cli.<span class="hl-t">Command</span>, <span class="hl-t">Copy</span>)
+<span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Counter</span> {
+    @cli.<span class="hl-t">Command</span>(short: <span class="hl-s">"</span><span class="hl-s">s</span><span class="hl-s">"</span>, help: <span class="hl-s">"</span><span class="hl-s">最初の回数</span><span class="hl-s">"</span>, default: <span class="hl-s">"</span><span class="hl-s">0</span><span class="hl-s">"</span>)
+    start: <span class="hl-t">u64</span>,
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">引数を読む</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> a = cli.parse&lt;<span class="hl-t">Counter</span>&gt;([<span class="hl-s">"</span><span class="hl-s">--start</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">5</span><span class="hl-s">"</span>])?
+    <span class="hl-k">assert</span> a.start == <span class="hl-n">5</span>
+}</pre>
+<p>間違った引数を渡すと、理由を表示して、終了コード2で終わりました。<code>Usage</code> には、実行ファイルの名前（<code>cui</code>）ではなく、struct の名前にあたる <code>counter</code> が出ました。</p>
+<pre class="term">$ ./cui --help
+Usage: counter [OPTIONS]
+
+Options:
+  -s, --start &lt;START&gt;  最初の回数 [default: 0]
+  -h, --help           Print help
+
+$ ./cui --start abc
+error: invalid value 'abc' for '--start &lt;START&gt;': expected a number
+
+Usage: counter [OPTIONS]
+
+For more information, try '--help'.</pre>
+
+<h2>画面を作る：tui</h2>
+<p>形は <code>pkg/ui</code> と同じです。状態（<code>State</code>）と操作（<code>Msg</code>）を決め、<code>draw</code> が画面にあるものを宣言し、<code>update</code> が状態を変えます。</p>
+<figure class="fig" data-fig="tui-loop" style="margin:1.2rem 0"><svg viewBox="0 0 340 206" role="img" aria-label="draw が State を画面にし、「増やす」で Enter を押すと Msg が送られ、update が State を変える" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="6" width="126" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="67.0" y="25.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">State</text><text x="67.0" y="42.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">count: 5</text></g><path d="M134 29L206 29" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M206 29L199 25L199 33Z" style="fill:var(--sub)"/><text x="170" y="20" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">draw</text><g class="b"><rect x="210" y="6" width="126" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="273.0" y="25.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">画面</text><text x="273.0" y="42.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">5 回</text></g><path d="M273 56L273 144" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M273 144L269 137L277 137Z" style="fill:var(--sub)"/><text x="265" y="96" style="fill:var(--sub);font-size:12px;text-anchor:end">「増やす」で Enter</text><g class="b"><rect x="210" y="148" width="126" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="273.0" y="167.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Msg</text><text x="273.0" y="184.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Add</text></g><path d="M206 171L134 171" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M134 171L141 175L141 167Z" style="fill:var(--sub)"/><text x="170" y="162" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">update</text><g class="b"><rect x="4" y="148" width="126" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="67.0" y="167.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">count += 1</text><text x="67.0" y="184.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Redraw</text></g><path d="M67 144L67 56" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M67 56L71 63L63 63Z" style="fill:var(--ok)"/><text x="75" y="118" style="fill:var(--sub);font-size:12px;text-anchor:start">もう一度描く</text></svg></figure>
+<pre>@derive(<span class="hl-t">Copy</span>)
+<span class="hl-k">enum</span> <span class="hl-t">Msg</span> { <span class="hl-t">Add</span>, <span class="hl-t">Reset</span> }
+
+@derive(<span class="hl-t">Copy</span>)
+<span class="hl-k">struct</span> <span class="hl-t">State</span> { count: <span class="hl-t">u64</span> }
+
+<span class="hl-k">fn</span> <span class="hl-f">draw</span>(s: <span class="hl-t">State</span>, <span class="hl-k">mut</span> v: tui.<span class="hl-t">View</span>&lt;<span class="hl-t">Msg</span>&gt;) {
+    v.col(tui.<span class="hl-t">Box</span> { padding: .all(<span class="hl-n">1</span>), gap: <span class="hl-n">1</span> }) { <span class="hl-k">mut</span> v =&gt;
+        v.text(<span class="hl-s">"</span><span class="hl-s">${s.count} 回</span><span class="hl-s">"</span>, .{ bold: true })
+        v.row(tui.<span class="hl-t">Box</span> { gap: <span class="hl-n">2</span> }) { <span class="hl-k">mut</span> v =&gt;
+            v.button(<span class="hl-s">"</span><span class="hl-s">add</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">増やす</span><span class="hl-s">"</span>, .<span class="hl-t">Add</span>)
+            v.button(<span class="hl-s">"</span><span class="hl-s">reset</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">0に戻す</span><span class="hl-s">"</span>, .<span class="hl-t">Reset</span>)
+        }
+        v.text(<span class="hl-s">"</span><span class="hl-s">Tab で移動、Enter で押す、q で終わる</span><span class="hl-s">"</span>, .{ dim: true })
+    }
+}
+
+<span class="hl-k">fn</span> <span class="hl-f">update</span>(<span class="hl-k">mut</span> s: <span class="hl-t">State</span>, msg: <span class="hl-t">Msg</span>) -&gt; tui.<span class="hl-t">Action</span> {
+    <span class="hl-k">match</span> msg {
+        .<span class="hl-t">Add</span> =&gt; s.count += <span class="hl-n">1</span>,
+        .<span class="hl-t">Reset</span> =&gt; s.count = <span class="hl-n">0</span>,
+    }
+    .<span class="hl-t">Redraw</span>
+}
+
+<span class="hl-k">fn</span> <span class="hl-f">on_key</span>(ev: terminal.<span class="hl-t">Event</span>) -&gt; tui.<span class="hl-t">Action</span> {
+    <span class="hl-k">if</span> tui.matches_chord(tui.chord(<span class="hl-s">'q'</span>, <span class="hl-n">0</span>), ev) { .<span class="hl-t">Quit</span> } <span class="hl-k">else</span> { .<span class="hl-t">None</span> }
+}</pre>
+<div class="scroll"><table><thead><tr><th>書いてあること</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>v.col</code>、<code>v.row</code></td><td>縦に並べる、横に並べる</td></tr>
+<tr><td><code>padding: .all(1), gap: 1</code></td><td>内側の余白と間隔。単位は、ターミナルの文字のマス目</td></tr>
+<tr><td><code>v.button("add", …, .Add)</code></td><td>押されると <code>.Add</code> を送る。<code>"add"</code> はボタンを見分ける名前</td></tr>
+<tr><td><code>.Redraw</code>、<code>.Quit</code>、<code>.None</code></td><td>描き直す、終わる、何もしない</td></tr>
+<tr><td><code>on_key</code></td><td>ボタンなどからメッセージが送られなかった操作（キーなど）が、ここに来る</td></tr>
+</tbody></table></div>
+
+<h2>起動する：main</h2>
+<pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">main</span>() -&gt; <span class="hl-t">u8</span> {
+    <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Host</span>, std.os.<span class="hl-t">Libc</span>, std.os.<span class="hl-t">ExitCleanup</span>, terminal.<span class="hl-t">HostSys</span>, terminal.<span class="hl-t">TermWakeCtlSys</span> } {
+        <span class="hl-k">let</span> args = <span class="hl-k">try</span> { cli.parse&lt;<span class="hl-t">Counter</span>&gt;(std.os.args())? } <span class="hl-k">catch</span> { u =&gt; <span class="hl-k">return</span> cli.report(u) }
+
+        <span class="hl-k">let</span> config = tui.<span class="hl-t">RunConfig</span> { title: <span class="hl-s">"</span><span class="hl-s">counter</span><span class="hl-s">"</span> }
+        <span class="hl-k">let</span> rt = tui.<span class="hl-t">Runtime</span>.new&lt;<span class="hl-t">Msg</span>&gt;(<span class="hl-n">80</span>, <span class="hl-n">24</span>, ui.tokens.<span class="hl-t">Theme</span>.<span class="hl-t">Dark</span>, terminal.caps_from_env(), config)
+        <span class="hl-k">let</span> wake = terminal.<span class="hl-t">WakeChannel</span>.open()
+        <span class="hl-k">defer</span> terminal.<span class="hl-t">WakeChannel</span>.close(<span class="hl-k">move</span> wake)
+        <span class="hl-k">let</span> inbox = std.sync.<span class="hl-t">Channel</span>.new&lt;<span class="hl-t">Msg</span>&gt;(<span class="hl-n">16</span>)
+        <span class="hl-k">defer</span> std.sync.<span class="hl-t">Channel</span>.release(inbox)
+
+        <span class="hl-k">let</span> state = <span class="hl-t">State</span> { count: args.start }
+        <span class="hl-k">let</span> status = tui.run(
+            <span class="hl-k">mut</span> rt, <span class="hl-k">mut</span> state, config, wake, inbox,
+            { <span class="hl-k">mut</span> s, <span class="hl-k">mut</span> v =&gt; draw(s, <span class="hl-k">mut</span> v) },
+            { <span class="hl-k">mut</span> s, <span class="hl-k">move</span> msg =&gt; update(<span class="hl-k">mut</span> s, msg) },
+            { _, ev, _ =&gt; on_key(ev) },
+        )
+        <span class="hl-k">if</span> status == <span class="hl-n">0</span> { <span class="hl-n">0</span> } <span class="hl-k">else</span> { <span class="hl-n">1</span> }
+    }
+}</pre>
+<p>長く見えますが、このくらいの小さなアプリなら、変えるのは、引数を読む行、<code>State</code> を作る行、<code>tui.run</code> に渡す3つの関数くらいです。残りは、ターミナルを借りる準備と後始末です。<code>inbox</code> は別のタスクからメッセージを受け取る口、<code>wake</code> は待っている画面を起こすためのものです。<code>tui.run</code> に渡す必要がありますが、この例では、別のタスクから何も送っていません。<code>80, 24</code> は仮の大きさで、起動すると本物の大きさに合わせます。</p>
+<p><code>provide</code> を別の関数に移すと、<code>std.sys.Host</code> を渡せるのは <code>main</code> か <code>test</code> の中だけだとして、<code>blood check</code> に断られました（<code>service_wiring</code>）。</p>
+
+<h2>ターミナルなしでテストする</h2>
+<p><code>tui.TestApp</code> は、画面をメモリの中に描きます。Enter を押したことにして、表示が変わるかを調べられます。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">増やすと1つ増える</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> state = <span class="hl-t">State</span> { count: <span class="hl-n">5</span> }
+    <span class="hl-k">let</span> app = tui.<span class="hl-t">TestApp</span>.new&lt;<span class="hl-t">Msg</span>&gt;(<span class="hl-n">40</span>, <span class="hl-n">8</span>)
+    app.draw { <span class="hl-k">mut</span> v =&gt; draw(state, <span class="hl-k">mut</span> v) }
+    <span class="hl-k">assert</span> app.contains(<span class="hl-s">"</span><span class="hl-s">5 回</span><span class="hl-s">"</span>)
+    <span class="hl-k">if</span> app.press(terminal.<span class="hl-t">KEY_ENTER</span>, <span class="hl-n">0</span>) <span class="hl-k">is</span> .<span class="hl-t">Some</span>(i) { update(<span class="hl-k">mut</span> state, app.rt.<span class="hl-k">view</span>.msgs[i]) }
+    app.draw { <span class="hl-k">mut</span> v =&gt; draw(state, <span class="hl-k">mut</span> v) }
+    <span class="hl-k">assert</span> app.contains(<span class="hl-s">"</span><span class="hl-s">6 回</span><span class="hl-s">"</span>)
+}</pre>
+
+<h2>pkg/ui との違い</h2>
+<div class="scroll"><table><thead><tr><th></th><th><code>pkg/ui</code></th><th><code>tui</code></th></tr></thead><tbody>
+<tr><td>動く場所</td><td>窓、ブラウザなど</td><td>ターミナル</td></tr>
+<tr><td>余白や間隔の指定</td><td>小数（<code>12.0</code>）</td><td>整数。文字のマス目で数える</td></tr>
+<tr><td>状態を変える関数</td><td><code>on</code>。次の仕事（<code>Cmds</code>）を返す</td><td><code>update</code>。描き直す、終わる、何もしない（<code>Action</code>）のどれかを返す</td></tr>
+<tr><td>文字と入れ物の名前</td><td>要る（<code>v.text("count", …)</code>）</td><td>要らない。ボタンには要る</td></tr>
+<tr><td>テスト</td><td><code>ui.Scene</code></td><td><code>tui.TestApp</code></td></tr>
+</tbody></table></div>
+<p><code>tui</code> は <code>pkg/ui</code> に依存しないので、窓や GPU は要りません。ただし、<code>draw</code> の書き方が少しずつ違うため、この例の <code>draw</code> をそのまま両方で使うことはできません。</p>
+
+<h2>気を付けること、試していないこと</h2>
+<ul>
+<li>入力をパイプ、出力をファイルにつなぐと、画面を出さずに終了コード1で終わりました。</li>
+<li>ファイルや通信など、外から来た文字列は <code>v.text_untrusted</code> で出すように、別の関数が用意されています。ターミナルを操作する特別な文字が混ざっていることがあるためです。これは資料で読んだだけです。</li>
+<li>日本語の文字は、tmux の中では、ずれたり切れたりせずに表示されました。ほかのターミナルでの表示、マウス、文字の入力欄、Linux と Windows は試していません。回数が <code>u64</code> の最大値を超えたときの処理も省いています。</li>
+</ul>
+<p class="sub">画面のコードは、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/pkg/tui/README.md">tui の README</a>の例をもとに書きました（Copyright (c) 2026 Anomaly、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/LICENSE">MIT License</a>）。<code>package.blood</code> と実行結果を除いたコードを、<code>namespace cui</code> の後に順に並べると、1つの <code>main.blood</code> になります。</p>
+</main></body></html>

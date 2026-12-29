@@ -106,7 +106,8 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p class="gap">Rust のふつうの型はアフィン型で、線形型にあたる言語機能はありません。<code>#[must_use]</code> という印はありますが、既定では警告が出るだけです。自分で線形型を作る例は、次の節にあります。</p>
 
 <h2>入れ子の接続を、逆の順で閉じる</h2>
-<p><code>defer</code> と線形型を組み合わせると、閉じ忘れはエラーになり、順番は自動で逆になります。コンパイラが調べるのは「手放したか」だけで、<code>close</code> に渡したかどうかも、中で本当に閉じたかも調べません。必ず <code>close</code> を通らせるには、フィールドを <code>priv</code> にするなどして、分解できる場所を限ります。</p>
+<p><code>defer</code> と線形型を組み合わせると、手放し忘れはエラーになり、順番は自動で逆になります。ただし、コンパイラが調べるのは「手放したか」だけで、<b><code>close</code> に渡したかどうかも、中で本当に閉じたかも調べません</b>。付属の資料によると、線形型を組み立てたり分解したりできるのは、同じパッケージの同じ名前空間のコードだけです。フィールドが <code>pub</code> でも変わりません。型を作る側が、手放すための関数を <code>close</code> だけにしておけば、外で使う人は <code>close</code> を通ることになります。</p>
+<figure class="fig" data-fig="defer-nest" style="margin:1.2rem 0"><svg viewBox="0 0 340 206" role="img" aria-label="接続1の中に接続2が入り、2、1の順に閉じる" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><rect x="30" y="4" width="280" height="198" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="170" y="26" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">a = open(1)</text><rect x="66" y="40" width="208" height="126" rx="10" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170" y="62" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">b = open(2)</text><g class="b"><rect x="100" y="76" width="140" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="97.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">2つとも使える</text></g><text x="170" y="134" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">close(b)</text><text x="170" y="153" style="fill:var(--sub);font-size:12px;text-anchor:middle">① 先に閉じる</text><text x="170" y="191" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">close(a)　② 後で閉じる</text></svg></figure>
 <pre><span class="hl-k">linear</span> <span class="hl-k">struct</span> <span class="hl-t">Conn</span> { id: <span class="hl-t">u64</span> }
 <span class="hl-k">fn</span> <span class="hl-f">open</span>(id: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Conn</span> { <span class="hl-t">Conn</span> { id } }
 <span class="hl-k">fn</span> <span class="hl-f">close</span>(<span class="hl-k">move</span> c: <span class="hl-t">Conn</span>, <span class="hl-k">mut</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) {
@@ -132,6 +133,6 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>メモリだけ</td><td>何もしない。自動で片付く</td></tr>
 <tr><td>途中で抜けても閉じたい</td><td><code>defer</code></td></tr>
 <tr><td>失敗したときだけ戻したい</td><td><code>errdefer</code></td></tr>
-<tr><td>使う人に、閉じ忘れをさせたくない</td><td><code>linear struct</code></td></tr>
+<tr><td>使う人に、手放し忘れをさせたくない（本当に閉じたかは調べない）</td><td><code>linear struct</code></td></tr>
 </tbody></table></div>
 </main></body></html>

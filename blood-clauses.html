@@ -105,11 +105,38 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h2>型や宣言の前に付ける言葉</h2>
 <div class="scroll"><table><thead><tr><th>言葉</th><th>付ける相手</th><th>意味</th></tr></thead><tbody>
 <tr><td><code>pub</code></td><td>関数、型、フィールド</td><td>外のパッケージからも使える</td></tr>
-<tr><td>何も付けない</td><td>関数、型、フィールド</td><td>0.0.23 では <code>pub</code> と同じ。隠すには <code>priv</code> が要る</td></tr><tr><td><code>priv</code></td><td>関数、型、フィールド</td><td>隠す。範囲は種類によって違う</td></tr>
+<tr><td>何も付けない</td><td>関数、型、フィールド</td><td>0.0.23 では <code>pub</code> と同じ。隠すには <code>priv</code> が要る</td></tr><tr><td><code>priv</code></td><td>関数、型、フィールド</td><td>隠す。範囲は相手によって違う（下で説明）</td></tr>
 <tr><td><code>linear</code></td><td><code>struct</code>、<code>enum</code></td><td>必ず1回手放す型にする（<a href="blood-concurrency.html">線形型</a>）</td></tr>
 <tr><td><code>where</code></td><td><code>type</code></td><td>値の条件を付ける（<a href="blood-refinement.html">refinement 型</a>）</td></tr>
 <tr><td><code>@derive(…)</code> など</td><td>関数、型、テスト</td><td>「<a href="blood-attributes.html">@ の一覧</a>」にまとめています</td></tr>
 </tbody></table></div>
+
+<h2>pub と priv：どこから使えるか</h2>
+<p>財布を表す型を作り、別のパッケージからは、金額を直接書き換えず、公開した関数を通して変えてほしいとします。外から使わせるものに <code>pub</code>、隠すものに <code>priv</code> を付けます。</p>
+<pre><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Purse</span> { <span class="hl-k">pub</span> owner: <span class="hl-t">str</span>, <span class="hl-k">priv</span> yen: <span class="hl-t">u64</span> }
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">new_purse</span>(<span class="hl-k">move</span> owner: <span class="hl-t">str</span>) -&gt; <span class="hl-t">Purse</span> { <span class="hl-t">Purse</span> { owner, yen: <span class="hl-n">0</span> } }
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Purse</span>.put(<span class="hl-k">mut</span> p: <span class="hl-t">Purse</span>, yen: <span class="hl-t">u64</span>) { p.yen += yen }
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Purse</span>.total(p: <span class="hl-t">Purse</span>) -&gt; <span class="hl-t">u64</span> { p.yen }</pre>
+<p class="gap">別のパッケージからは、公開した関数を通して使います。</p>
+<pre><span class="hl-k">let</span> p = shop.new_purse(<span class="hl-s">"</span><span class="hl-s">花子</span><span class="hl-s">"</span>)
+p.put(<span class="hl-n">100</span>)
+<span class="hl-k">assert</span> p.total() == <span class="hl-n">100</span></pre>
+<p class="gap">金額を直接書き換えようとすると、<code>blood check</code> が止めます。</p>
+<pre class="err">p.yen = 9999
+sealed_field_write: yen is sealed to its own package and namespace</pre>
+<p class="gap"><b><code>priv</code> で隠れる範囲は、付ける相手で違います。</b>図の内側ほど、使えるものが増えます。</p>
+<figure class="fig" data-fig="visibility" style="margin:1.2rem 0"><svg viewBox="0 0 340 230" role="img" aria-label="外側から、別のパッケージ、同じパッケージ、同じ名前空間、同じファイルの順に、使えるものが増える" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><rect x="4" y="4" width="332" height="222" rx="8" style="fill:var(--panel);stroke:var(--line)"/><text x="14" y="22" style="fill:var(--sub);font-size:12px;text-anchor:start">別のパッケージ</text><text x="14" y="40" style="fill:var(--ink);font-size:12.5px;text-anchor:start">pub のもの、何も付けないもの</text><rect x="14" y="54" width="312" height="162" rx="8" style="fill:var(--panel);stroke:var(--line)"/><text x="24" y="72" style="fill:var(--sub);font-size:12px;text-anchor:start">同じパッケージの別の名前空間</text><text x="24" y="90" style="fill:var(--ink);font-size:12.5px;text-anchor:start">＋ priv のフィールドを読む</text><rect x="24" y="104" width="292" height="102" rx="8" style="fill:var(--panel);stroke:var(--line)"/><text x="34" y="122" style="fill:var(--sub);font-size:12px;text-anchor:start">同じ名前空間の別ファイル</text><text x="34" y="140" style="fill:var(--ink);font-size:12.5px;text-anchor:start">＋ priv の関数と型、フィールドの書き換え</text><rect x="34" y="154" width="272" height="42" rx="8" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="44" y="172" style="fill:var(--sub);font-size:12px;text-anchor:start">同じファイル</text><text x="44" y="190" style="fill:var(--ink);font-size:12.5px;text-anchor:start">＋ priv のメソッド</text></svg></figure>
+<div class="scroll"><table><thead><tr><th>付けた言葉と相手</th><th>同じ名前空間の別ファイル</th><th>同じパッケージの別の名前空間</th><th>別のパッケージ</th></tr></thead><tbody>
+<tr><td><code>pub</code>、または何も付けない</td><td><span class="tag ok">使える</span></td><td><span class="tag ok">使える</span></td><td><span class="tag ok">使える</span></td></tr>
+<tr><td><code>priv</code> の関数、型</td><td><span class="tag ok">使える</span></td><td><span class="tag ng">使えない</span></td><td><span class="tag ng">使えない</span></td></tr>
+<tr><td><code>priv</code> のフィールドを読む</td><td><span class="tag ok">使える</span></td><td><span class="tag ok">使える</span></td><td><span class="tag ng">使えない</span></td></tr>
+<tr><td><code>priv</code> のフィールドを書き換える、その型の値を組み立てる</td><td><span class="tag ok">使える</span></td><td><span class="tag ng">使えない</span></td><td><span class="tag ng">使えない</span></td></tr>
+<tr><td><code>priv</code> のメソッド（<code>Purse.x</code> の形の関数）</td><td><span class="tag ng">使えない</span></td><td><span class="tag ng">使えない</span></td><td><span class="tag ng">使えない</span></td></tr>
+</tbody></table></div>
+<p class="gap">同じファイルの中からは、どれも使えます。</p>
+<p><code>priv</code> の関数や型を同じ名前空間の別ファイルから使うときは、<code>helper()</code> のように、名前だけを書きます。<code>shop.helper()</code> と名前空間を付けると、<code>unbound_name</code> で断られました。また、<code>priv</code> のフィールドは、同じ名前空間のコードからは書き換えられます。変更できる場所を <code>put</code> だけに絞る仕組みではありません。</p>
+<p>Rust では、関数やフィールドは、原則として、何も付けないと非公開です。Blood 0.0.23 では、<b>何も付けないと公開されます</b>。ただし、付属の資料には、将来は何も付けないものを非公開にし、<code>priv</code> をなくす予定だとあります。資料は、それまでは <code>pub</code> か <code>priv</code> を必ず書くように勧めています。</p>
 
 <h2>似ていて迷うもの</h2>
 <p>外の世界に触る道具なら <code>needs</code>、計算の材料なら引数にします。私の目安で、Blood の決まりではありません。</p>

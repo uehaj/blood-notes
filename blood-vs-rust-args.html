@@ -134,7 +134,7 @@ f(s)
 <tr><td>関数にあげる（所有権の移動）</td><td><code>take(move v)</code></td><td>自分がもう使わないなら、これ。相手が書き換えても、こちらには影響しない</td></tr>
 <tr><td>スレッドやタスクの間で使う</td><td>チャンネルに <code>move</code> で渡す、<code>Mutex</code> で守る</td><td>まず、共有せずに渡せないかを考える</td></tr>
 </tbody></table></div>
-<p><b class="in"><code>move</code> は借用ではなく、所有権ごと渡して、共有そのものをなくす渡し方</b>です。渡した後は、こちらの変数を使うとコンパイルエラーになります。値に触れるのは受け取った側だけなので、そこで自由に書き換えても、知らないうちに変わる相手がいません。</p>
+<p><b class="in"><code>move</code> は借用ではなく、所有権ごと渡す書き方</b>です。渡した後は、こちらの変数を使うとコンパイルエラーになります（複製される <code>Copy</code> の型は例外で、渡した後も使えます）。たとえば <code>Vec</code> なら、元の変数からはもう使えないので、受け取った側が書き換えても、渡した側は困りません。ただし、チャンネルのように、渡した後も、値の先にある物をほかの処理と共有する型もあります。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">add</span>(<span class="hl-k">move</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
     v.push(<span class="hl-n">9</span>)            <span class="hl-c">// もらったものなので、mut なしで書き換えられる
 </span>    v
@@ -145,7 +145,7 @@ f(s)
 <div class="scroll plain"><table><thead><tr><th>渡し方</th><th>共有</th><th>相手の書き換え</th><th>危なくない理由</th></tr></thead><tbody>
 <tr><td>何も書かない（共有借用）</td><td>する。同時にいくつ借用してもよい</td><td>できない</td><td>借用している間は、誰も変えないから</td></tr>
 <tr><td><code>mut</code>（可変借用）</td><td>しない。借用は同時に1つだけ</td><td>できる</td><td>借用の間、ほかからは触れないから。ただし、戻ると中身が変わっている</td></tr>
-<tr><td><code>move</code>（所有権の移動）</td><td>しない。借用でもない</td><td>できる</td><td>元の変数が使えなくなるから</td></tr>
+<tr><td><code>move</code>（所有権の移動）</td><td>しない。借用でもない</td><td>できる</td><td>元の変数が使えなくなるから（<code>Copy</code> の型は、複製が渡るから）</td></tr>
 </tbody></table></div>
 <p>可変借用の <code>mut</code> は、「ここから先は、ほかの関数もこの値を変える」という目印です。宣言と呼び出しの両方に書くので、意図しない書き換えに気づけます。宣言で書き忘れると <code>cannot_mutate_immutable_borrow</code>、呼び出しで書き忘れると <code>convention_mismatch</code> というエラーになります。<code>move</code> は、宣言にあれば呼び出しで省いても通り、黙って移動します。あげたことが読んで分かるように、呼び出しにも書くのがおすすめです。スレッドの間のことは「<a href="blood-concurrency.html">並行処理とチャンネル</a>」にあります。</p>
 <p>Rust も、共有と書き換えが重なることを借用の規則で防ぎます。違うのは、Rust が変数の書き換えにも <code>let mut</code> という印を求めることです。Blood は、その印を関数に渡すところに絞りました。</p>
@@ -363,7 +363,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 
 <h2>変わらないこと</h2>
 <ul>
-<li>あげた値を、その後で使うとエラーになります。</li>
+<li>あげた値を、その後で使うとエラーになります（<code>Copy</code> の型を除く）。</li>
 <li>誰かが見ている間は、元の値を書き換えられません。たとえば、<code>Vec</code> の一部を見ているときに <code>push</code> すると、どちらの言語でもエラーです。</li>
 <li>enum と <code>match</code> で場合分けをし、失敗は値として扱います。</li>
 </ul>

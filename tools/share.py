@@ -14,6 +14,7 @@ ICONS = {  # 名前: (色, 形)
 CHAIN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.500 1.500M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.500-1.500"/></svg>'
 CSS = """<style>.share{margin:3rem 0 1rem;padding-top:1.2rem;border-top:1px solid var(--border,#ccc);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.88rem}
 .share b{margin-right:.3rem}.share svg{width:1.15em;height:1.15em;flex:none}.share a,.share button{display:inline-flex;align-items:center;gap:.45rem;font:inherit;line-height:1.4;padding:.45rem .9rem;border:1px solid #d81f3c;border-radius:999px;background:none;color:inherit;text-decoration:none;cursor:pointer}
+.share.mini{margin:.2rem 0 -.4rem;padding:0;border:0;gap:.15rem;justify-content:flex-end}.share.mini a{width:36px;height:36px;padding:0;border:0;justify-content:center}.share.mini svg{width:17px;height:17px}
 .share a:hover,.share button:hover{background:rgba(220,36,64,.12)}</style>"""
 
 
@@ -30,8 +31,8 @@ def home_url(lang):
     return URL + ("en/" if lang == "en" else "")
 
 
-def share(title, pid="", lang="ja"):
-    """pid があれば、その章を開く URL を共有する。"""
+def share(title, pid="", lang="ja", mini=False):
+    """pid があれば、その章を開く URL を共有する。mini は、目次の右上に置くアイコンだけの版。"""
     head, label, copy_it, copied, ask = WORDS[lang]
     link = home_url(lang) + (f"#{pid}" if pid else "")
     u, t = quote(link, safe=""), quote(title, safe="")
@@ -43,7 +44,9 @@ def share(title, pid="", lang="ja"):
         ("はてなブックマーク", f"https://b.hatena.ne.jp/add?mode=confirm&url={u}"),
     ]
     show = lambda n: "Hatena Bookmark" if lang == "en" and n == "はてなブックマーク" else n
-    links = "".join(f'<a href="{html.escape(h)}" target="_blank" rel="noopener noreferrer" aria-label="{label.format(show(n))}">{icon(n)}{show(n)}</a>' for n, h in to)
+    links = "".join(f'<a href="{html.escape(h)}" target="_blank" rel="noopener noreferrer" aria-label="{label.format(show(n))}">{icon(n)}{"" if mini else show(n)}</a>' for n, h in to)
+    if mini:
+        return f'{CSS}<div class="share mini">{links}</div>'
     copy = f"""<button type="button" onclick="var b=this;navigator.clipboard.writeText('{link}').then(function(){{b.lastChild.textContent='{copied}'}},function(){{prompt('{ask}','{link}')}})">{CHAIN}<span>{copy_it}</span></button>"""
     return f'{CSS}<div class="share"><b>{head}</b>{links}{copy}</div>'
 

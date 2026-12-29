@@ -53,6 +53,22 @@
       "about": "A trait is a promise: \"this type can do this.\" It lets different types be handled by one single function. It's similar to a Java interface, but there's no equivalent yet of a variable typed as an interface. We'll also look at how it differs from Rust."
     },
     {
+      "id": "const",
+      "group": "Part 2　Make values and types",
+      "label": "Compile-time computation",
+      "desc": "What you can write in const, and mistakes caught before running",
+      "file": "../en/blood-const.html",
+      "about": "Using <code>const</code> lets you finish a computation during compilation, before the program runs. You can write it as a readable expression, and mistakes along the way, like overflow, are caught before running too (for a <code>const</code> that isn't used, run <code>blood check</code>)."
+    },
+    {
+      "id": "codegen",
+      "group": "Part 2　Make values and types",
+      "label": "Compile-time code generation",
+      "desc": "Read the code @derive makes, and make your own",
+      "file": "../en/blood-codegen.html",
+      "about": "A way to have the compiler write boilerplate code from the definition of a type. For example, <code>@derive(Eq)</code> gives you equality, and <code>@derive(std.Json)</code> gives you reading and writing JSON. You can also write what gets generated yourself."
+    },
+    {
       "id": "borrow",
       "group": "Part 3　Owners and borrowing",
       "label": "Borrowing and moving",
@@ -125,14 +141,6 @@
       "about": "Write what must hold before a function is used in <code>requires</code>, and what holds when it finishes in <code>ensures</code>. Unlike a comment, these are mostly checked at runtime. When a rule is broken, you can tell whether the mistake is the caller's or the function's."
     },
     {
-      "id": "const",
-      "group": "Part 5　Find mistakes",
-      "label": "Compile-time computation",
-      "desc": "What you can write in const, and mistakes caught before running",
-      "file": "../en/blood-const.html",
-      "about": "Using <code>const</code> lets you finish a computation during compilation, before the program runs. You can write it as a readable expression, and mistakes along the way, like overflow, are caught before running too (for a <code>const</code> that isn't used, run <code>blood check</code>)."
-    },
-    {
       "id": "testing",
       "group": "Part 5　Find mistakes",
       "label": "Writing tests and testing techniques",
@@ -146,12 +154,12 @@
       "label": "Making state diagrams",
       "desc": "One model yields both a diagram and a temporal-logic check",
       "file": "../en/blood-chart.html",
-      "about": "A state diagram (statechart) shows what state you are in now, and what happens, and where you go next, when something occurs. This chapter builds the diagram automatically from code (a model) that writes down the rules for how things move. Change the rules and you can regenerate the diagram, and the same model also lets you check whether the process is guaranteed to end eventually."
+      "about": "A state diagram (statechart) shows what state you are in now, and what happens, and where you go next, when something occurs. Once you write the states and moves as types and a trait, the official package <code>pkg/verify</code> walks through the reachable states and turns them into a Mermaid diagram. Change the rules and you can regenerate the diagram, and for the order example in this chapter, we also check whether every path eventually reaches an end."
     },
     {
       "id": "statechart",
       "group": "Part 5　Find mistakes",
-      "label": "The statechart of a lock",
+      "label": "Model checking",
       "desc": "Explore every possible state, with code, and see how temporal logic works",
       "file": "../en/lock-statechart.html",
       "about": "Using a lock that lets two people share one room as an example, we explore every possible state and draw it as a diagram. We check whether \"never both in at once\" and \"a waiting person always eventually gets a turn\" hold, not by trying a few times, but by walking every state of the model. Along the way we find that saying a turn always comes needs an assumption."
@@ -163,6 +171,14 @@
       "desc": "How to build a window app, and a comparison with Flutter, SwiftUI, and Electron",
       "file": "../en/blood-ui-public.html",
       "about": "<code>pkg/ui</code> is the official library for building window apps with buttons and text in Blood. It does not use OS widgets; instead, it <b>draws them itself</b> (on the GPU, on macOS)."
+    },
+    {
+      "id": "cui",
+      "group": "Part 6　Build a screen",
+      "label": "Terminal apps",
+      "desc": "cli for reading arguments, and tui for drawing the screen",
+      "file": "../en/blood-cui.html",
+      "about": "This chapter builds an app that runs inside a terminal. <code>cli</code>, bundled with the standard library, reads the command-line arguments, and the official package <code>tui</code> makes a screen with buttons. The code looks much like <code>pkg/ui</code>, but it needs no window and no GPU."
     },
     {
       "id": "args",
@@ -237,6 +253,8 @@
     "containers",
     "closures",
     "traits",
+    "const",
+    "codegen",
     "borrow",
     "cleanup",
     "failures",
@@ -246,11 +264,11 @@
     "concurrency",
     "refinement",
     "contracts",
-    "const",
     "testing",
     "chart",
     "statechart",
     "ui",
+    "cui",
     "args",
     "missing",
     "attributes",

@@ -12,7 +12,7 @@ LEAD = {
     "Owners and borrowing": "Who does a value belong to?",
     "Failures and the outside world": "When things don't go as planned",
     "Find mistakes": "How much can you learn before running it?",
-    "Build a screen": "Windows and browsers",
+    "Build a screen": "Desktop windows, browsers, and terminals",
     "Coming from other languages": "How it differs from what you know",
     "Quick reference": "Look things up when stuck",
 }
@@ -27,6 +27,6 @@ ROUTES = [
 REPO = "Source and code on GitHub"
 
 INTRO = """<section class="intro">
-<p><b>Blood is a systems programming language that compiles to native code and WebAssembly.</b> According to its official description, it uses no garbage collector and keeps memory safe by checking the owner of each value at compile time (its developers also state that the checks in 0.0.23 have gaps). The syntax looks a lot like Rust, but you never write the marks that name a borrow's lifetime (<code>&#39;a</code>). On the other hand, a function's declaration lists the outside features it uses, such as files and clocks, along with the failures that can happen.</p>
+<p><b>Blood is a systems programming language that compiles to native code and WebAssembly.</b> According to its official description, it uses no garbage collector and aims to keep memory safe by checking the owner of each value at compile time (its developers state that the checks in 0.0.23 still have gaps). The syntax looks a lot like Rust, but it has been refined so that code reads more plainly. It brings in a range of ideas, such as typed effects, refinement types, and model checking with temporal logic (in an official package).</p>
 <p class="past"><b>Background: </b>Anomaly, the developer of <a href="https://github.com/anomalyco/opencode">OpenCode</a>, <a href="https://github.com/anomalyco/blood">released it</a> in December 2026. It has not reached 1.0, and the syntax may change.</p>
 </section>"""

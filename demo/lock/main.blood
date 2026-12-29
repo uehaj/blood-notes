@@ -116,10 +116,10 @@ pub fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> 
 
 fn act_name(act: Act) -> str {
     match act {
-        .AskA => "A が頼む"
+        .AskA => "A が待つ"
         .EnterA => "A が入る"
         .LeaveA => "A が出る"
-        .AskB => "B が頼む"
+        .AskB => "B が待つ"
         .EnterB => "B が入る"
         .LeaveB => "B が出る"
     }

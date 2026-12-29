@@ -342,7 +342,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <ul>
 <li>本物の通信。店の代わりに <code>sleep</code> を使いました。付属の資料には、通信の待ちにも中止が伝わる、とあります。</li>
 <li>たくさんのタスクを動かしたときの速さと、メモリの量。付属の説明によると、同時にスレッドを使える仕事は、CPU が16個までなら254ほどが上限です。何万もの接続を1つずつタスクで待つ使い方には向かず、多くの接続には <code>std.sys.Poll</code> が勧められています。</li>
-<li>デッドロック（互いに待ち合って止まること）。コンパイラが見つけてくれるとは限りません。順番の問題は「<a href="lock-statechart.html">鍵のステートチャート</a>」の方法で調べられます。</li>
+<li>デッドロック（互いに待ち合って止まること）。コンパイラが見つけてくれるとは限りません。順番の問題は「<a href="lock-statechart.html">モデル検査</a>」の方法で調べられます。</li>
 </ul>
 <p class="sub">仕様の説明は、付属の <code>blood guide concurrency</code> によります。Go、Java、JavaScript、Rust の説明は、一般的な知識によるものです。エラー文は一部を省いています。</p>
 </main></body></html>

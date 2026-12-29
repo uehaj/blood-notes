@@ -62,7 +62,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <p class="gap">Delete the <code>@derive(…)</code> line, and <code>a == b</code> becomes a compile error that tells you what to add.</p>
 <pre class="err">trait_impl: no impl of `std.Eq` for `hello.Point`
 hint: add `@derive(std.Eq)` on `hello.Point`</pre>
-<p class="gap"><code>@</code> markers come in two broad kinds: <b><code>@derive(…)</code> adds a feature to a type or similar, and the rest are instructions to the compiler or to tests</b>.</p>
+<p class="gap"><code>@</code> markers come in two broad kinds: <b><code>@derive(…)</code> adds a feature to a type or similar, and the rest are instructions to the compiler or to tests</b>. What code <code>@derive</code> makes, and how to write your own, is explained in <a href="blood-codegen.html">Compile-time code generation</a>.</p>
 <p>The right column of the table shows how far I checked it. <span class="tag ok">Ran it</span> means confirmed working with a test, <span class="tag run">Checked only</span> means only confirmed that <code>blood check</code> passes, <span class="tag doc">Docs only</span> means I only read it in the docs.</p>
 
 <h2>@derive: common ones</h2>
@@ -78,7 +78,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 
 <h2>@derive: for specific purposes</h2>
 <div class="scroll"><table><thead><tr><th>Name</th><th>What it gives you</th><th>Checked</th></tr></thead><tbody>
-<tr><td><code>cli.Command</code></td><td>Build command-line argument parsing from a struct or function</td><td><span class="tag run">Checked only</span></td></tr>
+<tr><td><code>cli.Command</code></td><td>Build command-line argument parsing from a struct or function</td><td><span class="tag ok">Ran it</span></td></tr>
 <tr><td><code>bind.Pack</code></td><td>Pack into bytes, and unpack</td><td><span class="tag run">Checked only</span></td></tr>
 <tr><td><code>std.Draw</code></td><td>Generate varied values for tests</td><td><span class="tag run">Checked only</span></td></tr>
 <tr><td><code>std.SoA</code></td><td>Keep each field in a separate <code>Vec</code></td><td><span class="tag run">Checked only</span></td></tr>
@@ -109,7 +109,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 <tr><td><code>@align(128)</code></td><td>Set the type's memory alignment</td><td><span class="tag run">Checked only</span></td></tr>
 <tr><td><code>@repr(C)</code>, <code>@repr(transparent)</code></td><td>Match the memory layout to C, or to the inner type</td><td><span class="tag run">Checked only</span></td></tr>
 <tr><td><code>@std.Json(omit_empty)</code></td><td>Omit empty fields when writing to JSON</td><td><span class="tag ok">Ran it</span></td></tr>
-<tr><td><code>@cli.Command(short: "w")</code></td><td>Give the command-line argument a short name</td><td><span class="tag run">Checked only</span></td></tr>
+<tr><td><code>@cli.Command(short: "w")</code></td><td>Give the command-line argument a short name</td><td><span class="tag ok">Ran it</span></td></tr>
 </tbody></table></div>
 
 <h2>Markers for connecting to other languages, and standard library markers</h2>

@@ -51,4 +51,4 @@ python3 -m venv .venv
 | `tools/deco.py` | 水滴と背景の飾り |
 | `demo/` | 触れる図のコード |
 | `docs/` | GitHub Pages で公開するもの。ビルドで作られる |
-| `lock/` | 鍵のモデル。「鍵のステートチャート」のもとになったコード。`cd lock && blood run` で動く |
+| `lock/` | 鍵のモデル。「モデル検査」の章のもとになったコード。`cd lock && blood run` で動く |
