@@ -252,7 +252,17 @@ def ui_uses():
     return fig(146, ("同じ画面のコードを、窓、ブラウザ、窓を開かないテストで使う", "The same screen code runs in a window, in the browser, and in tests without a window"), *out)
 
 
-FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, deriver, visibility, tui_loop, tui_grant, ui_uses)}
+def effect_slots():
+    rows = [("-> str", "Success", ("結果", "result")), ("fails { E }", "Error", ("失敗", "failure")), ("needs { Fs }", "Requirements", ("要るもの", "needs"))]
+    out = [text(62, 14, "Blood", 12.5, bold=True), text(278, 14, "Effect<…>", 12.5, mono=True, bold=True)]
+    for i, (a, b, mid) in enumerate(rows):
+        y, kind = 24 + i * 46, "ok" if i == 2 else ""
+        out += [box(4, y, 116, 36, a, kind, mono=True, size=12), box(220, y, 116, 36, b, kind, mono=True, size=12),
+                f'<path d="M124 {y + 25}L216 {y + 25}" style="fill:none;stroke:var(--sub);stroke-width:1.6"/>', text(170, y + 17, mid, 12, bold=i == 2)]
+    return fig(158, ("Blood の戻り値、fails、needs が、Effect 型の Success、Error、Requirements にそれぞれ対応する", "Blood's return type, fails and needs line up with Success, Error and Requirements in the Effect type"), *out)
+
+
+FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
 
 
 def line(name):

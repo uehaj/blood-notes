@@ -195,6 +195,36 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </ul>
 </aside>
 
+<aside class="col"><h3>Aside: similar to Effect in TypeScript</h3>
+<p><a href="https://effect.website/">Effect</a>, a TypeScript library, also writes the result, the failure, and what is needed in one type, and passes in the real thing or a fake with <code>provide</code>. Calling <code>runPromise</code> with something still missing is a type error.</p>
+<figure class="fig" data-fig="effect-slots" style="margin:1.2rem 0"><svg viewBox="0 0 340 158" role="img" aria-label="Blood&#x27;s return type, fails and needs line up with Success, Error and Requirements in the Effect type" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="62" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-weight:700">Blood</text><text x="278" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace;font-weight:700">Effect&lt;…&gt;</text><g class="b"><rect x="4" y="24" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="62.0" y="46.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">-&gt; str</text></g><g class="b"><rect x="220" y="24" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="278.0" y="46.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Success</text></g><path d="M124 49L216 49" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><text x="170" y="41" style="fill:var(--ink);font-size:12px;text-anchor:middle">result</text><g class="b"><rect x="4" y="70" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="62.0" y="92.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">fails { E }</text></g><g class="b"><rect x="220" y="70" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="278.0" y="92.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Error</text></g><path d="M124 95L216 95" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><text x="170" y="87" style="fill:var(--ink);font-size:12px;text-anchor:middle">failure</text><g class="b"><rect x="4" y="116" width="116" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="62.0" y="138.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">needs { Fs }</text></g><g class="b"><rect x="220" y="116" width="116" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="278.0" y="138.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Requirements</text></g><path d="M124 141L216 141" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><text x="170" y="133" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-weight:700">needs</text></svg></figure>
+<p>Here is <code>name()</code> from the start of this chapter, written with Effect.</p>
+<pre class="language-ts" style="margin-bottom:1rem"><span class="hl-c">// Inferred type (abbreviated)</span>
+<span class="hl-c">//   Effect&lt;string, never,</span>
+<span class="hl-c">//     FileSystem&gt;</span>
+<span class="hl-k">const</span> name = <span class="hl-t">Effect</span>.gen(<span class="hl-k">function</span>* () {
+  <span class="hl-k">const</span> fs =
+    <span class="hl-k">yield</span>* <span class="hl-t">FileSystem</span>.<span class="hl-t">FileSystem</span>
+  <span class="hl-k">return</span> <span class="hl-k">yield</span>* fs
+    .readFileString(<span class="hl-s">"name.txt"</span>)
+}).pipe(<span class="hl-t">Effect</span>.orElseSucceed(
+  () =&gt; <span class="hl-s">"Guest"</span>
+))
+
+<span class="hl-c">// Run with the real file system</span>
+<span class="hl-t">Effect</span>.runPromise(
+  <span class="hl-t">Effect</span>.provide(
+    name, <span class="hl-t">NodeFileSystem</span>.layer
+  )
+)</pre>
+<p>They differ in these ways.</p>
+<ul>
+<li><b>Where the real thing can be passed in</b>: in Effect, an ordinary function can provide <code>NodeFileSystem.layer</code>, removing <code>FileSystem</code> from the returned effect's Requirements. In Blood, even providing <code>std.sys.SystemFs</code> (the real file system) inside an ordinary function requires <code>needs { std.sys.Fs }</code>.</li>
+<li><b>Declaring</b>: in Blood you write <code>needs</code> yourself. Effect infers it.</li>
+<li><b>Clock and random numbers</b>: both have default implementations. In Blood you list <code>std.sys.Clock</code> and <code>std.sys.Random</code> in <code>needs</code>. Effect's built-in clock and random services do not appear in Requirements.</li>
+</ul>
+</aside>
+
 <h2>What doesn't show up in the declaration</h2>
 <ul>
 <li><code>std.perf.now_ns()</code> reads the clock, but doesn't need <code>.Clock</code> permission. <code>dbg</code> prints to the screen, but doesn't need <code>.Stdio</code> permission.</li>
@@ -202,5 +232,5 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <li>Rewriting an argument is marked with <code>mut</code>, not <code>needs</code>.</li>
 <li>Omit <code>caps</code> in your own package, and every feature that <code>caps</code> can limit (files, network, clock, and so on) is allowed. The limits on C code and <code>Unsafe</code> are separate and still apply. For a package pulled in from outside it's the opposite: if a function needs a feature you have not allowed, it's an error (see "<a href="blood-packages.html">External packages</a>").</li>
 </ul>
-<p class="sub gap">I checked, tested, and ran the code in this chapter with Blood 0.0.23, and I actually triggered the errors shown. Some error text has been trimmed. The spec descriptions follow the bundled <code>blood guide effects</code> and <code>blood guide packages</code>. The <code>Greeter</code> example is close to one in the <a href="https://github.com/anomalyco/blood/blob/v0.0.23/skills/blood/references/language.md">official language reference</a> (MIT License). Koka is covered in its <a href="https://koka-lang.github.io/koka/doc/book.html">official book</a>, OCaml in its <a href="https://ocaml.org/manual/5.3/effects.html">official manual</a>.</p>
+<p class="sub gap">I checked, tested, and ran the Blood code in this chapter with Blood 0.0.23, and I actually triggered the errors shown. Some error text has been trimmed. The spec descriptions follow the bundled <code>blood guide effects</code> and <code>blood guide packages</code>. The <code>Greeter</code> example is close to one in the <a href="https://github.com/anomalyco/blood/blob/v0.0.23/skills/blood/references/language.md">official language reference</a> (MIT License). Koka is covered in its <a href="https://koka-lang.github.io/koka/doc/book.html">official book</a>, OCaml in its <a href="https://ocaml.org/manual/5.3/effects.html">official manual</a>. I type-checked and ran the Effect examples with version 4.2.3. For the type parameters and default services, see the official pages on <a href="https://effect.website/docs/v4/getting-started/the-effect-type">the Effect type</a> and <a href="https://effect.website/docs/v4/requirements-management/default-services">default services</a>.</p>
 </main></body></html>

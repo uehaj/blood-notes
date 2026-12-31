@@ -195,6 +195,36 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </ul>
 </aside>
 
+<aside class="col"><h3>コラム：TypeScript の Effect と似ている</h3>
+<p>TypeScript のライブラリ <a href="https://effect.website/">Effect</a> も、結果、失敗、要るものを1つの型に書き、<code>provide</code> で本物か偽物かを渡します。渡し忘れたまま <code>runPromise</code> で動かそうとすると、型エラーになります。</p>
+<figure class="fig" data-fig="effect-slots" style="margin:1.2rem 0"><svg viewBox="0 0 340 158" role="img" aria-label="Blood の戻り値、fails、needs が、Effect 型の Success、Error、Requirements にそれぞれ対応する" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="62" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-weight:700">Blood</text><text x="278" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace;font-weight:700">Effect&lt;…&gt;</text><g class="b"><rect x="4" y="24" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="62.0" y="46.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">-&gt; str</text></g><g class="b"><rect x="220" y="24" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="278.0" y="46.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Success</text></g><path d="M124 49L216 49" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><text x="170" y="41" style="fill:var(--ink);font-size:12px;text-anchor:middle">結果</text><g class="b"><rect x="4" y="70" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="62.0" y="92.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">fails { E }</text></g><g class="b"><rect x="220" y="70" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="278.0" y="92.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Error</text></g><path d="M124 95L216 95" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><text x="170" y="87" style="fill:var(--ink);font-size:12px;text-anchor:middle">失敗</text><g class="b"><rect x="4" y="116" width="116" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="62.0" y="138.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">needs { Fs }</text></g><g class="b"><rect x="220" y="116" width="116" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="278.0" y="138.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Requirements</text></g><path d="M124 141L216 141" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><text x="170" y="133" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-weight:700">要るもの</text></svg></figure>
+<p>この章のはじめの <code>name()</code> を Effect で書くと、こうなります。</p>
+<pre class="language-ts" style="margin-bottom:1rem"><span class="hl-c">// 推論される型（略記）</span>
+<span class="hl-c">//   Effect&lt;string, never,</span>
+<span class="hl-c">//     FileSystem&gt;</span>
+<span class="hl-k">const</span> name = <span class="hl-t">Effect</span>.gen(<span class="hl-k">function</span>* () {
+  <span class="hl-k">const</span> fs =
+    <span class="hl-k">yield</span>* <span class="hl-t">FileSystem</span>.<span class="hl-t">FileSystem</span>
+  <span class="hl-k">return</span> <span class="hl-k">yield</span>* fs
+    .readFileString(<span class="hl-s">"name.txt"</span>)
+}).pipe(<span class="hl-t">Effect</span>.orElseSucceed(
+  () =&gt; <span class="hl-s">"ゲスト"</span>
+))
+
+<span class="hl-c">// 本物のファイルシステムで実行</span>
+<span class="hl-t">Effect</span>.runPromise(
+  <span class="hl-t">Effect</span>.provide(
+    name, <span class="hl-t">NodeFileSystem</span>.layer
+  )
+)</pre>
+<p>違うのは、次の点です。</p>
+<ul>
+<li><b>本物を渡せる場所</b>：Effect では、ふつうの関数でも <code>NodeFileSystem.layer</code> を渡せて、戻り値の Requirements から <code>FileSystem</code> が消えます。Blood では、ふつうの関数が <code>std.sys.SystemFs</code>（本物のファイルシステム）を渡すにも、<code>needs { std.sys.Fs }</code> が要ります。</li>
+<li><b>宣言</b>：Blood は <code>needs</code> を自分で書きます。Effect は推論します。</li>
+<li><b>時計や乱数</b>：どちらにも既定の実装があります。Blood では <code>std.sys.Clock</code> と <code>std.sys.Random</code> を <code>needs</code> に書きます。Effect の標準の時計と乱数は、Requirements に出ません。</li>
+</ul>
+</aside>
+
 <h2>宣言に出ないもの</h2>
 <ul>
 <li><code>std.perf.now_ns()</code> は時計を読みますが、<code>.Clock</code> の許可は要りません。<code>dbg</code> は画面に出しますが、<code>.Stdio</code> の許可は要りません。</li>
@@ -202,5 +232,5 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <li>引数の書き換えは <code>needs</code> ではなく、<code>mut</code> で示します。</li>
 <li>自分のパッケージで <code>caps</code> を省くと、<code>caps</code> で制限できる機能（ファイル、通信、時計など）は、どれも許可した扱いになります。C のコードや <code>Unsafe</code> の制限は、これとは別に残ります。外から取ってきたパッケージは逆で、許可しない限りエラーです（「<a href="blood-packages.html">外部パッケージ</a>」）。</li>
 </ul>
-<p class="sub gap">Blood 0.0.23 で、載せたコードの検査、テスト、実行を行い、エラーも実際に出して確かめました。エラー文は一部を省いています。仕様の説明は、付属の <code>blood guide effects</code> と <code>blood guide packages</code> によります。<code>Greeter</code> の例は、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/skills/blood/references/language.md">公式の言語資料</a>（MIT License）の例に近い形です。Koka は <a href="https://koka-lang.github.io/koka/doc/book.html">公式の本</a>、OCaml は <a href="https://ocaml.org/manual/5.3/effects.html">公式マニュアル</a>にあります。</p>
+<p class="sub gap">Blood 0.0.23 で、載せた Blood のコードの検査、テスト、実行を行い、エラーも実際に出して確かめました。エラー文は一部を省いています。仕様の説明は、付属の <code>blood guide effects</code> と <code>blood guide packages</code> によります。<code>Greeter</code> の例は、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/skills/blood/references/language.md">公式の言語資料</a>（MIT License）の例に近い形です。Koka は <a href="https://koka-lang.github.io/koka/doc/book.html">公式の本</a>、OCaml は <a href="https://ocaml.org/manual/5.3/effects.html">公式マニュアル</a>にあります。Effect の例は、4.2.3 で型検査し、実行しました。型の読み方と既定のサービスは、それぞれ公式資料の <a href="https://effect.website/docs/v4/getting-started/the-effect-type">Effect 型</a>と<a href="https://effect.website/docs/v4/requirements-management/default-services">既定のサービス</a>によります。</p>
 </main></body></html>
