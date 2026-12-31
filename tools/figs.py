@@ -309,6 +309,18 @@ def derive():
                box(14, 184, 312, 34, '{"x":1,"y":2}', mono=True))
 
 
+def derive_two():
+    rows = [("Eq", "ok", [("関数を作る", "makes a function"), "fn eq(…)"], ("== と != で比べられる", "== and != work")),
+            ("Copy", "", [("関数は作らない", "makes no function"), ("型に印を付ける", "marks the type")], ("関数に渡した後も使える", "still usable after a call"))]
+    out = []
+    for i, (name, kind, makes, gives) in enumerate(rows):
+        x = 4 + i * 172
+        out += [box(x, 4, 160, 32, f"@derive({name})", mono=True), arrow([(x + 80, 40), (x + 80, 62)]),
+                box(x, 66, 160, 50, makes, kind, mono={1} if i == 0 else False), arrow([(x + 80, 120), (x + 80, 142)]),
+                box(x, 146, 160, 32, gives, "run", size=12)]
+    return fig(182, ("Eq は比べる関数を作り、== と != が使えるようになる。Copy は関数を作らず型に印を付け、関数に渡した後も使えるようになる", "Eq makes a comparison function, so == and != work. Copy makes no function; it marks the type, so a value stays usable after it is passed to a function"), *out)
+
+
 def deriver():
     return fig(270, ("Item の定義が Schema として derive_describe に渡り、返した DerivePlan から describe のコードが作られる。すべてコンパイル時", "The definition of Item goes to derive_describe as a Schema, and the DerivePlan it returns becomes the code of describe, all at compile time"),
                '<rect x="2" y="2" width="336" height="266" rx="10" style="fill:none;stroke:var(--line);stroke-dasharray:4 3"/>', text(12, 20, ("コンパイル時", "compile time"), 12, "sub", "start"),
@@ -364,7 +376,7 @@ def effect_slots():
     return fig(158, ("Blood の戻り値、fails、needs が、Effect 型の Success、Error、Requirements にそれぞれ対応する", "Blood's return type, fails and needs line up with Success, Error and Requirements in the Effect type"), *out)
 
 
-FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, shared_mut, releases, fork_tree, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
+FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, shared_mut, releases, fork_tree, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
 
 
 def line(name):

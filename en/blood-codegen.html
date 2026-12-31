@@ -70,6 +70,34 @@ impl std.Json for Point {
 <p class="gap">This shows only the part that writes JSON. The generated code keeps the field names and their order. When I added <code>label: str</code>, two lines that write <code>label</code> appeared. Code that is easy to forget to update by hand is made again to match the type. On the other hand, adding a field can put information into the JSON that you did not mean to expose. For JSON you hand to others, check separately that it is what you agreed on.</p>
 <p>Because the code is made at compile time, a case where it cannot be made also shows up at compile time. For example, if the type of a field has no <code>Json</code>, <code>blood check</code> refuses it with <code>derive_attr</code>. In the output above, too, the program does not look for the fields while it runs; writing <code>x</code> and <code>y</code> is already there as code. Whether a JSON string has the right shape, on the other hand, is checked when it is read.</p>
 
+<h3 style="margin-top:32px">Eq makes a function; Copy does not</h3>
+<p>Now the same with <code>Eq</code> and <code>Copy</code>, which you will use often. They are written the same way, but they do different things.</p>
+<figure class="fig" data-fig="derive-two" style="margin:1.2rem 0"><svg viewBox="0 0 340 182" role="img" aria-label="Eq makes a comparison function, so == and != work. Copy makes no function; it marks the type, so a value stays usable after it is passed to a function" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="4" width="160" height="32" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="84.0" y="24.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">@derive(Eq)</text></g><path d="M84 40L84 62" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M84 62L80 55L88 55Z" style="fill:var(--sub)"/><g class="b"><rect x="4" y="66" width="160" height="50" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="84.0" y="87.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">makes a function</text><text x="84.0" y="104.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">fn eq(…)</text></g><path d="M84 120L84 142" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M84 142L80 135L88 135Z" style="fill:var(--sub)"/><g class="b"><rect x="4" y="146" width="160" height="32" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="84.0" y="166.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">== and != work</text></g><g class="b"><rect x="176" y="4" width="160" height="32" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="256.0" y="24.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">@derive(Copy)</text></g><path d="M256 40L256 62" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M256 62L252 55L260 55Z" style="fill:var(--sub)"/><g class="b"><rect x="176" y="66" width="160" height="50" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="256.0" y="87.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">makes no function</text><text x="256.0" y="104.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">marks the type</text></g><path d="M256 120L256 142" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M256 142L252 135L260 135Z" style="fill:var(--sub)"/><g class="b"><rect x="176" y="146" width="160" height="32" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="256.0" y="166.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">still usable after a call</text></g></svg></figure>
+<pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>)
+<span class="hl-k">struct</span> <span class="hl-t">Point</span> { x: <span class="hl-t">u64</span>, y: <span class="hl-t">u64</span> }
+
+<span class="hl-k">fn</span> <span class="hl-f">sum</span>(<span class="hl-k">move</span> p: <span class="hl-t">Point</span>) -&gt; <span class="hl-t">u64</span> { p.x + p.y }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">compare after passing</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> p = <span class="hl-t">Point</span> { x: <span class="hl-n">1</span>, y: <span class="hl-n">2</span> }
+    <span class="hl-k">assert</span> sum(<span class="hl-k">move</span> p) == <span class="hl-n">3</span>
+    <span class="hl-c">// Copy keeps p, and Eq lets us compare it
+</span>    <span class="hl-k">assert</span> p == <span class="hl-t">Point</span> { x: <span class="hl-n">1</span>, y: <span class="hl-n">2</span> }
+}</pre>
+<pre class="gap">$ blood show --expanded app.Point
+impl std.Eq for Point {
+    fn eq(v0: Point, v1: Point) -&gt; bool {
+        std.Eq.eq(v0.x, v1.x) &amp;&amp; std.Eq.eq(v0.y, v1.y)
+    }
+}</pre>
+<p class="gap"><b>Only the code for <code>Eq</code> shows up.</b> It compares the fields one by one, and the result is <code>true</code> if they are all the same. For a type with only <code>@derive(Copy)</code>, the same command prints <code>no @derive expansions</code>. That is because <code>Copy</code> is a marker: it tells the compiler that the original value stays usable after you pass it to a function with <code>move</code>. But if you move it to a variable, as in <code>let q = move p</code>, you can no longer use <code>p</code>, even with <code>Copy</code>. To duplicate the value, write <code>let q = p</code>.</p>
+<p>If you leave one out, the test above is refused at compile time.</p>
+<ul>
+<li>Without <code>Eq</code>: <code>trait_impl</code>. There is no way to compare at the <code>==</code>.</li>
+<li>Without <code>Copy</code>: <code>use_after_move</code>. <code>p</code> is used again after it was passed.</li>
+</ul>
+<p>Not every type can have <code>Copy</code>. On a type with a <code>str</code> field, it is refused with <code>invalid_copy</code>.</p>
+
 <h2>Nothing is generated while the program runs</h2>
 <p>The code is made before the program runs. In languages such as Java, there are JSON libraries that look up the fields of a type while the program is running (reflection). With <code>@derive</code> in Blood, that lookup is finished at compile time. According to <a href="https://github.com/anomalyco/blood/blob/v0.0.23/std/meta.blood#L1-L6">the notes in the standard library</a>, the generated code is checked like code written by hand.</p>
 
@@ -113,9 +141,9 @@ impl std.Json for Point {
     <span class="hl-k">assert</span> i.describe() == <span class="hl-s">"</span><span class="hl-s">Item name, price</span><span class="hl-s">"</span>
 }</pre>
 <p class="gap">With <code>blood show --expanded app.Item</code>, the body of <code>describe</code> turned out to be just the finished string. The loop over the fields is gone.</p>
-<pre>impl Describe for Item {
-    fn describe(v0: Item) -&gt; str {
-        "Item name, price"
+<pre><span class="hl-k">impl</span> <span class="hl-t">Describe</span> <span class="hl-k">for</span> <span class="hl-t">Item</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">describe</span>(v0: <span class="hl-t">Item</span>) -&gt; <span class="hl-t">str</span> {
+        <span class="hl-s">"</span><span class="hl-s">Item name, price</span><span class="hl-s">"</span>
     }
 }</pre>
 

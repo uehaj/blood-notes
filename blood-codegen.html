@@ -70,6 +70,34 @@ impl std.Json for Point {
 <p class="gap">JSON に書き出す部分だけを載せました。フィールドの名前と順番が、そのままコードになっています。<code>label: str</code> を足すと、<code>label</code> を書き出す2行が増えました。手で書くと直し忘れやすい所を、型の定義に合わせて作り直してくれます。ただし、フィールドを足すと、外に出したくない情報まで JSON に入ることがあります。外部に渡す JSON では、中身が取り決めどおりかを別に確かめます。</p>
 <p>コードが作られるのはコンパイル時なので、作れない場合もコンパイル時に分かります。たとえば、フィールドの型に <code>Json</code> が付いていないと、<code>blood check</code> が <code>derive_attr</code> で断ります。上の展開結果でも、フィールドを動かしている最中に探すのではなく、<code>x</code> と <code>y</code> を書き出す処理が、初めからコードになっています。一方、JSON の文字列の形が正しいかは、読み込むときに調べます。</p>
 
+<h3 style="margin-top:32px">Eq は関数を作り、Copy は作らない</h3>
+<p>よく使う <code>Eq</code> と <code>Copy</code> でも見てみます。書き方は同じでも、していることは違います。</p>
+<figure class="fig" data-fig="derive-two" style="margin:1.2rem 0"><svg viewBox="0 0 340 182" role="img" aria-label="Eq は比べる関数を作り、== と != が使えるようになる。Copy は関数を作らず型に印を付け、関数に渡した後も使えるようになる" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="4" width="160" height="32" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="84.0" y="24.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">@derive(Eq)</text></g><path d="M84 40L84 62" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M84 62L80 55L88 55Z" style="fill:var(--sub)"/><g class="b"><rect x="4" y="66" width="160" height="50" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="84.0" y="87.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">関数を作る</text><text x="84.0" y="104.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">fn eq(…)</text></g><path d="M84 120L84 142" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M84 142L80 135L88 135Z" style="fill:var(--sub)"/><g class="b"><rect x="4" y="146" width="160" height="32" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="84.0" y="166.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">== と != で比べられる</text></g><g class="b"><rect x="176" y="4" width="160" height="32" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="256.0" y="24.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">@derive(Copy)</text></g><path d="M256 40L256 62" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M256 62L252 55L260 55Z" style="fill:var(--sub)"/><g class="b"><rect x="176" y="66" width="160" height="50" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="256.0" y="87.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">関数は作らない</text><text x="256.0" y="104.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">型に印を付ける</text></g><path d="M256 120L256 142" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M256 142L252 135L260 135Z" style="fill:var(--sub)"/><g class="b"><rect x="176" y="146" width="160" height="32" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="256.0" y="166.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">関数に渡した後も使える</text></g></svg></figure>
+<pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>)
+<span class="hl-k">struct</span> <span class="hl-t">Point</span> { x: <span class="hl-t">u64</span>, y: <span class="hl-t">u64</span> }
+
+<span class="hl-k">fn</span> <span class="hl-f">sum</span>(<span class="hl-k">move</span> p: <span class="hl-t">Point</span>) -&gt; <span class="hl-t">u64</span> { p.x + p.y }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">渡した後も比べられる</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> p = <span class="hl-t">Point</span> { x: <span class="hl-n">1</span>, y: <span class="hl-n">2</span> }
+    <span class="hl-k">assert</span> sum(<span class="hl-k">move</span> p) == <span class="hl-n">3</span>
+    <span class="hl-c">// Copy なので p が残り、Eq なので比べられる
+</span>    <span class="hl-k">assert</span> p == <span class="hl-t">Point</span> { x: <span class="hl-n">1</span>, y: <span class="hl-n">2</span> }
+}</pre>
+<pre class="gap">$ blood show --expanded app.Point
+impl std.Eq for Point {
+    fn eq(v0: Point, v1: Point) -&gt; bool {
+        std.Eq.eq(v0.x, v1.x) &amp;&amp; std.Eq.eq(v0.y, v1.y)
+    }
+}</pre>
+<p class="gap"><b>出てきたのは <code>Eq</code> のコードだけです。</b>フィールドを1つずつ比べ、全部が同じなら <code>true</code> になります。<code>@derive(Copy)</code> だけの型で同じコマンドを使うと、<code>no @derive expansions</code>（展開したコードは無い）と出ます。<code>Copy</code> は、「関数に <code>move</code> で渡しても、元の値を使える型」とコンパイラに伝える印だからです。ただし、<code>let q = move p</code> のように変数へ <code>move</code> すると、<code>Copy</code> でも <code>p</code> は使えなくなります。複製したいときは、<code>let q = p</code> と書きます。</p>
+<p>付けないと、上のテストはコンパイル時に断られます。</p>
+<ul>
+<li><code>Eq</code> を外すと <code>trait_impl</code>。<code>==</code> で比べる方法がありません。</li>
+<li><code>Copy</code> を外すと <code>use_after_move</code>。渡した <code>p</code> を、また使っています。</li>
+</ul>
+<p><code>Copy</code> は、どの型にも付けられるわけではありません。<code>str</code> のフィールドがある型に付けると、<code>invalid_copy</code> で断られます。</p>
+
 <h2>動かしている最中には作らない</h2>
 <p>コードが作られるのは、プログラムを動かす前です。Java などには、動かしている最中に型のフィールドを調べて（リフレクション）、JSON にするライブラリもあります。Blood の <code>@derive</code> では、その調べる作業がコンパイル時に終わります。作られたコードは、手で書いたコードと同じように検査される、と<a href="https://github.com/anomalyco/blood/blob/v0.0.23/std/meta.blood#L1-L6">標準ライブラリの説明</a>にあります。</p>
 
@@ -113,9 +141,9 @@ impl std.Json for Point {
     <span class="hl-k">assert</span> i.describe() == <span class="hl-s">"</span><span class="hl-s">名前, price</span><span class="hl-s">"</span>
 }</pre>
 <p class="gap"><code>blood show --expanded app.Item</code> で見ると、<code>describe</code> の中身は、出来上がった文字列だけでした。フィールドを順に見る処理は残っていません（漢字は番号で表示されるので、ここでは読める形に直しました）。</p>
-<pre>impl Describe for Item {
-    fn describe(v0: Item) -&gt; str {
-        "名前, price"
+<pre><span class="hl-k">impl</span> <span class="hl-t">Describe</span> <span class="hl-k">for</span> <span class="hl-t">Item</span> {
+    <span class="hl-k">fn</span> <span class="hl-f">describe</span>(v0: <span class="hl-t">Item</span>) -&gt; <span class="hl-t">str</span> {
+        <span class="hl-s">"</span><span class="hl-s">名前, price</span><span class="hl-s">"</span>
     }
 }</pre>
 
