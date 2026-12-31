@@ -40,6 +40,7 @@ ART = {
     "codegen": box(8, 14, 34, 36, "f") + line("M15 24H35M15 32H35M15 40H28") + arrow(46, 32, 70, 32) + txt(58, 22, "@", 15) + "".join(box(76 + i * 6, 10 + i * 8, 34, 28, "s" if i == 2 else "f", 2) for i in range(3)),
     "borrow": box(10, 18, 32, 28, "s") + arrow(46, 25, 82, 25) + arrow(82, 41, 48, 41, "l d") + box(87, 18, 32, 28, "d"),
     "cleanup": "".join(line(f"M{18 + i * 14} 56V{12 + i * 13}H{110 - i * 14}V56") for i in range(3)) + "".join(txt(25 + i * 14, 56, str(i + 1), 9) + txt(103 - i * 14, 56, str(i + 1), 9) for i in range(3)),
+    "box": box(10, 23, 24, 18, "s", 4) + dot(22, 32, 3, "f") + arrow(38, 32, 60, 32) + line("M68 22L94 10L120 22V46L94 58L68 46Z", "f") + line("M68 22L94 34L120 22M94 34V58"),
     "failures": dot(16, 32) + line("M21 32H50C66 32 62 16 80 16H92") + line("M50 32C66 32 62 48 80 48H92") + dot(104, 16, 11, "f") + line("M100 16" + OK) + dot(104, 48, 11, "s") + line("M100.500 44.500" + NG, "w"),
     "effects": box(46, 14, 36, 36, "s") + txt(64, 37, "f", 17, "w") + arrow(82, 24, 98, 24) + arrow(82, 40, 98, 40) + box(103, 14, 18, 16) + box(103, 34, 18, 16, "d") + arrow(12, 32, 40, 32),
     "files": line("M42 6H76L90 20V58H42Z", "f") + line("M76 6V20H90") + txt(66, 45, "{ }", 18),
@@ -113,6 +114,7 @@ main{max-width:1060px}
 .tile svg{display:block;width:150px;height:75px;margin:0 auto}
 .tile .pic.no{font-size:2rem;font-weight:800;text-align:center;height:calc(75px + 1.4rem)}
 .tile b{display:block;padding:.65rem .9rem 0;line-height:1.4}.tile small{display:block;padding:.2rem .9rem .8rem;font-size:.8rem;line-height:1.6;opacity:.82}
+.new{display:inline-block;margin-left:.3rem;padding:.1rem .45rem;border-radius:999px;background:#b5152f;color:#fff;font-size:.68rem;font-weight:700;line-height:1.4;letter-spacing:.04em;vertical-align:.12em}
 .l,.d,.f,.thick,path.w{stroke:var(--c);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .f{fill:color-mix(in srgb,var(--c) 16%,var(--bg))}.d{stroke-dasharray:4 4}.s{fill:var(--c)}.thick{stroke-width:5}path.w{stroke:var(--bg)}
 svg text{font-family:"SF Mono",Menlo,"Hiragino Sans",monospace;font-weight:700;text-anchor:middle;fill:var(--c)}svg text.w{fill:var(--bg)}
@@ -121,6 +123,9 @@ svg text{font-family:"SF Mono",Menlo,"Hiragino Sans",monospace;font-weight:700;t
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="a" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs></svg>"""
+
+
+NEW = ' <span class="new">NEW</span>'  # bundle.json の章に "new": true を書くと付く。古くなったら消す
 
 
 def parts(pages):
@@ -149,6 +154,6 @@ def home(title, sub, pages, note, lang="ja"):
         for p in ps:
             art = ART.get(p["id"])
             pic = f'<span class="pic"><svg viewBox="0 0 128 64" aria-hidden="true">{art}</svg></span>' if art else f'<span class="pic no">{e(p["label"][0])}</span>'
-            out.append(f'<a class="tile" href="{href[p["id"]]}">{pic}<b>{e(p["label"])}</b><small>{e(p["desc"])}</small></a>')
+            out.append(f'<a class="tile" href="{href[p["id"]]}">{pic}<b>{e(p["label"])}{NEW if p.get("new") else ""}</b><small>{e(p["desc"])}</small></a>')
         out.append("</div></section>")
     return "".join(out)

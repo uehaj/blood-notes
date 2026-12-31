@@ -85,7 +85,7 @@
       "about": "Open files and connections need to be closed once you're done with them. So you don't forget to close one even when something fails partway through, Blood has <code>defer</code>, which schedules code to run on the way out, and linear types, which error if you don't consume them. <code>defer</code> runs in the reverse of the order you wrote it, so whatever opened last closes first."
     },
     {
-      "id": "box",
+      "id": "box", "new": true,
       "group": "Part 3　Owners and borrowing",
       "label": "Box",
       "desc": "A single-element container and smart pointer",
