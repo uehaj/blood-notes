@@ -70,6 +70,15 @@ def borrow_time():
                text(170, 144, ("太い縦線が、w が v を借りている間", "The thick bar shows how long w borrows v"), 12, "sub"))
 
 
+def shared_mut():
+    out = [text(152, 14, ("ほかに借用なし", "no other borrow"), 12, "sub"), text(272, 14, ("読む借用が残っている", "active read borrow"), 12, "sub")]
+    rows = [(("読む", "read"), "OK", "ok", "OK", "ok"), (("書き換える", "change"), "OK", "ok", ("エラー", "error"), "ng")]
+    for i, (head, one, k1, many, k2) in enumerate(rows):
+        y = 24 + i * 58
+        out += [text(4, y + 29, head, 12.5, anchor="start", bold=True), box(98, y, 108, 48, one, k1, size=12), box(212, y, 124, 48, many, k2, size=12)]
+    return fig(134, ("読む借用は、いくつあってもよい。書き換えるには、ほかの借用がないことが必要", "Multiple read borrows are allowed; writing requires that there is no other borrow"), *out)
+
+
 def defer_nest():
     return fig(206, ("接続1の中に接続2が入り、2、1の順に閉じる", "Connection 2 sits inside connection 1, and they close in the order 2, 1"),
                '<rect x="30" y="4" width="280" height="198" rx="10" style="fill:var(--panel);stroke:var(--line)"/>',
@@ -262,7 +271,7 @@ def effect_slots():
     return fig(158, ("Blood の戻り値、fails、needs が、Effect 型の Success、Error、Requirements にそれぞれ対応する", "Blood's return type, fails and needs line up with Success, Error and Requirements in the Effect type"), *out)
 
 
-FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
+FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, shared_mut, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
 
 
 def line(name):
