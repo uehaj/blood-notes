@@ -19,7 +19,7 @@ python3 -m venv .venv
 
 ## 公開
 
-同じものが `docs/index.html` と `docs/en/index.html` にもできます。日本語版は、ブラウザの第1言語が日本語でなければ英語版へ移ります。読者が上部のリンクで選んだ言語は、ブラウザが覚えます。GitHub の Settings → Pages で、`main` ブランチの `/docs` を選ぶと、ウェブで公開されます。直したらビルドして、`docs/` も一緒にコミットします。
+同じものが `docs/app.html` と `docs/en/app.html` にもできます。`docs/index.html` と `docs/en/index.html` は、SNS のカード用のタグを持つ小さな入り口で、開くと本体へ移ります（本体は約1.5MB あり、X がカードを出さなかったため）。章ごとの共有用ページは `docs/s/` です。日本語版は、ブラウザの第1言語が日本語でなければ英語版へ移ります。読者が上部のリンクで選んだ言語は、ブラウザが覚えます。GitHub の Settings → Pages で、`main` ブランチの `/docs` を選ぶと、ウェブで公開されます。直したらビルドして、`docs/` も一緒にコミットします。
 
 ## 触れる図（wasm）
 

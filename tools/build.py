@@ -6,7 +6,7 @@ import html, json, pathlib, re, subprocess, sys
 from deco import DROP, HOME, ICON, PAGE
 from en import UI
 from home import home, parts
-from share import card, ogp, share
+from share import card, ogp, share, small
 
 HERE = pathlib.Path(__file__).resolve().parent
 LANG = "en" if "en" in sys.argv[1:] else "ja"
@@ -43,9 +43,13 @@ def rep(a, b):
 # ?lang=ja は、localStorage が使えないブラウザでも、日本語を選んだことを伝えるため
 OTHER = "ja" if EN else "en"
 TOGGLE = f"""<a id="lang" href="{"blood-all.html" if EN else "blood-all-en.html"}" hreflang="{OTHER}" lang="{OTHER}" onclick="try{{localStorage.setItem('lang','{OTHER}')}}catch(e){{}}this.hash=location.hash">{"日本語" if EN else "English"}</a>"""
-# 日本語版を開いたとき、選んだ言語か、ブラウザの第1言語が日本語でなければ英語版へ移る。/en/ は明示の URL なので移らない
-REDIRECT = """<script>(function(){var s;if(new URLSearchParams(location.search).get('lang')==='ja')return;try{s=localStorage.getItem('lang')}catch(e){}
-s=s||(/^ja\\b/i.test((navigator.languages||[])[0]||navigator.language||'')?'ja':'en');if(s==='en')location.replace('en/index.html'+location.hash)})()</script>\n"""
+# 入り口（index.html）から本体（app.html）へ移る。日本語版は、選んだ言語か、ブラウザの第1言語が日本語でなければ英語版へ。/en/ は明示の URL なので移らない
+ENTER = "location.replace('app.html'+location.search+location.hash)"
+if not EN:
+    ENTER = """(function(){var s,ja=new URLSearchParams(location.search).get('lang')==='ja';try{s=localStorage.getItem('lang')}catch(e){}
+s=ja?'ja':s||(/^ja\\b/i.test((navigator.languages||[])[0]||navigator.language||'')?'ja':'en');location.replace(s==='en'?'en/index.html'+location.hash:'app.html'+location.search+location.hash)})()"""
+# アドレス欄を入り口の URL に戻す。写して貼った先でも、カードが出るように
+TIDY = """<script>if(/^http/.test(location.protocol))history.replaceState(null,'',location.href.replace('/app.html','/'))</script>\n"""
 
 subs = {}
 titles = {}
@@ -135,7 +139,8 @@ t = t[:a] + """  var cur = '';
 
 t = re.sub(r'<span class="title">(.*?)</span>', lambda m: f'<a class="title" href="#home" title="{ui("目次へ")}">{DROP}{m[1]}</a>\n  ' + TOGGLE, t, count=1)
 t = t.replace('title="目次"', f'title="{ui("目次")}"').replace('>目次<', f'>{ui("目次")}<').replace('aria-label="文書の選択"', f'aria-label="{ui("文書の選択")}"')
-t = t.replace("<title>", ICON + "\n" + ogp(mani["title"], f"{mani['subtitle']} {len(pages)} chapters, from a tutorial to quick references." if EN else f"プログラミング言語 {mani['subtitle']}チュートリアルから早見表まで、全{len(pages)}章。", LANG) + "\n<title>", 1)
+TAGS = ICON + "\n" + ogp(mani["title"], f"{mani['subtitle']} {len(pages)} chapters, from a tutorial to quick references." if EN else f"プログラミング言語 {mani['subtitle']}チュートリアルから早見表まで、全{len(pages)}章。", LANG)
+t = t.replace("<title>", TAGS + "\n<title>", 1)
 i = t.index("</style>")
 t = t[:i] + """header .quick b { display:none; }
 .quick a.new::after { content:"NEW"; margin-left:.45rem; padding:.08rem .4rem; border-radius:999px; background:#b5152f; color:#fff; font-size:.62rem; font-weight:700; vertical-align:.1em; }
@@ -185,7 +190,9 @@ header .title { text-decoration:none; }
 OUT.write_text(t, encoding="utf-8")
 SITE.mkdir(exist_ok=True)
 t = re.sub(r'id="lang" href="[^"]+"', f'id="lang" href="{"../index.html?lang=ja" if EN else "en/index.html"}"', t, count=1)
-(SITE / "index.html").write_text(t if EN else t.replace("<link rel=\"icon\"", REDIRECT + "<link rel=\"icon\"", 1), encoding="utf-8")  # GitHub Pages 用（main ブランチの docs/ を公開する）
+# GitHub Pages 用（main ブランチの docs/ を公開する）
+(SITE / "app.html").write_text(t.replace("<title>", TIDY + "<title>", 1), encoding="utf-8")
+(SITE / "index.html").write_text(small(mani["title"], TAGS, LANG, "app.html", ENTER), encoding="utf-8")
 (SITE / "s").mkdir(exist_ok=True)
 for pid, title, text in [("", mani["title"], mani["subtitle"])] + [(p["id"], titles[p["id"]], p["desc"]) for p in pages]:
     (SITE / "s" / f"{pid or 'home'}.html").write_text(card(title, text, pid, LANG, mani["title"]), encoding="utf-8")

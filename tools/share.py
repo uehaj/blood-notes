@@ -62,19 +62,24 @@ def ogp(title, text, lang="ja", site="", url=""):
     url = url or home_url(lang)
     alt = "".join(f'<link rel="alternate" hreflang="{k}" href="{home_url(k)}">\n' for k in ("ja", "en"))
     tags = [("og:type", "website"), ("og:site_name", site or title), ("og:title", title), ("og:description", text), ("og:url", url), ("og:locale", "en_US" if en else "ja_JP"),
-            ("og:image", URL + ("ogp-en.png" if en else "ogp.png")), ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", f'A red drop and the title "{site or title}"' if en else f"赤い水滴と「{site or title}」の題")]
+            ("og:image", URL + ("ogp-en.png" if en else "ogp.png") + "?v=2"), ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", f'A red drop and the title "{site or title}"' if en else f"赤い水滴と「{site or title}」の題")]
     return (f'<meta name="description" content="{e(text)}">\n{"" if small else f'<link rel="canonical" href="{url}">{chr(10)}{alt}'}<meta name="twitter:card" content="summary_large_image">\n'
             + "\n".join(f'<meta property="{k}" content="{e(v)}">' for k, v in tags))
 
 
 def card(title, text, pid, lang, site):
-    """共有専用の小さなページ。本体は1.5MBあり、# はサーバーに届かないので、章ごとのカードはここで出す。人は本来の章へ移る。"""
+    """共有専用の小さなページ。# はサーバーに届かないので、章ごとのカードはここで出す。人は本来の章へ移る。"""
     to = "../index.html" + (f"#{pid}" if pid else "")
+    return small(title, ogp(title, text, lang, site, card_url(pid, lang)), lang, to, f'location.replace("{to}")')
+
+
+def small(title, tags, lang, to, js):
+    """タグと移動だけのページ。本体（app.html）は1.5MBあり、X がカードを出さなかったので、入り口を分けている。"""
     return f"""<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-{ogp(title, text, lang, site, card_url(pid, lang))}
-<script>location.replace("{to}")</script>
+{tags}
+<script>{js}</script>
 </head><body><p><a href="{to}">{html.escape(title)}</a></p></body></html>
 """
