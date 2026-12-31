@@ -65,7 +65,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </span>    <span class="hl-k">let</span> b = <span class="hl-k">move</span> a
     <span class="hl-k">assert</span> b.<span class="hl-k">view</span>().id == <span class="hl-n">1</span>
 }</pre>
-<p>この後で <code>a</code> を使うと、<code>use_after_move</code> で断られます。渡すつもりなら、<code>move</code> を書いてください。<code>let b = a</code> だけだと、後の使い方によって、借用になることも、渡したことになることもありました。</p>
+<p>この後で <code>a</code> を使うと、<code>use_after_move</code> で断られます。<code>move</code> は、持ち主を移す書き方です（「<a href="blood-borrow.html">借りる、あげる</a>」）。渡すつもりなら、<code>move</code> を書いてください。<code>let b = a</code> だけだと、後の使い方によって、借用になることも、渡したことになることもありました。</p>
 <h2>入れる、読む、入れ替える、出す</h2>
 <pre><span class="hl-k">struct</span> <span class="hl-t">Photo</span> { pixels: [<span class="hl-t">u64</span>; <span class="hl-n">64</span>], id: <span class="hl-t">u64</span> }
 

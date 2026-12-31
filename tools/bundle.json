@@ -36,6 +36,14 @@
       "about": "Vec、Map、Set は、値をいくつも入れておく入れ物（コンテナ型）です。Vec は順番に並べたもの、Map は名前と値の組、Set は重複のない集まりです。後でどう取り出すかに合わせて選びます。"
     },
     {
+      "id": "box", "new": true,
+      "group": "第2部　値と型を作る",
+      "label": "Box",
+      "desc": "単要素コンテナ、スマートポインタ",
+      "file": "../blood-box.html",
+      "about": "<code>std.Box</code> は、値を1つヒープに置き、小さなポインタで持つための型です。ただ1人の持ち主になり、要らなくなると中身も片付けます。入れる、読む、入れ替える、出すという操作と、使いどころを、図とコードで見ていきます。"
+    },
+    {
       "id": "closures",
       "group": "第2部　値と型を作る",
       "label": "クロージャ",
@@ -82,14 +90,6 @@
       "desc": "defer、errdefer、線形型。逆の順で閉じる",
       "file": "../blood-cleanup.html",
       "about": "開いたファイルや接続は、使い終わったら閉じる必要があります。途中で失敗しても閉じ忘れないように、Blood には、抜けるときの処理を予約する <code>defer</code> と、手放さないとエラーになる線形型があります。<code>defer</code> は書いたのと逆の順に動くので、後から開いたものが先に閉じます。"
-    },
-    {
-      "id": "box", "new": true,
-      "group": "第3部　持ち主と借用",
-      "label": "Box",
-      "desc": "単要素コンテナ、スマートポインタ",
-      "file": "../blood-box.html",
-      "about": "<code>std.Box</code> は、値を1つヒープに置き、小さなポインタで持つための型です。ただ1人の持ち主になり、要らなくなると中身も片付けます。入れる、読む、入れ替える、出すという操作と、使いどころを、図とコードで見ていきます。"
     },
     {
       "id": "failures",
@@ -266,13 +266,13 @@
     "shapes",
     "text",
     "containers",
+    "box",
     "closures",
     "traits",
     "const",
     "codegen",
     "borrow",
     "cleanup",
-    "box",
     "failures",
     "effects",
     "files",

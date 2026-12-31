@@ -37,6 +37,14 @@
       "about": "Vec, Map, and Set are containers that hold several values. Vec lines them up in order, Map pairs names with values, and Set is a collection with no duplicates. Which one to use depends on how you'll get values back out."
     },
     {
+      "id": "box", "new": true,
+      "group": "Part 2　Make values and types",
+      "label": "Box",
+      "desc": "A single-element container and smart pointer",
+      "file": "../en/blood-box.html",
+      "about": "<code>std.Box</code> puts one value on the heap and lets you hold it as a small pointer. It is the only owner, and cleans up the value when the box is no longer needed. This chapter shows how to put a value in, read it, replace it and take it out, and when a box is worth using."
+    },
+    {
       "id": "closures",
       "group": "Part 2　Make values and types",
       "label": "Closures",
@@ -83,14 +91,6 @@
       "desc": "defer, errdefer, and linear types: closing in reverse order",
       "file": "../en/blood-cleanup.html",
       "about": "Open files and connections need to be closed once you're done with them. So you don't forget to close one even when something fails partway through, Blood has <code>defer</code>, which schedules code to run on the way out, and linear types, which error if you don't consume them. <code>defer</code> runs in the reverse of the order you wrote it, so whatever opened last closes first."
-    },
-    {
-      "id": "box", "new": true,
-      "group": "Part 3　Owners and borrowing",
-      "label": "Box",
-      "desc": "A single-element container and smart pointer",
-      "file": "../en/blood-box.html",
-      "about": "<code>std.Box</code> puts one value on the heap and lets you hold it as a small pointer. It is the only owner, and cleans up the value when the box is no longer needed. This chapter shows how to put a value in, read it, replace it and take it out, and when a box is worth using."
     },
     {
       "id": "failures",
@@ -267,13 +267,13 @@
     "shapes",
     "text",
     "containers",
+    "box",
     "closures",
     "traits",
     "const",
     "codegen",
     "borrow",
     "cleanup",
-    "box",
     "failures",
     "effects",
     "files",

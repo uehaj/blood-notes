@@ -65,7 +65,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </span>    <span class="hl-k">let</span> b = <span class="hl-k">move</span> a
     <span class="hl-k">assert</span> b.<span class="hl-k">view</span>().id == <span class="hl-n">1</span>
 }</pre>
-<p>Using <code>a</code> after this is rejected with <code>use_after_move</code>. If you mean to give it away, write <code>move</code>. With just <code>let b = a</code>, it was sometimes a borrow and sometimes a move, depending on the code after it.</p>
+<p>Using <code>a</code> after this is rejected with <code>use_after_move</code>. <code>move</code> is how you hand a value to a new owner (see "<a href="blood-borrow.html">Borrowing and moving</a>"). If you mean to give it away, write <code>move</code>. With just <code>let b = a</code>, it was sometimes a borrow and sometimes a move, depending on the code after it.</p>
 <h2>Put in, read, replace, take out</h2>
 <pre><span class="hl-k">struct</span> <span class="hl-t">Photo</span> { pixels: [<span class="hl-t">u64</span>; <span class="hl-n">64</span>], id: <span class="hl-t">u64</span> }
 

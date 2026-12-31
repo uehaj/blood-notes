@@ -32,10 +32,14 @@ def home_url(lang):
     return URL + ("en/" if lang == "en" else "")
 
 
+def card_url(pid, lang):
+    return f"{home_url(lang)}s/{pid or 'home'}.html"
+
+
 def share(title, pid="", lang="ja", mini=False):
     """pid があれば、その章を開く URL を共有する。mini は、目次の右上に置くアイコンだけの版。"""
     head, label, copy_it, copied, ask = WORDS[lang]
-    link = home_url(lang) + (f"#{pid}" if pid else "")
+    link = card_url(pid, lang)
     u, t = quote(link, safe=""), quote(title, safe="")
     to = [
         ("X", f"https://x.com/intent/post?text={t}&url={u}&hashtags={",".join(TAGS)}"),
@@ -52,11 +56,25 @@ def share(title, pid="", lang="ja", mini=False):
     return f'{CSS}<div class="share"><b>{head}</b>{links}{copy}</div>'
 
 
-def ogp(title, text, lang="ja"):
-    """カードはサイト全体で1種類。章は # で分かれていて、クローラーには届かないため。"""
-    e, url, en = html.escape, home_url(lang), lang == "en"
+def ogp(title, text, lang="ja", site="", url=""):
+    """url を渡すと、共有専用のページ（card）のタグになる。"""
+    e, en, small = html.escape, lang == "en", bool(url)
+    url = url or home_url(lang)
     alt = "".join(f'<link rel="alternate" hreflang="{k}" href="{home_url(k)}">\n' for k in ("ja", "en"))
-    tags = [("og:type", "website"), ("og:site_name", title), ("og:title", title), ("og:description", text), ("og:url", url), ("og:locale", "en_US" if en else "ja_JP"),
-            ("og:image", URL + ("ogp-en.png" if en else "ogp.png")), ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", f'A red drop and the title "{title}"' if en else f"赤い水滴と「{title}」の題")]
-    return (f'<meta name="description" content="{e(text)}">\n<link rel="canonical" href="{url}">\n{alt}<meta name="twitter:card" content="summary_large_image">\n'
+    tags = [("og:type", "website"), ("og:site_name", site or title), ("og:title", title), ("og:description", text), ("og:url", url), ("og:locale", "en_US" if en else "ja_JP"),
+            ("og:image", URL + ("ogp-en.png" if en else "ogp.png")), ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", f'A red drop and the title "{site or title}"' if en else f"赤い水滴と「{site or title}」の題")]
+    return (f'<meta name="description" content="{e(text)}">\n{"" if small else f'<link rel="canonical" href="{url}">{chr(10)}{alt}'}<meta name="twitter:card" content="summary_large_image">\n'
             + "\n".join(f'<meta property="{k}" content="{e(v)}">' for k, v in tags))
+
+
+def card(title, text, pid, lang, site):
+    """共有専用の小さなページ。本体は1.5MBあり、# はサーバーに届かないので、章ごとのカードはここで出す。人は本来の章へ移る。"""
+    to = "../index.html" + (f"#{pid}" if pid else "")
+    return f"""<!DOCTYPE html>
+<html lang="{lang}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+{ogp(title, text, lang, site, card_url(pid, lang))}
+<script>location.replace("{to}")</script>
+</head><body><p><a href="{to}">{html.escape(title)}</a></p></body></html>
+"""

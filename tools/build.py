@@ -6,7 +6,7 @@ import html, json, pathlib, re, subprocess, sys
 from deco import DROP, HOME, ICON, PAGE
 from en import UI
 from home import home, parts
-from share import ogp, share
+from share import card, ogp, share
 
 HERE = pathlib.Path(__file__).resolve().parent
 LANG = "en" if "en" in sys.argv[1:] else "ja"
@@ -48,6 +48,7 @@ REDIRECT = """<script>(function(){var s;if(new URLSearchParams(location.search).
 s=s||(/^ja\\b/i.test((navigator.languages||[])[0]||navigator.language||'')?'ja':'en');if(s==='en')location.replace('en/index.html'+location.hash)})()</script>\n"""
 
 subs = {}
+titles = {}
 
 
 def each(m):
@@ -59,7 +60,8 @@ def each(m):
         page = next(p for p in pages if p["id"] == pid)
         name = page["label"]
         h1 = re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", d, re.S)[1])
-        assert html.unescape(h1).startswith(name), f"本文の題「{h1}」が、サイドバーの「{name}」で始まっていない: {pid}"
+        titles[pid] = html.unescape(h1)
+        assert titles[pid].startswith(name), f"本文の題「{h1}」が、サイドバーの「{name}」で始まっていない: {pid}"
         d = d.replace("</h1>", "</h1>\n" + ABOUT.format(**page), 1)  # 概要の about は bundle.json に必ず書く
         d = d.replace("<style", "<style>a { color:#b5152f; } @media (prefers-color-scheme:dark) { a { color:#ff6b7d; } }</style>\n<style", 1)  # 各章の指定が優先
         found = []
@@ -184,6 +186,9 @@ OUT.write_text(t, encoding="utf-8")
 SITE.mkdir(exist_ok=True)
 t = re.sub(r'id="lang" href="[^"]+"', f'id="lang" href="{"../index.html?lang=ja" if EN else "en/index.html"}"', t, count=1)
 (SITE / "index.html").write_text(t if EN else t.replace("<link rel=\"icon\"", REDIRECT + "<link rel=\"icon\"", 1), encoding="utf-8")  # GitHub Pages 用（main ブランチの docs/ を公開する）
+(SITE / "s").mkdir(exist_ok=True)
+for pid, title, text in [("", mani["title"], mani["subtitle"])] + [(p["id"], titles[p["id"]], p["desc"]) for p in pages]:
+    (SITE / "s" / f"{pid or 'home'}.html").write_text(card(title, text, pid, LANG, mani["title"]), encoding="utf-8")
 if not EN:
     (SITE / ".nojekyll").touch()
 print("ページ", len(pages) + 1, "見出し", sum(map(len, subs.values())), "KB", OUT.stat().st_size // 1024)
