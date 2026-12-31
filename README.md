@@ -23,7 +23,7 @@ python3 -m venv .venv
 
 ## 触れる図（wasm）
 
-「struct・enum・match」の図は `demo/shapes/`、「pkg/ui の解説」のカウンターは `demo/counter/`、鍵の図は `demo/lock/` の Blood のコードを wasm にしたものです。直したら `sh demo/build.sh` で `docs/demo/` を作り直します。wasm をビルドし（デバッグ用の関数名が残っていれば取り除き）、`demo/shapes/web/` のファイル（Blood v0.0.28 の JavaScript と WGSL、`index.html`、ライセンス表示）を写します。カウンターと鍵の図は、JavaScript を図形の図と共有しています。英語版の図（`docs/demo/en/` と `docs/demo/shapes/en.html`）は、画面の文字を `demo/en.sed` で置き換えて、同じコマンドで作ります。Blood 0.0.28 と `wasm-ld`（`BLOOD_WASM_LD` で場所を指定。LLVM 20 のもので確かめました）が要ります。
+「struct・enum・match」の図は `demo/shapes/`、「pkg/ui の解説」のカウンターは `demo/counter/`、「pkg/ui の解説」と「モデル検査」の鍵の図は `demo/lock/` の Blood のコードを wasm にしたものです。直したら `sh demo/build.sh` で `docs/demo/` を作り直します。wasm をビルドし（デバッグ用の関数名が残っていれば取り除き）、`demo/shapes/web/` のファイル（Blood v0.0.28 の JavaScript と WGSL、`index.html`、ライセンス表示）を写します。カウンターと鍵の図は、JavaScript を図形の図と共有しています。英語版の図（`docs/demo/en/` と `docs/demo/shapes/en.html`）は、画面の文字を `demo/en.sed` で置き換えて、同じコマンドで作ります。Blood 0.0.28 と `wasm-ld`（`BLOOD_WASM_LD` で場所を指定。LLVM 20 のもので確かめました）が要ります。
 記事は公開先の図を読み込むので、手元の変更は公開するまで記事に出ません。
 
 ## ライセンス

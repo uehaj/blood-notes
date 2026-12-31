@@ -253,7 +253,7 @@
       "about": "A lookup table, by what you want to do, of the parts available in Blood: the bundled standard library and the official packages. It is a selection, but it lets you get a sense of whether something already exists before you write it yourself."
     },
     {
-      "id": "changes",
+      "id": "changes", "new": true,
       "group": "Quick reference",
       "label": "What changed by 0.0.28",
       "desc": "What you can do now, and what you have to rewrite",
