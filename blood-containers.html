@@ -48,7 +48,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>Vec・Map・Set：値をまとめて入れる</h1>
-<p class="sub">Blood 0.0.23 で試しました。</p>
+<p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
 <h2>やりたいこと</h2>
 <p>値が何個もあるとき、どの入れ物に入れるかを決めます。選び方は、<b>後でどう取り出すか</b>で決まります。</p>
@@ -148,7 +148,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td><code>std.BinaryHeap</code></td><td>いつも一番大きいものを取り出す</td></tr>
 <tr><td><code>std.BTreeMap</code>、<code>std.BTreeSet</code></td><td>キーの順に並べておく</td></tr>
 <tr><td><code>std.OrderedMap</code></td><td>入れた順を保つ</td></tr>
-<tr><td><code>std.Box</code></td><td>値を1つ、別の場所に置く</td></tr>
+<tr><td><code>std.Box</code></td><td>値を1つだけヒープに置き、ポインタで持つ（「<a href="blood-box.html">Box</a>」）</td></tr>
 <tr><td><code>std.bytes.Bytes</code></td><td>バイトを組み立てる</td></tr>
 <tr><td><code>std.BitSet</code></td><td>番号の集まりを小さく持つ</td></tr>
 </tbody></table></div>

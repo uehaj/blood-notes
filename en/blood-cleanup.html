@@ -49,7 +49,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
 <body><main>
 <h1>Cleaning up: defer and linear types</h1>
-<p class="sub">Tested with Blood 0.0.23.</p>
+<p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
 <h2>What we want to do</h2>
 <p>We'll open a connection, use it, and close it. The goal is to close it even if something fails partway through, and to be told if we forget. Memory is cleaned up automatically, but connections and files need an explicit "close" step.</p>
@@ -134,5 +134,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>You want it closed even if you exit partway through</td><td><code>defer</code></td></tr>
 <tr><td>You want to roll back only on failure</td><td><code>errdefer</code></td></tr>
 <tr><td>You don't want the caller to forget to consume it (whether it was really closed is not checked)</td><td><code>linear struct</code></td></tr>
+<tr><td>Put one linear value on the heap</td><td><code>std.Box</code> (see "<a href="blood-box.html">Box</a>")</td></tr>
+<tr><td>Hold several linear values together</td><td><code>Vec.new_linear</code> (add with <code>push_linear</code>, let go one by one with <code>Vec.drain_with</code>)</td></tr>
 </tbody></table></div>
 </main></body></html>

@@ -48,7 +48,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>いつ、どのコマンドで分かるか</h1>
-<p class="sub">Blood 0.0.23 で試しました。</p>
+<p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
 <h2>やりたいこと</h2>
 <p>間違いは、早く見つかるほど直すのが楽です。どのしくみなら<b>動かす前</b>に分かり、どれは<b>動かすまで</b>分からないのかを並べます。</p>
@@ -59,7 +59,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>型、<code>match</code></td><td>型の不一致、場合分けの書き忘れ</td><td><span class="tag ok">動かす前</span></td><td></td></tr>
 <tr><td>所有権、<code>linear</code></td><td>あげた後に使う、片付け忘れ</td><td><span class="tag ok">動かす前</span></td><td>検査には漏れがある（「<a href="blood-borrow.html">借りる、あげる</a>」）</td></tr>
 <tr><td><code>needs</code>、<code>fails</code></td><td>用意し忘れ、失敗の放置</td><td><span class="tag ok">動かす前</span></td><td></td></tr>
-<tr><td><code>where</code></td><td>条件に合わない値</td><td><span class="tag ok">動かす前</span> か <span class="tag run">動かしたとき</span></td><td>動かす前に分かるのは、符号なし整数の範囲と <code>const</code></td></tr>
+<tr><td><code>where</code></td><td>条件に合わない値</td><td><span class="tag ok">動かす前</span> か <span class="tag run">動かしたとき</span></td><td>動かす前に分かるのは、証明できた整数の範囲と <code>const</code></td></tr>
 <tr><td><code>const</code></td><td>桁あふれ、0割り、条件違反</td><td><span class="tag ok">動かす前</span></td><td>値が決まっているとき</td></tr>
 <tr><td><code>requires</code>、<code>ensures</code></td><td>呼び方の間違い、結果の間違い</td><td><span class="tag run">動かしたとき</span></td><td>明らかな違反と、<code>const</code> から呼んだときは、動かす前（「<a href="blood-contracts.html">requires と ensures</a>」）</td></tr>
 <tr><td><code>assert</code></td><td>成り立つはずのことが成り立たない</td><td><span class="tag run">動かしたとき</span></td><td>その行を通ったとき</td></tr>

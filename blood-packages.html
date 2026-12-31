@@ -48,7 +48,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>外部パッケージを使う</h1>
-<p class="sub">Blood 0.0.23 で試しました。</p>
+<p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
 <h2>やりたいこと</h2>
 <p>CSV を読みます。<code>"りんご,青森",120</code> のように値の中にもカンマがあるので、自分で <code>split</code> すると壊れます。すでにあるパッケージを使います。</p>
@@ -75,7 +75,7 @@ pkg: added csv
     <span class="hl-k">assert</span> total(<span class="hl-s">"</span><span class="hl-s">\"</span><span class="hl-s">りんご,青森</span><span class="hl-s">\"</span><span class="hl-s">,120</span><span class="hl-s">\n</span><span class="hl-s">みかん,80</span><span class="hl-s">\n</span><span class="hl-s">"</span>)? == <span class="hl-n">200</span>
 }</pre>
 <p>足すときに、中身を GitHub からダウンロードします。csv は 424KB でした。取ってきたものは <code>~/.cache/blood/v1/pkgs</code> に残り、別のプロジェクトでも使われます。2つ目のプロジェクトでは、通信を禁じる <code>--offline</code> を付けても足せました。まだ取ってきていない <code>toml</code> は、<code>--offline</code> では失敗しました。</p>
-<p>何が入っているかは <code>blood map --sig 'csv.*'</code>、1つの説明は <code>blood show --docs csv.Cursor.next_record</code> で見られます。どんな公式パッケージがあるかは「<a href="blood-library.html">ライブラリ</a>」にあります。</p>
+<p>何が入っているかは <code>blood map --sig 'csv.*'</code>、1つの説明は <code>blood show --docs csv.Cursor.next_record</code> で見られます。0.0.28 では、<code>blood pkg search csv</code> で公式パッケージを探せます。どんな公式パッケージがあるかは「<a href="blood-library.html">ライブラリ</a>」にあります。</p>
 <h2>どこから取ってくるか</h2>
 <p>npm や crates.io のような、中央の置き場はありません。Git のリポジトリを直接指定します。</p>
 <div class="scroll"><table><thead><tr><th>取ってくる所</th><th>足し方</th><th><code>package.blood</code> の書き方</th></tr></thead><tbody>
@@ -93,7 +93,7 @@ pkg: added csv
 <div class="scroll"><table><thead><tr><th></th><th>決まり方</th></tr></thead><tbody>
 <tr><td>公式パッケージ</td><td>使っているコンパイラと同じ版。自分では選べない</td></tr>
 <tr><td>Git のもの</td><td>タグ、ブランチ、コミットのどれか1つを指定する</td></tr>
-<tr><td>Blood そのもの</td><td><code>toolchain: "0.0.23"</code> と書くと固定できる。ワークスペースがあれば <code>workspace.blood</code>、なければ <code>package.blood</code> に書く（資料による）</td></tr>
+<tr><td>Blood そのもの</td><td><code>toolchain: "0.0.28"</code> と書くと固定できる。ワークスペースがあれば <code>workspace.blood</code>、なければ <code>package.blood</code> に書く（資料による）。0.0.28 のコンパイラは、0.0.26 より古い版の指定を断った</td></tr>
 </tbody></table></div>
 <p><code>blood pkg add csv@v0.0.22</code> のように公式の版を指定すると、「コンパイラの版に固定されている」と断られました。コンパイラを新しくしたら、<code>blood pkg update</code> で公式パッケージもそろえます。</p>
 <p>npm や Cargo の <code>^0.1</code> のような、範囲の指定はありません。公式パッケージに <code>csv@^0.1</code> と書くと、版を選んだときと同じように断られました。</p>
@@ -126,8 +126,9 @@ which its external package was not granted</pre>
 <pre>pkg: authority approval required (no files modified)
   direct dependency 'http' <span class="hl-k">requires</span> caps: [.<span class="hl-t">Clock</span>, .<span class="hl-t">Fs</span>, .<span class="hl-t">Net</span>, .<span class="hl-t">Process</span>, .<span class="hl-t">Random</span>, .<span class="hl-t">Scheduler</span>]
   transitive dependency 'tls' (via http -&gt; tls) <span class="hl-k">requires</span> caps: [.<span class="hl-t">Fs</span>]
-    grants:   <span class="hl-t">Grant</span> { via: [<span class="hl-s">"</span><span class="hl-s">http</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">tls</span><span class="hl-s">"</span>], caps: [.<span class="hl-t">Fs</span>] }</pre>
-<p><code>http</code> が中で使う <code>tls</code> のような、間接のパッケージには <code>grants</code> で許可します。表示された行を <code>package.blood</code> に写します。ワークスペースなら <code>workspace.blood</code> です（出力は一部を省いています）。</p>
+    grants:   <span class="hl-t">Grant</span> { via: [<span class="hl-s">"</span><span class="hl-s">http</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">tls</span><span class="hl-s">"</span>],
+      source: .<span class="hl-t">Blood</span>, caps: [.<span class="hl-t">Fs</span>] }</pre>
+<p><code>http</code> が中で使う <code>tls</code> のような、間接のパッケージには <code>grants</code> で許可します。表示された行を <code>package.blood</code> に写します。0.0.27 からは、<code>Grant</code> にも <code>source</code> が要ります。ワークスペースなら <code>workspace.blood</code> です（出力は一部を省いています）。</p>
 <p>ただし、安全を保証するものではありません。許した範囲で何をするかは止められず、C のコードの中身も見えません。<code>blood guide packages</code> によると、<code>caps</code> は、呼び出し側が <code>needs</code> を通して渡した機能までは制限しません。取ってきたパッケージには、これとは別に、関数が必要とする機能の検査もあり、許可していない機能が要る関数があると <code>blood check</code> が断ります。自分のワークスペースの中のパッケージは、<code>caps</code> を書かない限り制限されません。C を使うパッケージには、別に <code>allow_ffi</code> の許可が要ります。詳しくは「<a href="blood-effects.html">型付きエフェクト</a>」の <code>caps</code> にあります。</p>
 <h2>自分のパッケージを配る</h2>
 <ol><li><code>blood new greet --lib</code> で作る。</li><li>ほかから使う関数に <code>pub</code> を付ける。</li><li>Git に入れて、<code>v0.1.0</code> のようなタグを付ける。</li></ol>

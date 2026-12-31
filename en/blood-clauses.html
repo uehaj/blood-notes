@@ -48,7 +48,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>Function clauses: a list</h1>
-<p class="sub">Tested with Blood 0.0.23.</p>
+<p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
 <h2>What I wanted to do</h2>
 <p>Say there's a function that divides a total by a number of people. What the caller wants to know is not so much what is inside the function as <b>how to use it</b>: what to provide, whether it can fail, whether there are values you mustn't pass. In Blood, you write this in the function's declaration.</p>
@@ -105,7 +105,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h2>Words placed before a type or declaration</h2>
 <div class="scroll"><table><thead><tr><th>Word</th><th>What it attaches to</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>pub</code></td><td>Functions, types, fields</td><td>Usable from outside packages too</td></tr>
-<tr><td>Nothing attached</td><td>Functions, types, fields</td><td>Same as <code>pub</code> in 0.0.23. You need <code>priv</code> to hide it.</td></tr><tr><td><code>priv</code></td><td>Functions, types, fields</td><td>Hides it. How far depends on the target (explained below)</td></tr>
+<tr><td>Nothing attached</td><td>Functions, types, fields</td><td>Same as <code>pub</code>, still so in 0.0.28. You need <code>priv</code> to hide it.</td></tr><tr><td><code>priv</code></td><td>Functions, types, fields</td><td>Hides it. How far depends on the target (explained below)</td></tr>
 <tr><td><code>linear</code></td><td><code>struct</code>, <code>enum</code></td><td>Make it a type whose values must be consumed exactly once (<a href="blood-concurrency.html">linear type</a>)</td></tr>
 <tr><td><code>where</code></td><td><code>type</code></td><td>Attach a condition on the value (<a href="blood-refinement.html">Refinement types</a>)</td></tr>
 <tr><td><code>@derive(…)</code> and others</td><td>Functions, types, tests</td><td>Summarized in <a href="blood-attributes.html">The @ list</a></td></tr>
@@ -136,7 +136,7 @@ sealed_field_write: yen is sealed to its own package and namespace</pre>
 </tbody></table></div>
 <p class="gap">Within the same file, all of them can be used.</p>
 <p>To use a <code>priv</code> function or type from another file in the same namespace, write only its name, like <code>helper()</code>. Writing the namespace too, as in <code>shop.helper()</code>, was refused with <code>unbound_name</code>. Also, code in the same namespace can change a <code>priv</code> field. It does not limit changes to <code>put</code> alone.</p>
-<p>In Rust, functions and fields with nothing attached are, as a rule, private. In Blood 0.0.23, <b>an item with nothing attached is public</b>. The bundled docs say the plan is to make such items private and drop <code>priv</code>. Until then, they advise always writing <code>pub</code> or <code>priv</code>.</p>
+<p>In Rust, functions and fields with nothing attached are, as a rule, private. In Blood, as of 0.0.28, <b>an item with nothing attached is public</b>. The bundled docs say the plan is to make such items private and drop <code>priv</code>. Until then, they advise always writing <code>pub</code> or <code>priv</code>.</p>
 
 <h2>Things that are easy to confuse</h2>
 <p>If it's a tool that touches the outside world, use <code>needs</code>; if it's material for the computation, use an argument. This is my own rule of thumb, not a Blood rule.</p>

@@ -49,7 +49,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
 <body><main>
 <h1>ターミナルのアプリ（CUI）</h1>
-<p class="sub">Blood 0.0.23、macOS の tmux の中で試しました。</p>
+<p class="sub">Blood 0.0.28、macOS の tmux の中で試しました（0.0.23 で書き、0.0.28 に合わせて直しました）。</p>
 
 <h2>やりたいこと</h2>
 <p>「<a href="blood-ui-public.html">pkg/ui の解説</a>」で作ったカウンターを、窓ではなくターミナルの中で動かします。始めの回数はコマンドの引数で決め、Tab と Enter で操作し、<code>q</code> で終わります。</p>
@@ -63,16 +63,25 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p>使う部品は2つです。引数は <code>cli</code>（標準に付属）が読み、画面は公式パッケージの <code>tui</code> が描きます。</p>
 
 <h2>準備：tui を足す</h2>
-<p><code>tui</code> と、それが使う <code>terminal</code> は、環境変数を読み、OS の C の関数を呼びます。そのため、<code>package.blood</code> に許可を書きます。書いたら <code>blood pkg lock</code> を実行します。ワークスペースの中なら、<code>grants</code> は <code>workspace.blood</code> に書きます（README の説明）。</p>
+<p><code>tui</code> と、それが使う <code>terminal</code> は、環境変数を読み、OS の C の関数を呼びます。そのため、<code>package.blood</code> に許可を書きます。書いたら <code>blood pkg lock</code> を実行します。</p>
 <pre><span class="hl-t">Package</span> {
     name: <span class="hl-s">"</span><span class="hl-s">cui</span><span class="hl-s">"</span>
     entry: <span class="hl-s">"</span><span class="hl-s">cui.main</span><span class="hl-s">"</span>
     ffi: <span class="hl-t">Ffi</span> {}
-    deps: [<span class="hl-t">Dep</span> { name: <span class="hl-s">"</span><span class="hl-s">tui</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span>, caps: [.<span class="hl-t">Env</span>], allow_ffi: true }]
-    grants: [<span class="hl-t">Grant</span> { via: [<span class="hl-s">"</span><span class="hl-s">tui</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">terminal</span><span class="hl-s">"</span>], caps: [.<span class="hl-t">Env</span>], allow_ffi: true }]
+    deps: [
+        <span class="hl-t">Dep</span> {
+            name: <span class="hl-s">"</span><span class="hl-s">tui</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span>,
+            caps: [.<span class="hl-t">Env</span>], allow_ffi: true,
+        }
+        <span class="hl-t">Dep</span> {
+            name: <span class="hl-s">"</span><span class="hl-s">terminal</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span>,
+            caps: [.<span class="hl-t">Env</span>], allow_ffi: true,
+        }
+        <span class="hl-t">Dep</span> { name: <span class="hl-s">"</span><span class="hl-s">ui.tokens</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span> }
+    ]
 }</pre>
-<p><code>grants</code> の行は、<code>tui</code> が中で使う <code>terminal</code> への許可です。何を書けばよいかは、<code>blood pkg add tui</code> が表示します。<code>ffi: Ffi {}</code> は、<code>main</code> の中で <code>std.os.Libc</code> を渡すために要ります。許可の考え方は「<a href="blood-packages.html">外部パッケージ</a>」にあります。</p>
-<figure class="fig" data-fig="tui-grant" style="margin:1.2rem 0"><svg viewBox="0 0 340 196" role="img" aria-label="cui が tui を使い、tui が terminal を使う。deps は tui への許可、grants は terminal への許可" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="4" width="110" height="40" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="59.0" y="28.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">cui</text></g><text x="124" y="28" style="fill:var(--sub);font-size:12px;text-anchor:start">自分のアプリ。ffi: Ffi {}</text><path d="M59 48L59 74" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M59 74L55 67L63 67Z" style="fill:var(--sub)"/><text x="70" y="66" style="fill:var(--ok);font-size:12px;text-anchor:start;font-weight:700">deps で許可</text><g class="b"><rect x="4" y="78" width="110" height="40" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="59.0" y="102.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">tui</text></g><text x="124" y="102" style="fill:var(--sub);font-size:12px;text-anchor:start">画面を描く</text><path d="M59 122L59 148" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M59 148L55 141L63 141Z" style="fill:var(--sub)"/><text x="70" y="140" style="fill:var(--ok);font-size:12px;text-anchor:start;font-weight:700">grants で許可</text><g class="b"><rect x="4" y="152" width="110" height="40" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="59.0" y="176.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">terminal</text></g><text x="124" y="176" style="fill:var(--sub);font-size:12px;text-anchor:start">ターミナルを操作する</text></svg></figure>
+<p><code>deps</code> には、自分のコードから直接使うパッケージを書きます。この例は <code>terminal.…</code> と <code>ui.tokens.…</code> も使うので、3つです。書き忘れると <code>undeclared_dep</code> で断られます。0.0.23 では、<code>tui</code> だけを <code>deps</code> に書き、<code>terminal</code> は <code>grants</code> で許可すれば通りました。<code>ffi: Ffi {}</code> は、<code>main</code> の中で <code>std.os.Libc</code> を渡すために要ります。許可の考え方は「<a href="blood-packages.html">外部パッケージ</a>」にあります。</p>
+<figure class="fig" data-fig="tui-grant" style="margin:1.2rem 0"><svg viewBox="0 0 340 156" role="img" aria-label="自分のアプリ cui が、tui、terminal、ui.tokens の3つを直接使う。3つとも deps に書く" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="115" y="4" width="110" height="40" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="28.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">cui</text></g><text x="170" y="62" style="fill:var(--ok);font-size:12px;text-anchor:middle;font-weight:700">直接使う3つを deps に書く</text><path d="M170 70V82" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 82L56 82L56 100" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M56 100L52 93L60 93Z" style="fill:var(--sub)"/><g class="b"><rect x="2" y="104" width="108" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="123.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">tui</text><text x="56.0" y="139.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">画面を描く</text></g><path d="M170 82L170 100" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 100L166 93L174 93Z" style="fill:var(--sub)"/><g class="b"><rect x="116" y="104" width="108" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170.0" y="123.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">terminal</text><text x="170.0" y="139.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">端末を操作する</text></g><path d="M170 82L284 82L284 100" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M284 100L280 93L288 93Z" style="fill:var(--sub)"/><g class="b"><rect x="230" y="104" width="108" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="284.0" y="123.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">ui.tokens</text><text x="284.0" y="139.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">色の組を選ぶ</text></g></svg></figure>
 
 <h2>引数を読む：cli</h2>
 <p>受け取りたい引数を struct で書き、<code>@derive(cli.Command)</code> を付けます。引数の定義と、読み取った値を <code>Counter</code> にするコードが、コンパイル時に作られます。動かしたときは、<code>cli.parse</code> が引数を読み、<code>cli.report</code> がヘルプやエラーを表示します。</p>

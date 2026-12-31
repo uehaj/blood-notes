@@ -48,7 +48,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>関数に付ける言葉の一覧</h1>
-<p class="sub">Blood 0.0.23 で試しました。</p>
+<p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
 <h2>やりたいこと</h2>
 <p>合計を人数で割る関数があります。使う人が知りたいのは、中身よりも<b>付き合い方</b>です。何を用意すればよいか、失敗するのか、渡してはいけない値はあるか。Blood では、これを関数の宣言に書きます。</p>
@@ -105,7 +105,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h2>型や宣言の前に付ける言葉</h2>
 <div class="scroll"><table><thead><tr><th>言葉</th><th>付ける相手</th><th>意味</th></tr></thead><tbody>
 <tr><td><code>pub</code></td><td>関数、型、フィールド</td><td>外のパッケージからも使える</td></tr>
-<tr><td>何も付けない</td><td>関数、型、フィールド</td><td>0.0.23 では <code>pub</code> と同じ。隠すには <code>priv</code> が要る</td></tr><tr><td><code>priv</code></td><td>関数、型、フィールド</td><td>隠す。範囲は相手によって違う（下で説明）</td></tr>
+<tr><td>何も付けない</td><td>関数、型、フィールド</td><td>0.0.28 でも <code>pub</code> と同じ。隠すには <code>priv</code> が要る</td></tr><tr><td><code>priv</code></td><td>関数、型、フィールド</td><td>隠す。範囲は相手によって違う（下で説明）</td></tr>
 <tr><td><code>linear</code></td><td><code>struct</code>、<code>enum</code></td><td>必ず1回手放す型にする（<a href="blood-concurrency.html">線形型</a>）</td></tr>
 <tr><td><code>where</code></td><td><code>type</code></td><td>値の条件を付ける（<a href="blood-refinement.html">refinement 型</a>）</td></tr>
 <tr><td><code>@derive(…)</code> など</td><td>関数、型、テスト</td><td>「<a href="blood-attributes.html">@ の一覧</a>」にまとめています</td></tr>
@@ -136,7 +136,7 @@ sealed_field_write: yen is sealed to its own package and namespace</pre>
 </tbody></table></div>
 <p class="gap">同じファイルの中からは、どれも使えます。</p>
 <p><code>priv</code> の関数や型を同じ名前空間の別ファイルから使うときは、<code>helper()</code> のように、名前だけを書きます。<code>shop.helper()</code> と名前空間を付けると、<code>unbound_name</code> で断られました。また、<code>priv</code> のフィールドは、同じ名前空間のコードからは書き換えられます。変更できる場所を <code>put</code> だけに絞る仕組みではありません。</p>
-<p>Rust では、関数やフィールドは、原則として、何も付けないと非公開です。Blood 0.0.23 では、<b>何も付けないと公開されます</b>。ただし、付属の資料には、将来は何も付けないものを非公開にし、<code>priv</code> をなくす予定だとあります。資料は、それまでは <code>pub</code> か <code>priv</code> を必ず書くように勧めています。</p>
+<p>Rust では、関数やフィールドは、原則として、何も付けないと非公開です。Blood では、0.0.28 でも、<b>何も付けないと公開されます</b>。ただし、付属の資料には、将来は何も付けないものを非公開にし、<code>priv</code> をなくす予定だとあります。資料は、それまでは <code>pub</code> か <code>priv</code> を必ず書くように勧めています。</p>
 
 <h2>似ていて迷うもの</h2>
 <p>外の世界に触る道具なら <code>needs</code>、計算の材料なら引数にします。私の目安で、Blood の決まりではありません。</p>

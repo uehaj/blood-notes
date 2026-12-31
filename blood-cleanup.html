@@ -49,7 +49,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
 <body><main>
 <h1>後片付け：defer と線形型</h1>
-<p class="sub">Blood 0.0.23 で試しました。</p>
+<p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
 <h2>やりたいこと</h2>
 <p>接続を開き、使い、閉じます。途中で失敗しても閉じ、閉じ忘れたら教えてもらうのが目標です。メモリは自動で片付きますが、接続やファイルには「閉じる」という作業が要ります。</p>
@@ -134,5 +134,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>途中で抜けても閉じたい</td><td><code>defer</code></td></tr>
 <tr><td>失敗したときだけ戻したい</td><td><code>errdefer</code></td></tr>
 <tr><td>使う人に、手放し忘れをさせたくない（本当に閉じたかは調べない）</td><td><code>linear struct</code></td></tr>
+<tr><td>線形型の値を1つ、ヒープに置きたい</td><td><code>std.Box</code>（「<a href="blood-box.html">Box</a>」の章）</td></tr>
+<tr><td>線形型の値を、いくつもまとめて持ちたい</td><td><code>Vec.new_linear</code>（<code>push_linear</code> で入れ、<code>Vec.drain_with</code> で1つずつ手放す）</td></tr>
 </tbody></table></div>
 </main></body></html>

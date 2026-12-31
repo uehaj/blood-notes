@@ -49,7 +49,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
 <body><main>
 <h1>Making state diagrams</h1>
-<p class="sub">Tried with Blood 0.0.23.</p>
+<p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
 <h2>What we want</h2>
 <p>An order moves through cart, paid, and shipped. We will check in a diagram what is possible from each state. Draw it by hand, and the diagram goes stale the moment you change the rules. So <b>we write the states and the rules for moving between them as types and a trait, and have the official package <code>pkg/verify</code> make the diagram</b>. This code is called a model.</p>

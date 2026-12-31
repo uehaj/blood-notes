@@ -48,7 +48,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>External packages: how to use them</h1>
-<p class="sub">Tried with Blood 0.0.23.</p>
+<p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
 <h2>What we want to do</h2>
 <p>We'll read a CSV file. Since a value can contain a comma itself, like in <code>"Apple,Aomori",120</code>, splitting it yourself with <code>split</code> breaks. We'll use an existing package instead.</p>
@@ -75,7 +75,7 @@ pkg: added csv
     <span class="hl-k">assert</span> total(<span class="hl-s">"</span><span class="hl-s">\"</span><span class="hl-s">Apple,Aomori</span><span class="hl-s">\"</span><span class="hl-s">,120</span><span class="hl-s">\n</span><span class="hl-s">Orange,80</span><span class="hl-s">\n</span><span class="hl-s">"</span>)? == <span class="hl-n">200</span>
 }</pre>
 <p>Adding it downloads its content from GitHub. csv was 424KB. What gets fetched stays in <code>~/.cache/blood/v1/pkgs</code> and gets reused in other projects. In a second project, I could even add it with <code>--offline</code>, which blocks network access. <code>toml</code>, which hadn't been fetched yet, failed with <code>--offline</code>.</p>
-<p>You can see what's inside with <code>blood map --sig 'csv.*'</code>, and the docs for one item with <code>blood show --docs csv.Cursor.next_record</code>. The official packages available are listed in "<a href="blood-library.html">The library</a>".</p>
+<p>You can see what's inside with <code>blood map --sig 'csv.*'</code>, and the docs for one item with <code>blood show --docs csv.Cursor.next_record</code>. In 0.0.28, <code>blood pkg search csv</code> searches the official packages. The ones available are listed in "<a href="blood-library.html">The library</a>".</p>
 <h2>Where it comes from</h2>
 <p>There's no central registry like npm or crates.io. You point directly at a Git repository.</p>
 <div class="scroll"><table><thead><tr><th>Where it comes from</th><th>How to add it</th><th>How <code>package.blood</code> reads</th></tr></thead><tbody>
@@ -93,7 +93,7 @@ pkg: added csv
 <div class="scroll"><table><thead><tr><th></th><th>How it's decided</th></tr></thead><tbody>
 <tr><td>An official package</td><td>Same version as the compiler you're using. You can't pick it yourself</td></tr>
 <tr><td>A Git source</td><td>Specify exactly one of a tag, a branch, or a commit</td></tr>
-<tr><td>Blood itself</td><td>Write <code>toolchain: "0.0.23"</code> to pin it. Write it in <code>workspace.blood</code> if there's a workspace, otherwise in <code>package.blood</code> (per the docs)</td></tr>
+<tr><td>Blood itself</td><td>Write <code>toolchain: "0.0.28"</code> to pin it. Write it in <code>workspace.blood</code> if there's a workspace, otherwise in <code>package.blood</code> (per the docs). The 0.0.28 compiler rejected a pin older than 0.0.26</td></tr>
 </tbody></table></div>
 <p>Specifying an official package's version, as in <code>blood pkg add csv@v0.0.22</code>, was rejected: "pinned to the compiler's version". When you upgrade the compiler, run <code>blood pkg update</code> to bring official packages along with it.</p>
 <p>There's no range syntax like npm's or Cargo's <code>^0.1</code>. Writing <code>csv@^0.1</code> on an official package was rejected the same way as picking a specific version.</p>
@@ -126,8 +126,9 @@ which its external package was not granted</pre>
 <pre>pkg: authority approval required (no files modified)
   direct dependency 'http' <span class="hl-k">requires</span> caps: [.<span class="hl-t">Clock</span>, .<span class="hl-t">Fs</span>, .<span class="hl-t">Net</span>, .<span class="hl-t">Process</span>, .<span class="hl-t">Random</span>, .<span class="hl-t">Scheduler</span>]
   transitive dependency 'tls' (via http -&gt; tls) <span class="hl-k">requires</span> caps: [.<span class="hl-t">Fs</span>]
-    grants:   <span class="hl-t">Grant</span> { via: [<span class="hl-s">"</span><span class="hl-s">http</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">tls</span><span class="hl-s">"</span>], caps: [.<span class="hl-t">Fs</span>] }</pre>
-<p>For an indirect package, like <code>tls</code> which <code>http</code> uses internally, you permit it with <code>grants</code>. Copy the lines it shows into <code>package.blood</code> — or <code>workspace.blood</code> in a workspace (some output is trimmed).</p>
+    grants:   <span class="hl-t">Grant</span> { via: [<span class="hl-s">"</span><span class="hl-s">http</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">tls</span><span class="hl-s">"</span>],
+      source: .<span class="hl-t">Blood</span>, caps: [.<span class="hl-t">Fs</span>] }</pre>
+<p>For an indirect package, like <code>tls</code> which <code>http</code> uses internally, you permit it with <code>grants</code>. Copy the lines it shows into <code>package.blood</code> — or <code>workspace.blood</code> in a workspace (some output is trimmed). Since 0.0.27, <code>Grant</code> needs a <code>source</code> too.</p>
 <p>Still, this isn't a safety guarantee. What a package does within the scope it's allowed can't be stopped, and the compiler can't see inside C code either. According to <code>blood guide packages</code>, <code>caps</code> does not limit what a caller passes in through <code>needs</code>. Packages you download are also checked for what their functions need: if a function needs something you have not granted, <code>blood check</code> refuses it. A package in your own workspace is not limited unless it sets <code>caps</code>. A package that uses C needs a separate <code>allow_ffi</code> permission. See the <code>caps</code> section of "<a href="blood-effects.html">Typed effects</a>" for more.</p>
 <h2>Publishing your own package</h2>
 <ol><li>Create it with <code>blood new greet --lib</code>.</li><li>Mark the functions other code will use with <code>pub</code>.</li><li>Put it in Git and tag it, like <code>v0.1.0</code>.</li></ol>

@@ -48,7 +48,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>Which command catches what</h1>
-<p class="sub">Tried with Blood 0.0.23.</p>
+<p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
 <h2>What we want</h2>
 <p>The earlier a mistake is caught, the easier it is to fix. Here we line up which mechanisms catch it <b>before you run</b> the program, and which ones only catch it <b>once you run</b> it.</p>
@@ -59,7 +59,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>Types, <code>match</code></td><td>A type mismatch, a case you forgot to handle</td><td><span class="tag ok">Before running</span></td><td></td></tr>
 <tr><td>Ownership, <code>linear</code></td><td>Using something after giving it away, forgetting to clean up</td><td><span class="tag ok">Before running</span></td><td>The check has gaps ("<a href="blood-borrow.html">Borrowing and moving</a>")</td></tr>
 <tr><td><code>needs</code>, <code>fails</code></td><td>Forgetting to set something up, leaving a failure unhandled</td><td><span class="tag ok">Before running</span></td><td></td></tr>
-<tr><td><code>where</code></td><td>A value that does not meet the condition</td><td><span class="tag ok">Before running</span> or <span class="tag run">When run</span></td><td>Caught before running only for the range of an unsigned integer and for <code>const</code></td></tr>
+<tr><td><code>where</code></td><td>A value that does not meet the condition</td><td><span class="tag ok">Before running</span> or <span class="tag run">When run</span></td><td>Caught before running only for integer ranges that can be proved and for <code>const</code></td></tr>
 <tr><td><code>const</code></td><td>Overflow, division by zero, a condition violation</td><td><span class="tag ok">Before running</span></td><td>When the value is fixed</td></tr>
 <tr><td><code>requires</code>, <code>ensures</code></td><td>Calling it wrong, a wrong result</td><td><span class="tag run">When run</span></td><td>Obvious violations, and violations in calls from <code>const</code>, are caught before running ("<a href="blood-contracts.html">requires and ensures</a>")</td></tr>
 <tr><td><code>assert</code></td><td>Something that is supposed to hold does not</td><td><span class="tag run">When run</span></td><td>When that line runs</td></tr>

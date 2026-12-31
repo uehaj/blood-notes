@@ -48,7 +48,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>Concurrency and channels: overlap work that spends its time waiting</h1>
-<p class="sub">Tried with Blood 0.0.23.</p>
+<p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
 <h2>What we want to do</h2>
 <p>We'll ask three shops for a price and add them up. Each reply takes 0.1 seconds. Asking them one at a time takes 0.3 seconds, but most of that is just waiting. <b>Asking all three at once should take only 0.1 seconds</b>.</p>
@@ -122,10 +122,9 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <div class="scroll"><table><thead><tr><th></th><th>ForkJoinPool</th><th>PoolTasks</th></tr></thead><tbody>
 <tr><td>Waiting work (I/O, etc.)</td><td>Not its strength. You report it with <code>ManagedBlocker</code></td><td>For most waits, it automatically lets another thread take its place</td></tr>
 <tr><td>Forgetting <code>join</code></td><td>Can go unnoticed</td><td>Compile error</td></tr>
-<tr><td>Splitting recursively in half</td><td>The classic use case</td><td>In 0.0.23, every way I tried was an error</td></tr>
+<tr><td>Splitting recursively in half</td><td>The classic use case</td><td>Works in 0.0.28</td></tr>
 </tbody></table></div>
-<p>I tried recursion three ways — <code>fork</code>, <code>all</code>, and <code>par_map</code> — and all three gave the following error. For now, splitting the work all at once with something like <code>par_map</code> looks like the way to go.</p>
-<pre class="err">unsupported link: bad_callback</pre>
+<p>I tried recursion three ways: <code>fork</code>, <code>all</code>, and <code>par_map</code>. In 0.0.23 all three failed with a <code>bad_callback</code> error, but in 0.0.28 all three work. The <code>fork</code> example is in "<a href="blood-changes.html">What changed by 0.0.28</a>".</p>
 <p class="gap">The way everything finishes before you leave <code>scope</code> resembles Java's <code>StructuredTaskScope</code>.</p>
 </aside>
 
@@ -218,7 +217,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
     }
 }</pre>
 <p>In Blood, this is a compile error. You can't directly write to an outer variable from inside a task.</p>
-<pre class="err">worker_violation: parallel callbacks can only read captures</pre>
+<pre class="err">worker_violation: cannot mutate `n` of type `u64` in a concurrent task</pre>
 <p class="gap">For a number or a <code>bool</code>, use <code>Atomic</code>. It lets you add without interruption. <code>.Relaxed</code> says it doesn't guarantee ordering relative to other data — fine for just adding a number.</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">add a number safely</span><span class="hl-s">"</span> {
     <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
@@ -251,7 +250,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <h2>Why this can be stopped before it even runs</h2>
 <p>A mistake from writing at the same time (a <b>data race</b>) happens when all three of these line up.</p>
 <ul><li>Several tasks touch the same data</li><li>At least one of them writes to it</li><li>Nothing prevents them from touching it at the same time</li></ul>
-<p>Blood has a borrowing rule that has nothing to do with concurrency: <b>you can have any number of borrows for reading, but only one borrow for writing, and only when there are no other borrows</b>. This also applies between tasks. When I tried to write from the original side while a task was reading, I got a <code>live_view</code> error. Writing to an outer variable from inside a task hits a stricter, task-specific rule (<code>worker_violation</code>). Using a Mutex lets you share data by having one caller touch it at a time. Blood 0.0.23's ownership check has gaps and can let unsafe programs through, as <a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">the maintainers themselves note</a>, so it's not guaranteed to catch everything.</p>
+<p>Blood has a borrowing rule that has nothing to do with concurrency: <b>you can have any number of borrows for reading, but only one borrow for writing, and only when there are no other borrows</b>. This also applies between tasks. When I tried to write from the original side while a task was reading, I got a <code>live_view</code> error. Writing to an outer variable from inside a task hits a stricter, task-specific rule (<code>worker_violation</code>). Using a Mutex lets you share data by having one caller touch it at a time. Blood 0.0.28's ownership check has gaps and can let unsafe programs through, as <a href="https://github.com/anomalyco/blood/blob/v0.0.28/.github/SECURITY.md">the maintainers themselves note</a>, so it's not guaranteed to catch everything.</p>
 <div class="scroll"><table><thead><tr><th>What I tried</th><th>Result</th><th>What stopped it</th></tr></thead><tbody>
 <tr><td>Two tasks read the same <code>Vec</code></td><td><span class="tag ok">Passes</span></td><td></td></tr>
 <tr><td><code>push</code> from the original side while a task reads</td><td><span class="tag ng">live_view</span></td><td>The borrowing rule</td></tr>

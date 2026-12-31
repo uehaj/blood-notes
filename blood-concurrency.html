@@ -48,7 +48,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>並行処理とチャンネル：待つ仕事を、同時に進める</h1>
-<p class="sub">Blood 0.0.23 で試しました。</p>
+<p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
 <h2>やりたいこと</h2>
 <p>3つの店に値段を聞いて、合計します。1軒の返事に0.1秒かかります。順番に聞くと0.3秒ですが、ほとんどは待っているだけの時間です。<b>3軒に同時に聞けば、0.1秒で済むはず</b>です。</p>
@@ -122,10 +122,9 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <div class="scroll"><table><thead><tr><th></th><th>ForkJoinPool</th><th>PoolTasks</th></tr></thead><tbody>
 <tr><td>待つ仕事（通信など）</td><td>苦手。<code>ManagedBlocker</code> で知らせる</td><td>多くの待ちでは、自動で別のスレッドに席を譲る</td></tr>
 <tr><td><code>join</code> 忘れ</td><td>気付かないことがある</td><td>コンパイルエラー</td></tr>
-<tr><td>再帰で半分ずつ分ける</td><td>代表的な使い方</td><td>0.0.23 では、試した書き方がすべてエラー</td></tr>
+<tr><td>再帰で半分ずつ分ける</td><td>代表的な使い方</td><td>0.0.28 では書ける</td></tr>
 </tbody></table></div>
-<p>再帰は、<code>fork</code>、<code>all</code>、<code>par_map</code> の3通りで試し、どれも次のエラーになりました。今は、<code>par_map</code> などで一度に分けるのがよさそうです。</p>
-<pre class="err">unsupported link: bad_callback</pre>
+<p>再帰は、<code>fork</code>、<code>all</code>、<code>par_map</code> の3通りで試しました。0.0.23 ではどれも <code>bad_callback</code> というエラーでしたが、0.0.28 ではどれも動きました。<code>fork</code> の例は「<a href="blood-changes.html">0.0.28 までに変わったこと</a>」にあります。</p>
 <p class="gap"><code>scope</code> を抜けるまでに全部終わる点は、Java の <code>StructuredTaskScope</code> に似ています。</p>
 </aside>
 
@@ -218,7 +217,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
     }
 }</pre>
 <p>Blood では、コンパイルエラーになります。タスクの中から、外の変数を直接は書き換えられません。</p>
-<pre class="err">worker_violation: parallel callbacks can only read captures</pre>
+<pre class="err">worker_violation: cannot mutate `n` of type `u64` in a concurrent task</pre>
 <p class="gap">数や <code>bool</code> なら <code>Atomic</code> を使います。途中で割り込まれずに足せます。<code>.Relaxed</code> は、ほかのデータとの順番までは保証しない、という指定です。数を足すだけなら足ります。</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">数を安全に足す</span><span class="hl-s">"</span> {
     <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
@@ -251,7 +250,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <h2>なぜ動かす前に止められるのか</h2>
 <p>同時に書き換える間違い（<b>データ競合</b>、data race）は、次の3つがそろうと起こります。</p>
 <ul><li>複数のタスクが、同じデータに触る</li><li>そのうちの誰かが、書き換える</li><li>同時に触るのを防ぐ仕組みがない</li></ul>
-<p>Blood には、並行処理とは関係なく「<b>読むための借用はいくつあってもよいが、書き換えるための借用は、ほかの借用がないときに1つだけ</b>」という借用のルールがあります。これはタスクの間でも効きます。タスクが読んでいる間に、元の側で書き換えようとすると、<code>live_view</code> というエラーになりました。タスクから外側の変数を書き換える例は、それより厳しいタスク専用の決まり（<code>worker_violation</code>）で止まります。Mutex などを使うと、順番に1人ずつ触る形で共有できます。Blood 0.0.23 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">開発元が書いています</a>ので、すべてを防げるとは限りません。</p>
+<p>Blood には、並行処理とは関係なく「<b>読むための借用はいくつあってもよいが、書き換えるための借用は、ほかの借用がないときに1つだけ</b>」という借用のルールがあります。これはタスクの間でも効きます。タスクが読んでいる間に、元の側で書き換えようとすると、<code>live_view</code> というエラーになりました。タスクから外側の変数を書き換える例は、それより厳しいタスク専用の決まり（<code>worker_violation</code>）で止まります。Mutex などを使うと、順番に1人ずつ触る形で共有できます。Blood 0.0.28 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.28/.github/SECURITY.md">開発元が書いています</a>ので、すべてを防げるとは限りません。</p>
 <div class="scroll"><table><thead><tr><th>試したこと</th><th>結果</th><th>止めたもの</th></tr></thead><tbody>
 <tr><td>2つのタスクが、同じ <code>Vec</code> を読む</td><td><span class="tag ok">通る</span></td><td></td></tr>
 <tr><td>タスクが読んでいる間に、元の側で <code>push</code></td><td><span class="tag ng">live_view</span></td><td>借用のルール</td></tr>

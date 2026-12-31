@@ -1,6 +1,6 @@
 {
   "title": "Blood Notes",
-  "subtitle": "Notes from trying out Blood 0.0.23.",
+  "subtitle": "Notes from trying out Blood 0.0.23 and 0.0.28.",
   "lang": "en",
   "initial": "home",
   "pages": [
@@ -74,7 +74,7 @@
       "label": "Borrowing and moving",
       "desc": "Owners and lifetimes, and how to fix live_view",
       "file": "../en/blood-borrow.html",
-      "about": "In Blood, every value gets one owner, and lending it to a function (borrowing) is kept distinct from giving it away (move). This rule is called ownership. It's a mechanism that cleans up values automatically once you're done with them, and catches the mistake of using a value after it's been cleaned up, before the program ever runs. That said, the check in 0.0.23 has gaps."
+      "about": "In Blood, every value gets one owner, and lending it to a function (borrowing) is kept distinct from giving it away (move). This rule is called ownership. It's a mechanism that cleans up values automatically once you're done with them, and catches the mistake of using a value after it's been cleaned up, before the program ever runs. That said, the check in 0.0.28 still has gaps."
     },
     {
       "id": "cleanup",
@@ -83,6 +83,14 @@
       "desc": "defer, errdefer, and linear types: closing in reverse order",
       "file": "../en/blood-cleanup.html",
       "about": "Open files and connections need to be closed once you're done with them. So you don't forget to close one even when something fails partway through, Blood has <code>defer</code>, which schedules code to run on the way out, and linear types, which error if you don't consume them. <code>defer</code> runs in the reverse of the order you wrote it, so whatever opened last closes first."
+    },
+    {
+      "id": "box",
+      "group": "Part 3　Owners and borrowing",
+      "label": "Box",
+      "desc": "A single-element container and smart pointer",
+      "file": "../en/blood-box.html",
+      "about": "<code>std.Box</code> puts one value on the heap and lets you hold it as a small pointer. It is the only owner, and cleans up the value when the box is no longer needed. This chapter shows how to put a value in, read it, replace it and take it out, and when a box is worth using."
     },
     {
       "id": "failures",
@@ -130,7 +138,7 @@
       "label": "Refinement types",
       "desc": "A type with a condition, like \"an integer at most 100\"",
       "file": "../en/blood-refinement.html",
-      "about": "A refinement type narrows a type's range of values with a condition, like \"an integer at most 100\". It's used to keep values that don't satisfy the condition from entering a function. A contiguous range like \"0 to 100\" (for unsigned integers) can sometimes be proved before running. Other conditions are mostly checked at runtime."
+      "about": "A refinement type narrows a type's range of values with a condition, like \"an integer at most 100\". It's used to keep values that don't satisfy the condition from entering a function. A contiguous range like \"0 to 100\" (for integers) can sometimes be proved before running. Other conditions are mostly checked at runtime."
     },
     {
       "id": "contracts",
@@ -194,7 +202,7 @@
       "label": "What Blood doesn't have",
       "desc": "import, dyn, as, and other things, and what to write instead",
       "file": "../en/blood-missing.html",
-      "about": "A list of familiar idioms from other languages that Blood 0.0.23 doesn't have, or that don't work quite the same way. Alternatives are listed alongside them so you don't have to keep hunting."
+      "about": "A list of familiar idioms from other languages that Blood 0.0.28 doesn't have, or that don't work quite the same way. Alternatives are listed alongside them so you don't have to keep hunting."
     },
     {
       "id": "attributes",
@@ -243,6 +251,14 @@
       "desc": "Look up the standard library and official packages by what you want to do",
       "file": "../en/blood-library.html",
       "about": "A lookup table, by what you want to do, of the parts available in Blood: the bundled standard library and the official packages. It is a selection, but it lets you get a sense of whether something already exists before you write it yourself."
+    },
+    {
+      "id": "changes",
+      "group": "Quick reference",
+      "label": "What changed by 0.0.28",
+      "desc": "What you can do now, and what you have to rewrite",
+      "file": "../en/blood-changes.html",
+      "about": "New versions of Blood come out at short intervals. I ran examples picked from these notes on both 0.0.23 and 0.0.28, and collected what you can do now and what you have to rewrite. The steps for upgrading are here too."
     }
   ],
   "quick": [
@@ -257,6 +273,7 @@
     "codegen",
     "borrow",
     "cleanup",
+    "box",
     "failures",
     "effects",
     "files",
@@ -276,6 +293,7 @@
     "symbols",
     "errors",
     "when",
-    "library"
+    "library",
+    "changes"
   ]
 }

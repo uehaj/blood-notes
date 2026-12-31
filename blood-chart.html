@@ -49,7 +49,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
 <body><main>
 <h1>状態遷移図の作り方</h1>
-<p class="sub">Blood 0.0.23 で試しました。</p>
+<p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
 <h2>やりたいこと</h2>
 <p>注文は、カート、支払い済み、発送済み、と進みます。どの状態から何ができるかを、図で確かめます。手で描くと、決まりを直したときに図が古くなります。そこで、<b>状態と動きの決まりを型とトレイトで書き、図は公式パッケージの <code>pkg/verify</code> に作らせます</b>。このコードをモデルと呼びます。</p>

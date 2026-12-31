@@ -3,7 +3,7 @@
 The subject is totaling a household ledger. We'll introduce syntax as it's needed.
 If you've used any programming language before, you don't need to know Rust.
 
-Tested with Blood 0.0.23 (macOS arm64). Blood is still pre-release, so this may not work on other versions.
+Tested with Blood 0.0.23 and 0.0.28 (macOS arm64). Blood is still pre-release, so this may not work on other versions.
 
 ## What we'll build
 

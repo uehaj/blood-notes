@@ -65,7 +65,7 @@ pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--panel);border:1p
 <body><main>
 <h1>Rust とのちがい</h1>
 <h2>Rust と Blood の関係</h2>
-<p>Rust と Blood は、目指すものが似ています。どちらも、使い終わったメモリをまとめて片付ける仕組み（GC）を使わず、所有権と借用をコンパイラが調べます。ただし、同じ強さではありません。Blood 0.0.23 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">開発元が書いています</a>。</p>
+<p>Rust と Blood は、目指すものが似ています。どちらも、使い終わったメモリをまとめて片付ける仕組み（GC）を使わず、所有権と借用をコンパイラが調べます。ただし、同じ強さではありません。Blood 0.0.28 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.28/.github/SECURITY.md">開発元が書いています</a>。</p>
 <p>この章では、<b class="in">同じことを書いたときの違い</b>を、1つずつ見ます。最後に一覧の表があります。Rust を知らなくても、右の Blood の列だけで読めます。</p>
 <h2>1. 引数を渡す</h2>
 <p>変数に入れた文字列を、関数に渡すことを題材にしてみます。渡し方は3通りあります。関数がその文字列に何をしてよいかと、呼んだ後も自分の変数を使えるかが違います。</p>
@@ -266,7 +266,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 <span class="hl-k">fn</span> <span class="hl-f">half</span>(p: <span class="hl-t">Percent</span>) -&gt; <span class="hl-t">u8</span> { p / <span class="hl-n">2</span> }
 
 <span class="hl-c">// half(150) は、実行する前にエラー</span></pre></div></div>
-<p>Rust では、専用の型を作り、入口の関数で調べるのが一般的です。定数なら、コンパイル時に調べる書き方もあります。Blood では条件を型に書け、分かる範囲なら実行前に止めます。実行前に調べられるのは、符号なし整数の範囲などに限られます。詳しくは「<a href="blood-refinement.html">refinement 型</a>」にあります。</p>
+<p>Rust では、専用の型を作り、入口の関数で調べるのが一般的です。定数なら、コンパイル時に調べる書き方もあります。Blood では条件を型に書け、分かる範囲なら実行前に止めます。実行前に調べられるのは、整数の範囲などに限られます。詳しくは「<a href="blood-refinement.html">refinement 型</a>」にあります。</p>
 
 <h2>9. 片付け忘れを防ぐ</h2>
 <p>どちらの言語も、使い終わったメモリは自動で片付きます。Blood ではさらに、型に <code>linear</code> を付けると、「閉じる」などの後始末を<b class="in">書き忘れただけでエラー</b>になります。調べるのは、値を手放したかどうかです。渡した先で本当に閉じたかまでは調べません。</p>
@@ -370,7 +370,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 
 <h2>どちらを選ぶか</h2>
 <p>実際の仕事に使うなら、今は Rust です。安定版があり、ライブラリも資料もそろっています。Blood は正式版より前の段階で、書き方が変わることがあります。Blood は、書く印が少なく、触るものや失敗が型に出る設計を試したい人に向いています。</p>
-<p>Rust 1.99.1 と Blood 0.0.23 で、掲載したコードを確かめました。並行処理は「<a href="blood-concurrency.html">並行処理とチャンネル</a>」で少し比べています。マクロ、トレイトの細かな違い、速度は比べていません。</p>
+<p>Rust 1.99.1 と Blood 0.0.23 で、掲載したコードを確かめました。Blood の主な例は 0.0.28 でも確かめました。並行処理は「<a href="blood-concurrency.html">並行処理とチャンネル</a>」で少し比べています。マクロ、トレイトの細かな違い、速度は比べていません。</p>
 </main>
 <script>
 document.getElementById('cells').innerHTML=Array.from('hello world').map(function(c,i){return '<rect'+(i<5?' class="in"':'')+' x="'+(34+i*30)+'" y="44" width="30" height="36"/><text class="ch" text-anchor="middle" x="'+(49+i*30)+'" y="67">'+c+'</text>'}).join('');

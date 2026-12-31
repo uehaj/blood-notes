@@ -144,9 +144,9 @@ fn words(mut v: ui.View<Msg>, key: str, text: str, size: f32, ink: u32) {
 /// 3つ並ぶボタンの幅。狭い画面では縮める。
 fn third(mut v: ui.View<Msg>) -> f32 { std.num.clamp((v.width() - 72.0) / 3.0, 60.0, 120.0) }
 
-fn walk() -> ui.motion.Token {
-    let pace = ui.motion.Spring { duration: 0.6, bounce: 0.0 }
-    ui.motion.Token { enter: pace, exit: pace }
+fn walk() -> motion.Token {
+    let pace = motion.Spring { duration: 0.6, bounce: 0.0 }
+    motion.Token { enter: pace, exit: pace }
 }
 
 /// 場面の中の (x, y) に置く。stack は子を左上にそろえて重ねるので、余白で位置を決める。
@@ -199,7 +199,7 @@ fn room(mut v: ui.View<Msg>, s: State, wide: f32) {
     let ky = v.spring("ky", key_y, walk())
     // Simple は、誰かが中にいる間は扉を閉める。Broken の扉は閉まらない
     let shut = s.lock == .Simple && s.key != .Hook
-    let door = v.spring("door", if shut { 146.0 } else { 0.0 }, ui.motion.CAMERA)
+    let door = v.spring("door", if shut { 146.0 } else { 0.0 }, motion.CAMERA)
     let floor: u32 = if both_using(s) { 0x7A2430 } else { 0x2B3040 }
     v.stack("scene", ui.Box { w: .Fixed(wide), h: .Fixed(216.0) }) { mut v =>
         block(mut v, "hall", 0.0, 0.0, wide, 216.0, 12.0, 0x1F2229)

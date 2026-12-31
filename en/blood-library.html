@@ -47,7 +47,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </style></head>
 <body><main>
 <h1>The library: quick reference</h1>
-<p class="sub">Based on Blood 0.0.23's bundled docs.</p>
+<p class="sub">Based on Blood 0.0.28's bundled docs.</p>
 
 <p>How to add one, and the permission mechanism, are in "<a href="blood-packages.html">External packages</a>."</p>
 <h2>What we want</h2>
@@ -78,7 +78,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h2>Official packages</h2>
 <div class="scroll"><table><thead><tr><th>Area</th><th>Main ones</th></tr></thead><tbody>
 <tr><td>Data formats</td><td><code>csv</code>, <code>toml</code>, <code>yaml</code>*, <code>xml</code>, <code>md</code> (Markdown), <code>pdf</code>, <code>proto</code>, <code>parquet</code>*</td></tr>
-<tr><td>Compression, archives</td><td><code>zip</code>, <code>tar</code>, <code>brotli</code> (decompression only), <code>xz</code>*</td></tr>
+<tr><td>Compression, archives</td><td><code>zip</code>, <code>tar</code>, <code>brotli</code>, <code>xz</code>*</td></tr>
 <tr><td>Databases</td><td><code>sql</code>, <code>bsqlite</code> (SQLite files), <code>pg</code> (PostgreSQL), <code>redis</code>*, <code>kv</code></td></tr>
 <tr><td>Networking</td><td><code>http</code>, <code>http.tls</code>, <code>grpc</code>, <code>jsonrpc</code>*, <code>mcp</code>*</td></tr>
 <tr><td>Text and search</td><td><code>regex</code> (regular expressions), <code>diff</code>, <code>fuzzy</code>, <code>tree_sitter</code></td></tr>
@@ -98,5 +98,5 @@ $ blood pkg add github:owner/repo@v1.0.0    # something on GitHub</pre>
 <p>For packages that use the network or files, you write what you allow them to do in <code>caps</code> ("<a href="blood-effects.html">Typed effects</a>").</p>
 
 <h2>What I haven't checked</h2>
-<p>The only packages I actually used in these notes are <code>ui</code>, <code>verify</code>, <code>mermaid</code>, and <code>csv</code>. The rest are copied from the docs' descriptions; I don't know how well they work or how fast they are.</p>
+<p>I haven't used every package listed here. The descriptions are based on the docs; I haven't compared quality or speed.</p>
 </main></body></html>

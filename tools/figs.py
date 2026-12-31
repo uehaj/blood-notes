@@ -79,6 +79,100 @@ def shared_mut():
     return fig(134, ("読む借用は、いくつあってもよい。書き換えるには、ほかの借用がないことが必要", "Multiple read borrows are allowed; writing requires that there is no other borrow"), *out)
 
 
+def releases():
+    out = ['<path d="M20 74H330" style="fill:none;stroke:var(--sub);stroke-width:1.6"/>']
+    for ver, day, up in (("0.0.23", 25, 1), ("0.0.24", 26, 1), ("0.0.25", 27, 1), ("0.0.26", 28, 1), ("0.0.27", 30, 1), ("0.0.28", 30, 0)):
+        x, end = 30 + (day - 25) * 55, ver in ("0.0.23", "0.0.28")
+        out += [box(x - 27, 26 if up else 96, 54, 28, ver, "ok" if end else "", mono=True, size=11.5), f'<path d="M{x} {54 if up else 96}V74" style="fill:none;stroke:var(--sub);stroke-width:1.6"/>',
+                f'<circle cx="{x}" cy="74" r="4" style="fill:var(--sub)"/>']
+        if up:
+            out.append(text(x, 16, (f"12/{day}", f"Dec {day}"), 12, "sub"))
+    out.append(text(20, 114, ("緑の2つを、並べて試した", "The two in green are compared here"), 12, "sub", "start"))
+    return fig(130, ("12月25日の 0.0.23 の後、12月30日の 0.0.28 までに5つの版が出た", "Five releases followed 0.0.23 on December 25, ending with 0.0.28 on December 30"), *out)
+
+
+def fork_tree():
+    out = [box(110, 22, 120, 32, "36", "", size=13)]
+    for i, (s, ps) in enumerate((("10", ("1+2", "3+4")), ("26", ("5+6", "7+8")))):
+        x = 42 + i * 170
+        out += [arrow([(140 + i * 60, 58), (140 + i * 60, 68), (x + 43, 68), (x + 43, 80)]), box(x, 84, 86, 32, s, "" if i else "ok", size=13)]
+        for j, p in enumerate(ps):
+            px = 6 + (i * 2 + j) * 84
+            out += [arrow([(x + 25 + j * 36, 120), (x + 25 + j * 36, 130), (px + 38, 130), (px + 38, 142)]), box(px, 146, 76, 32, p, "" if j else "ok", size=13)]
+    out += [text(170, 14, ("1 から 8 までの合計", "the sum of 1 to 8"), 12, "sub"), text(170, 198, ("緑は fork で別のタスクへ。白は自分で続ける", "green: forked to another task; white: done in place"), 12, "sub")]
+    return fig(206, ("1から8までの数の並びを、半分ずつ2回に分けて足す。前半は別のタスクに渡し、後半は自分で続ける", "The numbers 1 to 8 are split in half twice and added up; the first half goes to another task and the second half continues in place"), *out)
+
+
+def box_kinds():
+    out = [text(60, 14, ("手元", "You hold"), 12, "sub"), text(250, 14, ("ヒープ", "Heap"), 12, "sub")]
+    for y, name, size, n, note in ((24, "Box", 8, 1, ("単要素", "single element")), (94, "Vec", 24, 3, ("何個でも", "any number"))):
+        out += [box(4, y, 112, 40, [name, (f"{size}バイト", f"{size} bytes")], "run", mono={0}, size=12), arrow([(120, y + 20), (166, y + 20)])]
+        out += [box(170 + i * 54, y + 4, 50, 32, ("値", "value"), "ok") for i in range(n)]
+        out.append(text(170, y + 54, note, 12, "sub", "start"))
+    out += [box(4, 164, 112, 34, "Shared", "run", mono=True, size=12), box(4, 208, 112, 34, "Shared", "run", mono=True, size=12), arrow([(120, 181), (166, 181)]), arrow([(120, 225), (166, 225)]),
+            box(170, 170, 104, 66, ("値", "value"), "ok"), text(170, 254, ("持ち主が何人もいる", "several owners"), 12, "sub", "start")]
+    return fig(262, ("Box は 8 バイトで値を1つ、Vec は 24 バイトで値をいくつでも指す。Shared は何人もで1つの値を持つ", "A Box is 8 bytes and points to one value; a Vec is 24 bytes and points to any number; several Shared handles own one value"), *out)
+
+
+def box_inner():
+    out = []
+    for y, name, left, kind in ((8, "into_inner", ("箱は無くなる", "the box is gone"), None), (112, "take", ("空の箱が残る", "an empty box stays"), "none")):
+        out += [box(4, y, 104, 70, ""), text(56, y + 18, "Box", 12, mono=True, bold=True), box(16, y + 26, 80, 34, ("中身", "value"), "ok"),
+                arrow([(114, y + 35), (200, y + 35)]), text(156, y + 26, name, 12, mono=True), box(206, y + 2, 84, 30, ("中身", "value"), "ok")]
+        if kind:
+            out.append(box(206, y + 40, 84, 30, "Box", kind, mono=True, size=12, dash=True))
+        out.append(text(248, y + (86 if kind else 54), left, 12, "ng" if kind else "sub", bold=bool(kind)))
+    return fig(206, ("into_inner は箱が無くなって中身だけが残り、take は中身のほかに空の箱が残る", "into_inner leaves only the value and the box is gone; take leaves the value and an empty box"), *out)
+
+
+def box_handle():
+    # 動く図。素の状態は move が終わった所で、動きを減らす設定ではそのまま見せる。線は値の側を軸に skewY で振る（scaleY は途中でつぶれて消える）。
+    css = (".bh-p{transform:translateY(74px)}.bh-l{transform:skewY(-35.4deg)}.bh-a{opacity:.45}"
+           "@media(prefers-reduced-motion:no-preference){.bh-p,.bh-l,.bh-a,.bh-x{animation:bh-x 6s ease-in-out infinite}.bh-p{animation-name:bh-p}.bh-l{animation-name:bh-l}.bh-a{animation-name:bh-a}}"
+           "@keyframes bh-p{0%{transform:none;opacity:0}6%,22%{transform:none;opacity:1}46%,92%{transform:translateY(74px);opacity:1}100%{transform:translateY(74px);opacity:0}}"
+           "@keyframes bh-l{0%{transform:skewY(35.4deg);opacity:0}6%,22%{transform:skewY(35.4deg);opacity:1}46%,92%{transform:skewY(-35.4deg);opacity:1}100%{transform:skewY(-35.4deg);opacity:0}}"
+           "@keyframes bh-a{0%,22%{opacity:1}46%,92%{opacity:.45}100%{opacity:1}}@keyframes bh-x{0%,40%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}")
+    slot = '<rect x="72" y="{}" width="68" height="24" rx="5" style="fill:none;stroke:var(--line);stroke-dasharray:4 3"/>'
+    out = [f"<style>{css}</style>", text(77, 18, ("手元", "What you hold"), 12.5, bold=True), text(266, 18, ("ヒープ", "Heap"), 12.5, bold=True),
+           '<g class="bh-a">', box(8, 30, 138, 34, ""), text(16, 51, ("持ち主 a", "owner a"), 12, anchor="start"), slot.format(35), "</g>",
+           box(8, 104, 138, 34, ""), text(16, 125, ("持ち主 b", "owner b"), 12, anchor="start"), slot.format(109),
+           '<g class="bh-x">', text(106, 51, ("使えない", "unusable"), 12, "ng", bold=True), "</g>", text(16, 88, "move", 12, anchor="start", mono=True),
+           box(200, 52, 132, 64, ("大きな値", "a large value"), "ok"),
+           '<g transform="translate(192 84)"><path class="bh-l" d="M-52 0L0 0" style="fill:none;stroke:var(--run);stroke-width:1.8;vector-effect:non-scaling-stroke"/></g>',
+           '<path d="M198 84L190 80L190 88Z" style="fill:var(--run)"/>', '<g class="bh-p">', box(72, 35, 68, 24, ("ポインタ", "pointer"), "run", size=12), "</g>",
+           text(170, 166, ("動くのはポインタだけ。値は動かない", "Only the pointer moves; the value stays put"), 12, bold=True)]
+    return fig(178, ("箱を a から b へ move すると、ポインタだけが移り、ヒープの大きな値は動かない", "Moving a box from a to b moves only the pointer; the large value on the heap stays put"), *out)
+
+
+def ui_mem():
+    out = []
+    for y, name, vals in ((14, ("3秒後", "After 3 s"), (37, 29)), (94, ("それまでの最大", "Peak so far"), (231, 143))):
+        out.append(text(6, y + 4, name, 12.5, anchor="start", bold=True))
+        for i, (ver, mb) in enumerate(zip(("0.0.23", "0.0.28"), vals)):
+            top = y + 14 + i * 28
+            w = max(4, round(mb * 0.88))
+            out += [text(6, top + 15, ver, 12, anchor="start", mono=True), box(60, top, w, 22, "", "ok" if i else "")]
+            out.append(text(60 + w + 6, top + 15, f"{mb} MB", 12, anchor="start"))
+    return fig(170, ("pkg/ui のカウンターのメモリ。3秒後は 37 MB から 29 MB、最大は 231 MB から 143 MB に減った", "Memory of the pkg/ui counter: from 37 MB to 29 MB after 3 seconds, and from 231 MB to 143 MB at peak"), *out)
+
+
+def ui_atlas():
+    out = [text(80, 18, "0.0.23", 12.5, bold=True, mono=True), text(256, 18, "0.0.28", 12.5, bold=True, mono=True),
+           box(20, 30, 120, 120, ["2048×2048", ("4 MB",) * 2], ""), box(241, 75, 30, 30, "", "ok"),
+           text(256, 124, "512×512"), text(256, 142, ("0.25 MB。足りなければ広げる", "0.25 MB, grows if needed"), 11.5),
+           text(80, 172, ("GPU 専用。GPU が写す", "GPU-only; GPU copies"), 12), text(256, 172, ("共有。CPU が直接書く", "shared; CPU writes"), 12)]
+    return fig(184, ("文字のアトラス。0.0.23 は 2048×2048 で GPU 専用、0.0.28 は 512×512 から始めて CPU と共有する", "The text atlas: 2048×2048 in GPU-only memory in 0.0.23; starting at 512×512 and shared with the CPU in 0.0.28"), *out)
+
+
+def linear_box():
+    out = [box(4, 38, 84, 36, "Conn", "run", mono=True), arrow([(92, 56), (196, 56)]), text(144, 47, "Box.new", 12, mono=True),
+           box(200, 6, 136, 82, ""), text(268, 25, "Box<Conn>", 12.5, mono=True, bold=True), box(228, 38, 80, 36, "Conn", "run", mono=True),
+           arrow([(268, 92), (268, 126)]), text(258, 114, "into_inner", 12, anchor="end", mono=True), box(228, 130, 80, 36, "Conn", "run", mono=True),
+           arrow([(224, 148), (122, 148)]), text(173, 139, "close", 12, mono=True), box(4, 130, 114, 36, ("手放した", "let go"), "ok"),
+           text(170, 192, ("箱のまま放っておくと、エラー", "Leaving it in the box is an error"), 12, "ng", bold=True)]
+    return fig(202, ("Conn を Box に入れ、into_inner で出し、close で手放す。箱のまま放っておくとエラー", "Conn goes into a Box, comes out with into_inner and is let go with close; leaving it in the box is an error"), *out)
+
+
 def defer_nest():
     return fig(206, ("接続1の中に接続2が入り、2、1の順に閉じる", "Connection 2 sits inside connection 1, and they close in the order 2, 1"),
                '<rect x="30" y="4" width="280" height="198" rx="10" style="fill:var(--panel);stroke:var(--line)"/>',
@@ -245,12 +339,11 @@ def tui_loop():
 
 
 def tui_grant():
-    return fig(196, ("cui が tui を使い、tui が terminal を使う。deps は tui への許可、grants は terminal への許可", "cui uses tui, and tui uses terminal; deps allows tui, and grants allows terminal"),
-               box(4, 4, 110, 40, "cui", mono=True), text(124, 28, ("自分のアプリ。ffi: Ffi {}", "your app, with ffi: Ffi {}"), 12, "sub", "start"),
-               arrow([(59, 48), (59, 74)]), text(70, 66, ("deps で許可", "allowed in deps"), 12, "ok", "start", bold=True),
-               box(4, 78, 110, 40, "tui", "ok", mono=True), text(124, 102, ("画面を描く", "draws the screen"), 12, "sub", "start"),
-               arrow([(59, 122), (59, 148)]), text(70, 140, ("grants で許可", "allowed in grants"), 12, "ok", "start", bold=True),
-               box(4, 152, 110, 40, "terminal", "ok", mono=True), text(124, 176, ("ターミナルを操作する", "controls the terminal"), 12, "sub", "start"))
+    out = [box(115, 4, 110, 40, "cui", mono=True), text(170, 62, ("直接使う3つを deps に書く", "list the three it uses directly in deps"), 12, "ok", bold=True), '<path d="M170 70V82" style="fill:none;stroke:var(--sub);stroke-width:1.6"/>']
+    for i, (name, does) in enumerate((("tui", ("画面を描く", "draws")), ("terminal", ("端末を操作する", "terminal I/O")), ("ui.tokens", ("色の組を選ぶ", "color themes")))):
+        x = 2 + i * 114
+        out += [arrow([(170, 82), (x + 54, 82), (x + 54, 100)] if i != 1 else [(170, 82), (170, 100)]), box(x, 104, 108, 46, [name, does], "ok", mono={0}, size=12)]
+    return fig(156, ("自分のアプリ cui が、tui、terminal、ui.tokens の3つを直接使う。3つとも deps に書く", "The app cui uses tui, terminal and ui.tokens directly, so all three are listed in deps"), *out)
 
 
 def ui_uses():
@@ -271,7 +364,7 @@ def effect_slots():
     return fig(158, ("Blood の戻り値、fails、needs が、Effect 型の Success、Error、Requirements にそれぞれ対応する", "Blood's return type, fails and needs line up with Success, Error and Requirements in the Effect type"), *out)
 
 
-FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, shared_mut, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
+FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, shared_mut, releases, fork_tree, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
 
 
 def line(name):

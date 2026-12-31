@@ -1,11 +1,11 @@
 このライセンスは、コードに適用します。対象は、記事（日本語版と英語版）に載せたコード例、lock/、demo/、tools/ です。
 記事の文章、図、画像は対象外です。
 
-次のものは Blood v0.0.23（Copyright (c) 2026 Anomaly、同じく MIT License）に由来し、末尾の Blood の許諾文に従います。
+次のものは Blood v0.0.28（Copyright (c) 2026 Anomaly、同じく MIT License）に由来し、末尾の Blood の許諾文に従います。
 - demo/shapes/web/ と docs/demo/shapes/ の JavaScript、WGSL、HTML、demo/shapes/frame.blood
 - demo/lock/web/、demo/counter/web/、docs/demo/lock/、docs/demo/counter/、docs/demo/en/ の HTML
 - demo/counter/main.blood（公式 README の例をもとにしたもの）
-- docs/demo/ の5つの surface.wasm に含まれる Blood の標準ライブラリ、実行時ライブラリ、pkg/abi、pkg/ui、frame.blood の関数
+- docs/demo/ の5つの surface.wasm に含まれる Blood の標準ライブラリ、実行時ライブラリ、pkg/abi、pkg/ui とその依存（pkg/color、pkg/gpu、pkg/motion）、frame.blood の関数
   （第三者に由来する部分は、demo/shapes/web/ と docs/demo/ の各フォルダの THIRD-PARTY-NOTICES.md と UNICODE-LICENSE.txt）
 - 記事の中で由来を書いたコードと、Blood の公式資料から引いたコード
 

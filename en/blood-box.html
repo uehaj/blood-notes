@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Box: a single-element container and smart pointer</title>
+<style>
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
+<body><main>
+<h1>Box: a single-element container and smart pointer</h1>
+<p class="sub">Tested with Blood 0.0.28 on macOS arm64.</p>
+<h2>What we want to do</h2>
+<p>We'll carry a large value around as one small pointer, without moving the whole thing. The goal is to write no cleanup code, and to get an error if we use the value after it is gone.</p>
+<h2>What a smart pointer is</h2>
+<p>A pointer is a small marker that says where a value is. A <b>smart pointer</b> also takes care of cleaning up the value it points to. In Blood, that is <code>std.Box</code>. It puts one value on the heap (memory you borrow when you need it) and is its only owner.</p>
+<figure class="fig" data-fig="box-kinds" style="margin:1.2rem 0"><svg viewBox="0 0 340 262" role="img" aria-label="A Box is 8 bytes and points to one value; a Vec is 24 bytes and points to any number; several Shared handles own one value" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="60" y="14" style="fill:var(--sub);font-size:12px;text-anchor:middle">You hold</text><text x="250" y="14" style="fill:var(--sub);font-size:12px;text-anchor:middle">Heap</text><g class="b"><rect x="4" y="24" width="112" height="40" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="60.0" y="40.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Box</text><text x="60.0" y="56.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">8 bytes</text></g><path d="M120 44L166 44" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M166 44L159 40L159 48Z" style="fill:var(--sub)"/><g class="b"><rect x="170" y="28" width="50" height="32" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="195.0" y="48.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">value</text></g><text x="170" y="78" style="fill:var(--sub);font-size:12px;text-anchor:start">single element</text><g class="b"><rect x="4" y="94" width="112" height="40" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="60.0" y="110.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Vec</text><text x="60.0" y="126.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">24 bytes</text></g><path d="M120 114L166 114" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M166 114L159 110L159 118Z" style="fill:var(--sub)"/><g class="b"><rect x="170" y="98" width="50" height="32" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="195.0" y="118.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">value</text></g><g class="b"><rect x="224" y="98" width="50" height="32" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="249.0" y="118.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">value</text></g><g class="b"><rect x="278" y="98" width="50" height="32" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="303.0" y="118.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">value</text></g><text x="170" y="148" style="fill:var(--sub);font-size:12px;text-anchor:start">any number</text><g class="b"><rect x="4" y="164" width="112" height="34" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="60.0" y="185.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Shared</text></g><g class="b"><rect x="4" y="208" width="112" height="34" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="60.0" y="229.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Shared</text></g><path d="M120 181L166 181" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M166 181L159 177L159 185Z" style="fill:var(--sub)"/><path d="M120 225L166 225" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M166 225L159 221L159 229Z" style="fill:var(--sub)"/><g class="b"><rect x="170" y="170" width="104" height="66" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="222.0" y="207.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">value</text></g><text x="170" y="254" style="fill:var(--sub);font-size:12px;text-anchor:start">several owners</text></svg></figure>
+<p>A <code>Vec</code> also owns values on the heap. The differences are how many fit and how much you hold. You can think of a <code>Box</code> as <b>a single-element container</b>. It never holds more than one value. <code>std.sync.Shared</code> is for one value with several owners. It counts them, and the value is cleaned up when the last one lets go. It is a linear type, though, so you write the <code>release</code> yourself.</p>
+<h2>Only the pointer moves</h2>
+<figure class="fig" data-fig="box-handle" style="margin:1.2rem 0"><svg viewBox="0 0 340 178" role="img" aria-label="Moving a box from a to b moves only the pointer; the large value on the heap stays put" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><style>.bh-p{transform:translateY(74px)}.bh-l{transform:skewY(-35.4deg)}.bh-a{opacity:.45}@media(prefers-reduced-motion:no-preference){.bh-p,.bh-l,.bh-a,.bh-x{animation:bh-x 6s ease-in-out infinite}.bh-p{animation-name:bh-p}.bh-l{animation-name:bh-l}.bh-a{animation-name:bh-a}}@keyframes bh-p{0%{transform:none;opacity:0}6%,22%{transform:none;opacity:1}46%,92%{transform:translateY(74px);opacity:1}100%{transform:translateY(74px);opacity:0}}@keyframes bh-l{0%{transform:skewY(35.4deg);opacity:0}6%,22%{transform:skewY(35.4deg);opacity:1}46%,92%{transform:skewY(-35.4deg);opacity:1}100%{transform:skewY(-35.4deg);opacity:0}}@keyframes bh-a{0%,22%{opacity:1}46%,92%{opacity:.45}100%{opacity:1}}@keyframes bh-x{0%,40%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}</style><text x="77" y="18" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-weight:700">What you hold</text><text x="266" y="18" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-weight:700">Heap</text><g class="bh-a"><g class="b"><rect x="8" y="30" width="138" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="77.0" y="51.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="16" y="51" style="fill:var(--ink);font-size:12px;text-anchor:start">owner a</text><rect x="72" y="35" width="68" height="24" rx="5" style="fill:none;stroke:var(--line);stroke-dasharray:4 3"/></g><g class="b"><rect x="8" y="104" width="138" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="77.0" y="125.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="16" y="125" style="fill:var(--ink);font-size:12px;text-anchor:start">owner b</text><rect x="72" y="109" width="68" height="24" rx="5" style="fill:none;stroke:var(--line);stroke-dasharray:4 3"/><g class="bh-x"><text x="106" y="51" style="fill:var(--ng);font-size:12px;text-anchor:middle;font-weight:700">unusable</text></g><text x="16" y="88" style="fill:var(--ink);font-size:12px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">move</text><g class="b"><rect x="200" y="52" width="132" height="64" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="266.0" y="88.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">a large value</text></g><g transform="translate(192 84)"><path class="bh-l" d="M-52 0L0 0" style="fill:none;stroke:var(--run);stroke-width:1.8;vector-effect:non-scaling-stroke"/></g><path d="M198 84L190 80L190 88Z" style="fill:var(--run)"/><g class="bh-p"><g class="b"><rect x="72" y="35" width="68" height="24" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="106.0" y="51.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">pointer</text></g></g><text x="170" y="166" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-weight:700">Only the pointer moves; the value stays put</text></svg></figure>
+<p>In the example below, <code>Photo</code> is a 520-byte type. Its definition is in the code of the next section.</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">the owner changes</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> a = std.<span class="hl-t">Box</span>.new(<span class="hl-t">Photo</span> { pixels: [<span class="hl-n">0</span>; <span class="hl-n">64</span>], id: <span class="hl-n">1</span> })
+    <span class="hl-c">// only the pointer moves
+</span>    <span class="hl-k">let</span> b = <span class="hl-k">move</span> a
+    <span class="hl-k">assert</span> b.<span class="hl-k">view</span>().id == <span class="hl-n">1</span>
+}</pre>
+<p>Using <code>a</code> after this is rejected with <code>use_after_move</code>. If you mean to give it away, write <code>move</code>. With just <code>let b = a</code>, it was sometimes a borrow and sometimes a move, depending on the code after it.</p>
+<h2>Put in, read, replace, take out</h2>
+<pre><span class="hl-k">struct</span> <span class="hl-t">Photo</span> { pixels: [<span class="hl-t">u64</span>; <span class="hl-n">64</span>], id: <span class="hl-t">u64</span> }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">a single-element container</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> b = std.<span class="hl-t">Box</span>.new(<span class="hl-t">Photo</span> { pixels: [<span class="hl-n">0</span>; <span class="hl-n">64</span>], id: <span class="hl-n">1</span> })
+    <span class="hl-c">// borrow it to read
+</span>    <span class="hl-k">assert</span> b.<span class="hl-k">view</span>().id == <span class="hl-n">1</span>
+
+    <span class="hl-c">// replace the value
+</span>    b.set(<span class="hl-t">Photo</span> { pixels: [<span class="hl-n">0</span>; <span class="hl-n">64</span>], id: <span class="hl-n">2</span> })
+    <span class="hl-c">// take it out; the box stays, empty
+</span></span>    <span class="hl-k">let</span> p = b.take()
+    <span class="hl-k">assert</span> p.id == <span class="hl-n">2</span>
+    <span class="hl-k">assert</span> b.is_empty()
+
+    <span class="hl-c">// put it back in the empty box
+</span>    b.set(<span class="hl-k">move</span> p)
+    <span class="hl-c">// take it out and free the box
+</span></span>    <span class="hl-k">let</span> q = std.<span class="hl-t">Box</span>.into_inner(<span class="hl-k">move</span> b)
+    <span class="hl-k">assert</span> q.id == <span class="hl-n">2</span>
+}</pre>
+<p>You can't write <code>b.id</code> for a field of the value. That is an <code>unknown_field</code> error, so write <code>b.view().id</code>.</p>
+<p><code>into_inner</code> is the reverse of <code>new</code>. <b>It breaks the box down and turns it into the value</b>. You give it the box, you get the value back, and the place on the heap is freed. <code>take</code> also gives you the value, but leaves an empty box behind.</p>
+<figure class="fig" data-fig="box-inner" style="margin:1.2rem 0"><svg viewBox="0 0 340 206" role="img" aria-label="into_inner leaves only the value and the box is gone; take leaves the value and an empty box" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="8" width="104" height="70" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="56.0" y="47.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="56" y="26" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace;font-weight:700">Box</text><g class="b"><rect x="16" y="34" width="80" height="34" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="55.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">value</text></g><path d="M114 43L200 43" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M200 43L193 39L193 47Z" style="fill:var(--sub)"/><text x="156" y="34" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">into_inner</text><g class="b"><rect x="206" y="10" width="84" height="30" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="248.0" y="29.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">value</text></g><text x="248" y="62" style="fill:var(--sub);font-size:12px;text-anchor:middle">the box is gone</text><g class="b"><rect x="4" y="112" width="104" height="70" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="56.0" y="151.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="56" y="130" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace;font-weight:700">Box</text><g class="b"><rect x="16" y="138" width="80" height="34" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="159.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">value</text></g><path d="M114 147L200 147" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M200 147L193 143L193 151Z" style="fill:var(--sub)"/><text x="156" y="138" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">take</text><g class="b"><rect x="206" y="114" width="84" height="30" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="248.0" y="133.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">value</text></g><g class="b"><rect x="206" y="152" width="84" height="30" rx="6" style="fill:none;stroke:var(--sub);stroke-dasharray:4 3"/><text x="248.0" y="171.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Box</text></g><text x="248" y="198" style="fill:var(--ng);font-size:12px;text-anchor:middle;font-weight:700">an empty box stays</text></svg></figure>
+<p><b>Watch out for the empty box after <code>take</code>.</b> Calling <code>view</code> on it compiled, then stopped with <code>bounds_check</code> when it ran. Using <code>into_inner</code> on an empty box stops the same way. If you are done with the box, use <code>into_inner</code>, not <code>take</code>. The box is given away too, so using it later is rejected at compile time.</p>
+<p>To change only part of the value, borrow it with <code>view_of_mut</code>, which lets you write. It returns a slice with one element, so add <code>[0]</code>.</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">change only a part</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> b = std.<span class="hl-t">Box</span>.new(<span class="hl-t">Photo</span> { pixels: [<span class="hl-n">0</span>; <span class="hl-n">64</span>], id: <span class="hl-n">1</span> })
+    <span class="hl-k">let</span> s = b.view_of_mut()
+    s[<span class="hl-n">0</span>].id = <span class="hl-n">9</span>
+    <span class="hl-k">assert</span> b.<span class="hl-k">view</span>().id == <span class="hl-n">9</span>
+}</pre>
+
+<aside class="col"><h3>Aside: what "single-element container" means</h3>
+<p>"Single-element container" means it holds <b>one value</b>. An array is one value however many elements it has, so it fits in a box.</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">an array in a box</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> b = std.<span class="hl-t">Box</span>.new([<span class="hl-n">10</span><span class="hl-t">u64</span>, <span class="hl-n">20</span>, <span class="hl-n">30</span>])
+    <span class="hl-k">assert</span> b.<span class="hl-k">view</span>()[<span class="hl-n">1</span>] == <span class="hl-n">20</span>
+
+    <span class="hl-c">// [0] is what the box holds, [1] is the second element
+</span>    <span class="hl-k">let</span> s = b.view_of_mut()
+    s[<span class="hl-n">0</span>][<span class="hl-n">1</span>] = <span class="hl-n">99</span>
+    <span class="hl-k">assert</span> b.<span class="hl-k">view</span>()[<span class="hl-n">1</span>] == <span class="hl-n">99</span>
+
+    <span class="hl-k">assert</span> std.mem.size_of&lt;std.<span class="hl-t">Box</span>&lt;[<span class="hl-t">u64</span>; <span class="hl-n">3</span>]&gt;&gt;() == <span class="hl-n">8</span>
+}</pre>
+<p>The length is part of the type, though. Using <code>set</code> to put a 4-element array in a box of <code>[u64; 3]</code> was rejected with <code>type_mismatch</code>. If the length has to change, use a <code>Vec</code>. A <code>Vec</code> already keeps its elements on the heap, so it usually doesn't need a box.</p></aside>
+<h2>With a linear value inside, the box is linear too</h2>
+<p>The linear types in "<a href="blood-cleanup.html">Cleaning up</a>" give an error unless you let go of them exactly once. Since 0.0.27, a <code>Box</code> can hold one. <b>The box is then treated as linear itself</b>. In what I tried, putting a value in a box never let me get away with not closing it.</p>
+<figure class="fig" data-fig="linear-box" style="margin:1.2rem 0"><svg viewBox="0 0 340 202" role="img" aria-label="Conn goes into a Box, comes out with into_inner and is let go with close; leaving it in the box is an error" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="38" width="84" height="36" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="46.0" y="60.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Conn</text></g><path d="M92 56L196 56" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M196 56L189 52L189 60Z" style="fill:var(--sub)"/><text x="144" y="47" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Box.new</text><g class="b"><rect x="200" y="6" width="136" height="82" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="268.0" y="51.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="268" y="25" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace;font-weight:700">Box&lt;Conn&gt;</text><g class="b"><rect x="228" y="38" width="80" height="36" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="268.0" y="60.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Conn</text></g><path d="M268 92L268 126" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M268 126L264 119L272 119Z" style="fill:var(--sub)"/><text x="258" y="114" style="fill:var(--ink);font-size:12px;text-anchor:end;font-family:ui-monospace,Menlo,monospace">into_inner</text><g class="b"><rect x="228" y="130" width="80" height="36" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="268.0" y="152.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Conn</text></g><path d="M224 148L122 148" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M122 148L129 152L129 144Z" style="fill:var(--sub)"/><text x="173" y="139" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">close</text><g class="b"><rect x="4" y="130" width="114" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="61.0" y="152.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">let go</text></g><text x="170" y="192" style="fill:var(--ng);font-size:12px;text-anchor:middle;font-weight:700">Leaving it in the box is an error</text></svg></figure>
+<pre><span class="hl-k">linear</span> <span class="hl-k">struct</span> <span class="hl-t">Conn</span> { id: <span class="hl-t">u64</span> }
+<span class="hl-k">fn</span> <span class="hl-f">open</span>(id: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Conn</span> { <span class="hl-t">Conn</span> { id } }
+<span class="hl-k">fn</span> <span class="hl-f">close</span>(<span class="hl-k">move</span> c: <span class="hl-t">Conn</span>, <span class="hl-k">mut</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) {
+    <span class="hl-k">let</span> <span class="hl-t">Conn</span> { id } = <span class="hl-k">move</span> c
+    log.push(id)
+}
+
+<span class="hl-k">fn</span> <span class="hl-f">work_boxed</span>(<span class="hl-k">mut</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) {
+    <span class="hl-c">// put it in the box
+</span>    <span class="hl-k">let</span> b = std.<span class="hl-t">Box</span>.new(open(<span class="hl-n">7</span>))
+    <span class="hl-c">// at the end, take it out and close it
+</span>    <span class="hl-k">defer</span> {
+        <span class="hl-k">let</span> conn = std.<span class="hl-t">Box</span>.into_inner(<span class="hl-k">move</span> b)
+        close(<span class="hl-k">move</span> conn, <span class="hl-k">mut</span> log)
+    }
+    <span class="hl-c">// read it inside the box
+</span>    log.push(b.<span class="hl-k">view</span>().id + <span class="hl-n">100</span>)
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">still closed when boxed</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = []
+    work_boxed(<span class="hl-k">mut</span> log)
+    <span class="hl-k">assert</span> log[<span class="hl-n">0</span>] == <span class="hl-n">107</span>
+    <span class="hl-k">assert</span> log[<span class="hl-n">1</span>] == <span class="hl-n">7</span>
+}</pre>
+<p>Remove the <code>defer</code> and <code>b</code> is rejected with <code>linear_not_consumed</code>. When I put the box in a field of an ordinary <code>struct</code>, that <code>struct</code> got the same error.</p>
+<div class="scroll"><table style="min-width:0"><thead><tr><th>Operation</th><th>Ordinary</th><th>Linear</th></tr></thead><tbody>
+<tr><td><code>Box.new(move x)</code></td><td><span class="tag ok">Works</span></td><td><span class="tag ok">Works</span></td></tr>
+<tr><td><code>b.view()</code></td><td><span class="tag ok">Works</span></td><td><span class="tag ok">Works</span></td></tr>
+<tr><td><code>into_inner(move b)</code></td><td><span class="tag ok">Works</span></td><td><span class="tag ok">Works</span></td></tr>
+<tr><td><code>b.set(x)</code></td><td><span class="tag ok">Works</span></td><td><span class="tag ng">Error</span></td></tr>
+<tr><td><code>b.take()</code></td><td><span class="tag ok">Works</span></td><td><span class="tag ng">Error</span></td></tr>
+<tr><td><code>b.view_of_mut()</code></td><td><span class="tag ok">Works</span></td><td><span class="tag ng">Error</span></td></tr>
+</tbody></table></div>
+<p>With a linear type, <code>set</code>, <code>take</code> and <code>view_of_mut</code> were rejected with <code>type_argument</code>. If <code>set</code> were allowed, the old value could be thrown away without cleanup. If <code>take</code> were allowed, it would leave an empty box. The box has to be let go of too, but <code>into_inner</code>, the way to do that, stops the program on an empty box. With <code>into_inner</code>, the box is gone and the duty passes on to the value. So a box for a linear type always has a value in it.</p>
+<p class="sub">I ran the code to confirm the errors. The reasons are my own reading of the declarations in the source and of how it behaves.</p>
+<h2>For "there may be none", wrap it in an Option</h2>
+<p>A <code>Box&lt;Photo&gt;</code> is meant to always hold a <code>Photo</code>. Putting <code>.None</code> in one is rejected with <code>type_mismatch</code>. When there may be no value, write <code>Option&lt;std.Box&lt;T&gt;&gt;</code>.</p>
+<pre><span class="hl-k">struct</span> <span class="hl-t">Page</span> { photo: <span class="hl-t">Option</span>&lt;std.<span class="hl-t">Box</span>&lt;<span class="hl-t">Photo</span>&gt;&gt; }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">the photo is optional</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> a = <span class="hl-t">Page</span> { photo: .<span class="hl-t">None</span> }
+    <span class="hl-k">assert</span> a.photo.is_none()
+
+    <span class="hl-c">// when there is one, box it and wrap it
+</span>    <span class="hl-k">let</span> photo = std.<span class="hl-t">Box</span>.new(<span class="hl-t">Photo</span> { pixels: [<span class="hl-n">0</span>; <span class="hl-n">64</span>], id: <span class="hl-n">1</span> })
+    <span class="hl-k">let</span> b = <span class="hl-t">Page</span> { photo: .<span class="hl-t">Some</span>(<span class="hl-k">move</span> photo) }
+    <span class="hl-k">if</span> b.photo <span class="hl-k">is</span> .<span class="hl-t">Some</span>(p) {
+        <span class="hl-k">assert</span> p.<span class="hl-k">view</span>().id == <span class="hl-n">1</span>
+    } <span class="hl-k">else</span> {
+        <span class="hl-k">assert</span> <span class="hl-k">false</span>
+    }
+
+    <span class="hl-k">assert</span> std.mem.size_of&lt;<span class="hl-t">Option</span>&lt;std.<span class="hl-t">Box</span>&lt;<span class="hl-t">Photo</span>&gt;&gt;&gt;() == <span class="hl-n">8</span>
+}</pre>
+<p>You can't call <code>view</code> while it is wrapped; that is rejected with <code>dot_call</code>. So forgetting to check is caught before the program runs. If you used an empty box to mean "none", you would not learn of a forgotten check until the program ran. Even wrapped, the size is still 8 bytes. According to the <a href="https://github.com/anomalyco/blood/blob/v0.0.28/std/mem/box.blood">official source</a>, a value never used as a pointer marks "none".</p>
+<h2>When to use it</h2>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">how much you hold</span><span class="hl-s">"</span> {
+    <span class="hl-k">assert</span> std.mem.size_of&lt;<span class="hl-t">Photo</span>&gt;() == <span class="hl-n">520</span>
+    <span class="hl-k">assert</span> std.mem.size_of&lt;std.<span class="hl-t">Box</span>&lt;<span class="hl-t">Photo</span>&gt;&gt;() == <span class="hl-n">8</span>
+    <span class="hl-k">assert</span> std.mem.size_of&lt;<span class="hl-t">Vec</span>&lt;<span class="hl-t">Photo</span>&gt;&gt;() == <span class="hl-n">24</span>
+}</pre>
+<p>A <code>Photo</code> is 520 bytes, but the box is 8. In return, it needs one heap allocation. I did not measure speed, so "Probably a good fit" below is a guess from how much has to move.</p>
+<div class="scroll"><table style="min-width:0"><thead><tr><th>Situation</th><th>Box</th></tr></thead><tbody>
+<tr><td>You often <code>move</code> a large value or store it in a field</td><td>Probably a good fit</td></tr>
+<tr><td>Put a large linear value on the heap</td><td>Probably a good fit</td></tr>
+<tr><td>Taking apart a long list built from a self-containing <code>enum</code></td><td>The developers recommend <code>Box</code> or <code>Vec</code> (see below the table)</td></tr>
+<tr><td>Made and used up inside one function</td><td>Not needed. An ordinary variable will do (the examples here only show how a box works)</td></tr>
+<tr><td>A function only reads it</td><td>Not needed. That is already a borrow, so nothing is copied</td></tr>
+<tr><td>A value of a few bytes, such as a <code>u64</code></td><td>Not needed. A <code>u64</code> is 8 bytes, the same as the pointer. No less has to move, and you add a heap allocation</td></tr>
+<tr><td>The number of values goes up and down</td><td>Use a <code>Vec</code></td></tr>
+<tr><td>Several owners</td><td>Use <code>std.sync.Shared</code>, and read the value with <code>with</code></td></tr>
+</tbody></table></div>
+<p>A type that contains itself, such as <code>next: Option&lt;Node&gt;</code>, also worked without a Box in between. The <a href="https://github.com/anomalyco/blood/blob/v0.0.28/skills/blood/references/language.md">official guide</a> says wrapping it in <code>Option</code> is not enough. That differs from what I saw: it passed in 0.0.28. Without the <code>Option</code>, <code>next: Node</code> is rejected with <code>unsupported_type</code>. A <code>Node</code> with one <code>u64</code> is 16 bytes, so <code>next</code> takes 8. At that size, the next <code>Node</code> must be kept somewhere else. Taking apart a long list built from a self-containing <code>enum</code> with <code>match move</code> copies the rest each time, which is slow. For that, the <a href="https://github.com/anomalyco/blood/blob/v0.0.28/skills/blood/references/traps.md">official notes</a> say to use <code>Box</code> or <code>Vec</code>.</p>
+<h2>Compared with Rust's Box</h2>
+<style>.cmp td,.cmp th{padding-left:9px;padding-right:9px}.cmp code{white-space:normal;overflow-wrap:anywhere}</style>
+<div class="scroll"><table class="cmp" style="min-width:0"><thead><tr><th></th><th>Blood</th><th>Rust</th></tr></thead><tbody>
+<tr><td>Read the value</td><td><code>b.view().id</code></td><td><code>b.id</code></td></tr>
+<tr><td>Change part of it</td><td>Borrow with <code>view_of_mut</code> and write</td><td><code>b.id = 9</code></td></tr>
+<tr><td>Break the box down, get the value</td><td><code>b.into_inner()</code></td><td><code>*b</code></td></tr>
+<tr><td>Take the value out, refill the box</td><td><code>b.take()</code>, then <code>b.set(x)</code></td><td><code>*b</code>, then <code>*b = x</code></td></tr>
+<tr><td>Read an empty box with <code>view</code> etc.</td><td>Stops <b>when it runs</b></td><td>Rejected <b>at compile time</b></td></tr>
+<tr><td><code>let b = a</code></td><td>A borrow or a move</td><td>Always a move</td></tr>
+<tr><td>Not forgetting to close</td><td>Linear types. Forgetting is an error</td><td><code>Drop</code>. Cleanup is automatic</td></tr>
+<tr><td>A type that contains itself</td><td><code>Option</code> is enough</td><td>Also needs a <code>Box</code> or similar</td></tr>
+</tbody></table></div>
+<p>In both, a box has one owner and is cleaned up, value and all, when it is no longer needed. Wrapping it in <code>Option</code> also kept it at 8 bytes in both (on 64-bit, with a <code>Photo</code> inside).</p>
+<p>The big difference is <b>what happens to the box after you take only the value out</b>. In Rust, the compiler remembers that the value is gone and won't let you use the box until you refill it. In Blood, using a box after <code>into_inner</code> is rejected at compile time too. But after <code>take</code>, whether the box is empty is not checked until the program runs.</p>
+<p>They also differ in how they keep you from forgetting to close something. In Rust, if you write <code>Drop</code> for a type, its cleanup runs automatically. Blood's linear types run nothing for you; forgetting to write the cleanup is an error.</p>
+<p class="sub">The Blood column is what I saw in 0.0.28. Blood is still before 1.0 and its rules keep changing, so how it treats an empty box may change too. I checked the Rust column with rustc 1.99.1 on macOS. In Rust, the same <code>*b</code> takes the value out whether you refill the box or not. You can do that only with a box you own. For a borrowed box, use <code>std::mem::replace</code> or similar. For types that can be copied, such as <code>u64</code>, <code>*b</code> makes a copy and the value stays in the box.</p>
+<p class="sub">To check automatic cleanup, I ran a program that makes and drops a boxed <code>Photo</code> 5 million times. It used about 2.5 MB of memory, the same as with 1,000. I also checked the empty box and <code>into_inner</code> against the <a href="https://github.com/anomalyco/blood/blob/v0.0.28/std/mem/box.blood">official source</a>. I only read in the source that <code>Shared</code> cleans up when the last owner lets go; I did not test it.</p>
+</main></body></html>

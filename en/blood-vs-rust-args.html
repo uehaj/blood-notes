@@ -65,7 +65,7 @@ pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--panel);border:1p
 <body><main>
 <h1>How Blood differs from Rust</h1>
 <h2>The relationship between Rust and Blood</h2>
-<p>Rust and Blood aim at similar things. Neither uses a garbage collector (GC) to clean up memory that is no longer needed; instead, the compiler checks ownership and borrowing in both. They aren't equally strong, though. <a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">The developers write</a> that Blood 0.0.23's ownership check has gaps and can let unsafe programs through.</p>
+<p>Rust and Blood aim at similar things. Neither uses a garbage collector (GC) to clean up memory that is no longer needed; instead, the compiler checks ownership and borrowing in both. They aren't equally strong, though. <a href="https://github.com/anomalyco/blood/blob/v0.0.28/.github/SECURITY.md">The developers write</a> that Blood 0.0.28's ownership check has gaps and can let unsafe programs through.</p>
 <p>This chapter looks at <b class="in">the differences when writing the same thing</b>, one at a time. There's a summary table at the end. Even without knowing Rust, you can read just the Blood column on the right.</p>
 <h2>1. Passing arguments</h2>
 <p>Let's take passing a string held in a variable to a function as the example. There are three ways to pass it. They differ in what the function may do with the string, and whether you can still use your own variable after calling it.</p>
@@ -266,7 +266,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 <span class="hl-k">fn</span> <span class="hl-f">half</span>(p: <span class="hl-t">Percent</span>) -&gt; <span class="hl-t">u8</span> { p / <span class="hl-n">2</span> }
 
 <span class="hl-c">// half(150) is an error before it even runs</span></pre></div></div>
-<p>In Rust, it's common to make a dedicated type and check the value in the function that creates it. For a constant, there's also a way to check it at compile time. In Blood, you can write the condition into the type, and it stops before running where that's knowable. What can be checked before running is limited to things like unsigned integer ranges. For more, see <a href="blood-refinement.html">Refinement types</a>.</p>
+<p>In Rust, it's common to make a dedicated type and check the value in the function that creates it. For a constant, there's also a way to check it at compile time. In Blood, you can write the condition into the type, and it stops before running where that's knowable. What can be checked before running is limited to things like integer ranges. For more, see <a href="blood-refinement.html">Refinement types</a>.</p>
 
 <h2>9. Preventing forgotten cleanup</h2>
 <p>In both languages, memory that is no longer needed is cleaned up automatically. In Blood, adding <code>linear</code> to a type also makes <b class="in">merely forgetting to write cleanup, such as closing, an error</b>. What's checked is whether you let go of the value, not whether whatever you passed it to really closed it.</p>
@@ -370,7 +370,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 
 <h2>Which to choose</h2>
 <p>For real work, it's Rust for now. There's a stable release, and both libraries and docs are in place. Blood is at a stage before an official release, and its syntax can change. Blood suits someone who wants to try a design with fewer markers to write, where what you touch and failures show up in the type.</p>
-<p>I confirmed the code shown here with Rust 1.99.1 and Blood 0.0.23. Concurrency is compared a bit in <a href="blood-concurrency.html">Concurrency and channels</a>. I haven't compared macros, fine differences in traits, or speed.</p>
+<p>I confirmed the code shown here with Rust 1.99.1 and Blood 0.0.23, and checked the main Blood examples with 0.0.28 too. Concurrency is compared a bit in <a href="blood-concurrency.html">Concurrency and channels</a>. I haven't compared macros, fine differences in traits, or speed.</p>
 </main>
 <script>
 document.getElementById('cells').innerHTML=Array.from('hello world').map(function(c,i){return '<rect'+(i<5?' class="in"':'')+' x="'+(34+i*30)+'" y="44" width="30" height="36"/><text class="ch" text-anchor="middle" x="'+(49+i*30)+'" y="67">'+c+'</text>'}).join('');

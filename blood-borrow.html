@@ -49,7 +49,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
 <body><main>
 <h1>借りる、あげる：持ち主と期限</h1>
-<p class="sub">Blood 0.0.23 で試しました。</p>
+<p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
 <h2>やりたいこと</h2>
 <p>一覧から1つ取り出して見ながら、その一覧に新しい値を足そうとします。すると、エラーになることがあります。理由と直し方が分かるようにします。</p>
@@ -86,14 +86,14 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </span>v.push(<span class="hl-s">"</span><span class="hl-s">c</span><span class="hl-s">"</span>)           <span class="hl-c">// エラー
 </span><span class="hl-k">assert</span> w == <span class="hl-s">"</span><span class="hl-s">a</span><span class="hl-s">"</span>       <span class="hl-c">// まだ w を使う</span></pre>
 <pre class="err">live_view: cannot mutate or move `v` while view `w` borrows it</pre>
-<p class="gap"><code>push</code> で場所が足りなくなると、中身は別の場所へ引っ越します。すると <code>w</code> は、もう何もない場所を指してしまいます。この例は、動かす前に防げました。ただし、Blood 0.0.23 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">開発元が書いています</a>。</p>
+<p class="gap"><code>push</code> で場所が足りなくなると、中身は別の場所へ引っ越します。すると <code>w</code> は、もう何もない場所を指してしまいます。この例は、動かす前に防げました。ただし、Blood 0.0.28 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.28/.github/SECURITY.md">開発元が書いています</a>。</p>
 <aside class="col"><h3>コラム：なぜ、所有権や借用が要るのか</h3>
 <p>ここでは、所有権や借用が役に立つ場面を2つ見てみます。</p>
 <p>1つ目は、<b>共有可変状態</b>（shared mutable state）による事故です。1つの値を何か所からも使えて（共有）、しかも書き換えられる（可変）状態を指します。</p>
 <figure class="fig" data-fig="shared-mut" style="margin:1.2rem 0"><svg viewBox="0 0 340 134" role="img" aria-label="読む借用は、いくつあってもよい。書き換えるには、ほかの借用がないことが必要" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="152" y="14" style="fill:var(--sub);font-size:12px;text-anchor:middle">ほかに借用なし</text><text x="272" y="14" style="fill:var(--sub);font-size:12px;text-anchor:middle">読む借用が残っている</text><text x="4" y="53" style="fill:var(--ink);font-size:12.5px;text-anchor:start;font-weight:700">読む</text><g class="b"><rect x="98" y="24" width="108" height="48" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="152.0" y="52.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">OK</text></g><g class="b"><rect x="212" y="24" width="124" height="48" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="274.0" y="52.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">OK</text></g><text x="4" y="111" style="fill:var(--ink);font-size:12.5px;text-anchor:start;font-weight:700">書き換える</text><g class="b"><rect x="98" y="82" width="108" height="48" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="152.0" y="110.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">OK</text></g><g class="b"><rect x="212" y="82" width="124" height="48" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="274.0" y="110.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">エラー</text></g></svg></figure>
 <p>上の <code>push</code> の例では、書き換えたせいで、借りた先が無効になるおそれがあります。並行処理では、同期せずに同じ値を書き換えると、結果が壊れることもあります。そこで、読むだけなら何か所からでも、書き換えるなら同じ場所にほかの借用がないときだけ、と決めます。共有して書き換えたいときは、たとえば <code>Shared</code> で共有し、<code>Mutex</code> で同時に1つの処理だけが触れるようにします。</p>
 <p>2つ目は、<b>メモリの解放</b>にまつわる事故です。ふつうの値は、持ち主を1つに決めることで、二重の解放を防ぎやすくします。コンパイラは、借りた値をいつまで使うかも調べ、使用中に借りた先がなくならないかを確かめます。下の「借りたまま返す」で、関数の中で作った値を借りたまま返せないのは、このためです。</p>
-<p>Java や TypeScript で、ふつう、メモリの解放のためにこうした規則を意識せずに済むのは、<b>ガベージコレクション</b>（GC）があるからです。ヒープに置いたオブジェクトのうち、どこからもたどれなくなったもののメモリを、実行中に自動で回収します。<a href="https://github.com/anomalyco/blood/blob/v0.0.23/README.md">Blood には GC がありません</a>。持ち主がメモリを解放し、所有権や借用の規則はコンパイル時に調べます。</p>
+<p>Java や TypeScript で、ふつう、メモリの解放のためにこうした規則を意識せずに済むのは、<b>ガベージコレクション</b>（GC）があるからです。ヒープに置いたオブジェクトのうち、どこからもたどれなくなったもののメモリを、実行中に自動で回収します。<a href="https://github.com/anomalyco/blood/blob/v0.0.28/README.md">Blood には GC がありません</a>。持ち主がメモリを解放し、所有権や借用の規則はコンパイル時に調べます。</p>
 <p>ただし、GC があっても、共有した値を書き換えることによる問題は残ります。たとえば Java の <code>ArrayList</code> を拡張 for 文でたどりながら、リストに直接要素を足すと、<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html">実行時に例外</a>が出ることがあります。</p>
 </aside>
 <h2>期限は、最後に使った所まで</h2>

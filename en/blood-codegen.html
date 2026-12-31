@@ -46,7 +46,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>Compile-time code generation: @derive and @deriver</h1>
-<p class="sub">Checked with Blood 0.0.23.</p>
+<p class="sub">Checked with Blood 0.0.23, and the main examples also with 0.0.28.</p>
 
 <h2>What I wanted to do</h2>
 <p>The standard library already knows how to write values out as JSON. For the point type in this chapter, for example, you only write <code>@derive(std.Json)</code> before it. Every type has different fields, but <b>the compiler makes code that fits that type</b>, so you do not write it yourself. This chapter first looks at what code gets made. Then it uses the same mechanism to make something the standard library does not have.</p>

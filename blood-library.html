@@ -47,7 +47,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </style></head>
 <body><main>
 <h1>ライブラリの早見表</h1>
-<p class="sub">Blood 0.0.23 の付属資料をもとにしています。</p>
+<p class="sub">Blood 0.0.28 の付属資料をもとにしています。</p>
 
 <p>足し方と、許可のしくみは「<a href="blood-packages.html">外部パッケージ</a>」にあります。</p>
 <h2>やりたいこと</h2>
@@ -78,7 +78,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h2>公式パッケージ</h2>
 <div class="scroll"><table><thead><tr><th>分野</th><th>主なもの</th></tr></thead><tbody>
 <tr><td>データの形式</td><td><code>csv</code>、<code>toml</code>、<code>yaml</code>*、<code>xml</code>、<code>md</code>（Markdown）、<code>pdf</code>、<code>proto</code>、<code>parquet</code>*</td></tr>
-<tr><td>圧縮、書庫</td><td><code>zip</code>、<code>tar</code>、<code>brotli</code>（展開だけ）、<code>xz</code>*</td></tr>
+<tr><td>圧縮、書庫</td><td><code>zip</code>、<code>tar</code>、<code>brotli</code>、<code>xz</code>*</td></tr>
 <tr><td>データベース</td><td><code>sql</code>、<code>bsqlite</code>（SQLite のファイル）、<code>pg</code>（PostgreSQL）、<code>redis</code>*、<code>kv</code></td></tr>
 <tr><td>通信</td><td><code>http</code>、<code>http.tls</code>、<code>grpc</code>、<code>jsonrpc</code>*、<code>mcp</code>*</td></tr>
 <tr><td>文章と検索</td><td><code>regex</code>（正規表現）、<code>diff</code>、<code>fuzzy</code>、<code>tree_sitter</code></td></tr>
@@ -98,5 +98,5 @@ $ blood pkg add github:owner/repo@v1.0.0    # GitHub にあるもの</pre>
 <p>通信やファイルを使うパッケージには、<code>caps</code> で許す範囲を書きます（「<a href="blood-effects.html">型付きエフェクト</a>」）。</p>
 
 <h2>確かめていないこと</h2>
-<p>このノートで実際に使ったパッケージは、<code>ui</code>、<code>verify</code>、<code>mermaid</code>、<code>csv</code> だけです。ほかは資料の説明を写したもので、出来や速さは分かりません。</p>
+<p>一覧には、このノートで使っていないパッケージもあります。説明は資料をもとにしたもので、出来や速さは比べていません。</p>
 </main></body></html>

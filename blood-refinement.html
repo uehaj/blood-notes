@@ -45,7 +45,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </head>
 <body><main>
 <h1>refinement 型でできること</h1>
-<p class="sub">Blood 0.0.23 で動かした結果と、公式資料をもとにしたまとめです。</p>
+<p class="sub">Blood 0.0.23 と 0.0.28 で動かした結果と、公式資料をもとにしたまとめです。</p>
 
 <h2>やりたいこと</h2>
 <p>値引き後の値段を計算します。割引率は0〜100%のはずですが、ただの整数で受け取ると、150 も渡せてしまいます。</p>
@@ -63,7 +63,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 
 <h2>検査される時期は2つに分かれる</h2>
 <div class="two">
-<div class="card ok"><h3>実行前に証明される</h3><p>符号なし整数の、ひと続きの範囲で、コンパイラが証明できたもの。変換を書かずに渡せます。</p><pre><span class="hl-k">if</span> n &lt;= <span class="hl-n">100</span> {
+<div class="card ok"><h3>実行前に証明される</h3><p>整数の、ひと続きの範囲で、コンパイラが証明できたもの。変換を書かずに渡せます。0.0.28 では、符号付き整数も証明できます。</p><pre><span class="hl-k">if</span> n &lt;= <span class="hl-n">100</span> {
     discount(<span class="hl-n">1000</span>, n)
 }</pre></div>
 <div class="card run"><h3>実行時に検査される</h3><p>それ以外の条件と、証明できなかった範囲。検査を通して、型の値を作ります。<code>const</code> の中なら、この検査もコンパイル中に動きます。</p><pre><span class="hl-t">Percent</span>(n)          <span class="hl-c">// 違反なら停止
@@ -76,13 +76,13 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <thead><tr><th>元の型</th><th>条件の例</th><th>変数の値の検査</th></tr></thead>
 <tbody>
 <tr><td>符号なし整数</td><td><code>self &lt;= 100</code></td><td><span class="tag ok">実行前</span></td></tr>
-<tr><td>符号付き整数</td><td><code>self &gt;= -50 &amp;&amp; self &lt;= 60</code></td><td><span class="tag run">実行時</span></td></tr>
+<tr><td>符号付き整数</td><td><code>self &gt;= -50 &amp;&amp; self &lt;= 60</code></td><td><span class="tag ok">実行前</span>（0.0.23 では実行時）</td></tr>
 <tr><td>小数</td><td><code>self &gt;= 0.0 &amp;&amp; self &lt;= 1.0</code></td><td><span class="tag run">実行時</span></td></tr>
 <tr><td>範囲でない条件</td><td><code>self % 2 == 0</code></td><td><span class="tag run">実行時</span></td></tr>
 <tr><td>穴のある範囲</td><td><code>self &lt; 10 || self &gt; 20</code></td><td><span class="tag run">実行時</span></td></tr>
 <tr><td>文字列</td><td><code>is_ja(self)</code></td><td><span class="tag run">実行時</span></td></tr>
 </tbody></table></div>
-<p class="sub" style="margin-top:12px">偶数の型 <code>Even</code> や符号付きの型では、<code>f(4)</code> と数値を直接渡してもエラーです。<code>let e: Even = 4</code> と型を書いた <code>let</code> に入れると通りますが、検査は実行時で、<code>let e: Even = 3</code> は動かしたときに停止します。文字列では <code>.check</code> が未対応です。</p>
+<p class="sub" style="margin-top:12px">偶数の型 <code>Even</code> では、<code>f(4)</code> と数値を直接渡してもエラーです。<code>let e: Even = 4</code> と型を書いた <code>let</code> に入れると通りますが、検査は実行時で、<code>let e: Even = 3</code> は動かしたときに停止します。文字列では <code>.check</code> が未対応です。</p>
 
 <h2>範囲は、計算の後まで追ってくれる</h2>
 <p><code>Percent</code> に渡せるのは、帯が点線（100）の内側に収まるときです。</p>
@@ -134,7 +134,7 @@ greet(to_ja(<span class="hl-s">"</span><span class="hl-s">花子</span><span cla
 </span>greet(to_ja(<span class="hl-s">"</span><span class="hl-s">hello</span><span class="hl-s">"</span>)?)    <span class="hl-c">// 失敗 NotJapanese になる</span></pre>
 <p style="margin-top:14px">検査は実行時です。それでも、<b>検査を忘れるとコンパイルエラーになる</b>ので、<code>greet</code> の中で調べ直す必要はありません。得られたのは「日本語だという証明」ではなく、「検査を通ったという印」です。</p>
 <p>印の確かさは、<code>is_ja</code> の正しさで決まります。今回の範囲（<code>0x3041</code> から <code>0x9FFF</code>）では、「佐々木」が日本語ではないと判定されます。「々」が範囲の外にあるためです。逆に、ハングルの「ㄱ」は範囲に入るので、通ってしまいます。説明のための簡単な判定で、実用には向きません。</p>
-<p>一方、文字を番号（符号なし整数）で1つずつ扱うなら、<code>type JaChar = u32 where self &gt;= 0x3041 &amp;&amp; self &lt;= 0x9FFF</code> と書けて、<code>if</code> で確かめた後はそのまま渡せました。証明が効くかどうかは、条件の意味ではなく、主に<b>ひと続きの整数の範囲かどうか</b>で決まりました。ただし、範囲でも、書き方や計算の経路によって証明できないことがあります。<code>const</code> にすれば、この制限はありません。</p>
+<p>一方、文字を番号（符号なし整数）で1つずつ扱うなら、<code style="white-space:normal">type JaChar = u32 where self &gt;= 0x3041 &amp;&amp; self &lt;= 0x9FFF</code> と書けて、<code>if</code> で確かめた後はそのまま渡せました。証明が効くかどうかは、条件の意味ではなく、主に<b>ひと続きの整数の範囲かどうか</b>で決まりました。ただし、範囲でも、書き方や計算の経路によって証明できないことがあります。<code>const</code> にすれば、この制限はありません。</p>
 </aside>
 
 <h2>使える場所と、できないこと</h2>
@@ -151,7 +151,7 @@ greet(to_ja(<span class="hl-s">"</span><span class="hl-s">花子</span><span cla
 </div>
 
 <h2>向いている使い道</h2>
-<p>割合、月、個数のように、<b>符号なし整数で上限か下限がある値</b>です。標準ライブラリと公式パッケージで見つけた refinement 型も、すべて符号なし整数でした。ただし、<code>self != 0</code> のように、<code>if</code> での証明が効かない書き方のものもあります。</p>
+<p>割合、月、個数のように、<b>整数で上限か下限がある値</b>です。標準ライブラリと公式パッケージで見つけた refinement 型は、0.0.23 ではすべて符号なし整数でした。ただし、<code>self != 0</code> のように、<code>if</code> での証明が効かない書き方のものもあります。</p>
 <pre><span class="hl-k">type</span> std.<span class="hl-t">NonZeroU64</span> = <span class="hl-t">u64</span> <span class="hl-k">where</span> self != <span class="hl-n">0</span>
 <span class="hl-k">type</span> std.time.<span class="hl-t">Month</span> = <span class="hl-t">u8</span>  <span class="hl-k">where</span> self &gt;= <span class="hl-n">1</span> &amp;&amp; self &lt;= <span class="hl-n">12</span>
 <span class="hl-k">type</span> std.time.<span class="hl-t">Hour</span>  = <span class="hl-t">u8</span>  <span class="hl-k">where</span> self &lt; <span class="hl-n">24</span></pre>
@@ -160,7 +160,7 @@ greet(to_ja(<span class="hl-s">"</span><span class="hl-s">花子</span><span cla
 <div class="scroll"><table>
 <thead><tr><th>機能</th><th>条件を付ける相手</th><th>検査の時期</th></tr></thead>
 <tbody>
-<tr><td><code>where</code></td><td>型。同じ条件を何度も使うとき</td><td>証明できた符号なし整数の範囲は実行前、ほかは実行時（<code>const</code> の中ならコンパイル中）</td></tr>
+<tr><td><code>where</code></td><td>型。同じ条件を何度も使うとき</td><td>証明できた整数の範囲は実行前、ほかは実行時（<code>const</code> の中ならコンパイル中）</td></tr>
 <tr><td><code>requires</code> / <code>ensures</code></td><td>関数。引数どうしの関係を書くとき</td><td>基本は実行時</td></tr>
 </tbody></table></div>
 <p class="sub" style="margin-top:12px">Liquid Haskell などは、SMT ソルバーという自動証明の道具で、変数どうしの関係まで証明します。Blood の資料と実行ファイルには、SMT ソルバーを使っている形跡は見つかりませんでした。コンパイラのソースは確認していません。</p>
