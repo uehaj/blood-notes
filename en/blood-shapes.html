@@ -159,7 +159,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
     <span class="hl-t">Box</span>::new(<span class="hl-t">Add</span>(
         <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">2</span>)),
         <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">3</span>)))));</pre>
-<p>The difference is whether you write the <code>Box</code> around each branch. In Blood, both the type and the value show only the shape of the tree.</p></aside>
+<p>The difference is whether you write the <code>Box</code> around each branch. In Blood, both the type and the value show only the shape of the tree. The compiler provides the equivalent of the <code>Box</code> automatically.</p></aside>
 
 <h2 id="match">match identifies the kind and pulls out what's inside</h2>
 <p>Writing <code>.Square(side)</code> means "if it's Square, call the number inside <code>side</code>." The extracted name is usable on the right side of <code>=&gt;</code>.</p>
