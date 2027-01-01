@@ -159,7 +159,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
     <span class="hl-t">Box</span>::new(<span class="hl-t">Add</span>(
         <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">2</span>)),
         <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">3</span>)))));</pre>
-<p>違いは、枝をどう置くかを、型に書くかどうかです。Blood では書かずに済みますが、ヒープを使わないわけではなく、使うことがコードからは見えません。0.0.28 で、式を作って計算するまでが通る <code>@budget</code> の上限を調べると、ヒープの確保は、<code>Add</code> が1つの式で1回、2つの式で2回でした。長いリストのように深く重なる型では、「<a href="blood-box.html">Box</a>」の章の「いつ使うか」も見てください。</p></aside>
+<p>違いは、枝を <code>Box</code> で包むと書くかどうかです。Blood では、型にも値にも、木の形だけを書けば済みます。</p></aside>
 
 <h2 id="match">match は、種類を見分けて中身を取り出す</h2>
 <p><code>.Square(side)</code> と書くと、「Square なら、中の数を <code>side</code> と呼ぶ」という意味になります。取り出した名前は <code>=&gt;</code> の右側で使えます。</p>

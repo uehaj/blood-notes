@@ -696,7 +696,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
     &lt;span class=&quot;hl-t&quot;&gt;Box&lt;/span&gt;::new(&lt;span class=&quot;hl-t&quot;&gt;Add&lt;/span&gt;(
         &lt;span class=&quot;hl-t&quot;&gt;Box&lt;/span&gt;::new(&lt;span class=&quot;hl-t&quot;&gt;Num&lt;/span&gt;(&lt;span class=&quot;hl-n&quot;&gt;2&lt;/span&gt;)),
         &lt;span class=&quot;hl-t&quot;&gt;Box&lt;/span&gt;::new(&lt;span class=&quot;hl-t&quot;&gt;Num&lt;/span&gt;(&lt;span class=&quot;hl-n&quot;&gt;3&lt;/span&gt;)))));&lt;/pre&gt;
-&lt;p&gt;違いは、枝をどう置くかを、型に書くかどうかです。Blood では書かずに済みますが、ヒープを使わないわけではなく、使うことがコードからは見えません。0.0.28 で、式を作って計算するまでが通る &lt;code&gt;@budget&lt;/code&gt; の上限を調べると、ヒープの確保は、&lt;code&gt;Add&lt;/code&gt; が1つの式で1回、2つの式で2回でした。長いリストのように深く重なる型では、「&lt;a href=&quot;blood-box.html&quot;&gt;Box&lt;/a&gt;」の章の「いつ使うか」も見てください。&lt;/p&gt;&lt;/aside&gt;
+&lt;p&gt;違いは、枝を &lt;code&gt;Box&lt;/code&gt; で包むと書くかどうかです。Blood では、型にも値にも、木の形だけを書けば済みます。&lt;/p&gt;&lt;/aside&gt;
 
 &lt;h2 id=&quot;match&quot;&gt;match は、種類を見分けて中身を取り出す&lt;/h2&gt;
 &lt;p&gt;&lt;code&gt;.Square(side)&lt;/code&gt; と書くと、「Square なら、中の数を &lt;code&gt;side&lt;/code&gt; と呼ぶ」という意味になります。取り出した名前は &lt;code&gt;=&amp;gt;&lt;/code&gt; の右側で使えます。&lt;/p&gt;

@@ -697,7 +697,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
     &lt;span class=&quot;hl-t&quot;&gt;Box&lt;/span&gt;::new(&lt;span class=&quot;hl-t&quot;&gt;Add&lt;/span&gt;(
         &lt;span class=&quot;hl-t&quot;&gt;Box&lt;/span&gt;::new(&lt;span class=&quot;hl-t&quot;&gt;Num&lt;/span&gt;(&lt;span class=&quot;hl-n&quot;&gt;2&lt;/span&gt;)),
         &lt;span class=&quot;hl-t&quot;&gt;Box&lt;/span&gt;::new(&lt;span class=&quot;hl-t&quot;&gt;Num&lt;/span&gt;(&lt;span class=&quot;hl-n&quot;&gt;3&lt;/span&gt;)))));&lt;/pre&gt;
-&lt;p&gt;The difference is whether the type says how the branches are stored. In Blood you don&#x27;t have to write it, but the heap is still used, and the code doesn&#x27;t show that. On 0.0.28, I looked for the smallest &lt;code&gt;@budget&lt;/code&gt; limit that let building and evaluating an expression pass: one heap allocation with one &lt;code&gt;Add&lt;/code&gt;, and two with two. For types that nest deeply, such as long lists, see also &quot;When to use it&quot; in the &lt;a href=&quot;blood-box.html&quot;&gt;Box&lt;/a&gt; chapter.&lt;/p&gt;&lt;/aside&gt;
+&lt;p&gt;The difference is whether you write the &lt;code&gt;Box&lt;/code&gt; around each branch. In Blood, both the type and the value show only the shape of the tree.&lt;/p&gt;&lt;/aside&gt;
 
 &lt;h2 id=&quot;match&quot;&gt;match identifies the kind and pulls out what&#x27;s inside&lt;/h2&gt;
 &lt;p&gt;Writing &lt;code&gt;.Square(side)&lt;/code&gt; means &quot;if it&#x27;s Square, call the number inside &lt;code&gt;side&lt;/code&gt;.&quot; The extracted name is usable on the right side of &lt;code&gt;=&amp;gt;&lt;/code&gt;.&lt;/p&gt;

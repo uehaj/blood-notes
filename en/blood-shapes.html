@@ -159,7 +159,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
     <span class="hl-t">Box</span>::new(<span class="hl-t">Add</span>(
         <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">2</span>)),
         <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">3</span>)))));</pre>
-<p>The difference is whether the type says how the branches are stored. In Blood you don't have to write it, but the heap is still used, and the code doesn't show that. On 0.0.28, I looked for the smallest <code>@budget</code> limit that let building and evaluating an expression pass: one heap allocation with one <code>Add</code>, and two with two. For types that nest deeply, such as long lists, see also "When to use it" in the <a href="blood-box.html">Box</a> chapter.</p></aside>
+<p>The difference is whether you write the <code>Box</code> around each branch. In Blood, both the type and the value show only the shape of the tree.</p></aside>
 
 <h2 id="match">match identifies the kind and pulls out what's inside</h2>
 <p>Writing <code>.Square(side)</code> means "if it's Square, call the number inside <code>side</code>." The extracted name is usable on the right side of <code>=&gt;</code>.</p>
