@@ -192,7 +192,7 @@
       "id": "args",
       "group": "Coming from other languages",
       "label": "How Blood differs from Rust",
-      "desc": "Compare 11 situations — arguments, strings, errors, and more — in both languages' code",
+      "desc": "Compare 12 situations — arguments, strings, errors, and more — in both languages' code",
       "file": "../en/blood-vs-rust-args.html",
       "about": "We write the same thing in Rust and in Blood and compare the two side by side. This chapter is for learning ahead of time the places someone who knows Rust is likely to misread."
     },

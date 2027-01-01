@@ -130,6 +130,14 @@ svg text{font-family:"SF Mono",Menlo,"Hiragino Sans",monospace;font-weight:700;t
 NEW = ' <span class="new">NEW</span>'  # bundle.json の章に "new": true を書くと付く。古くなったら消す
 
 
+STAR = {"shapes", "borrow", "box", "testing", "statechart", "args"}  # おすすめの章の id。見た目は Rattle ノートと同じ
+STAR_CSS = ".rec{display:inline-block;margin-left:.45rem;padding:.1rem .5rem;border-radius:999px;background:#ffe08a;color:#5c3900;font-size:.68rem;font-weight:700;font-style:normal;line-height:1.5;white-space:nowrap;vertical-align:.12em}"
+
+
+def star(pid, lang):
+    return f'<em class="rec">{"Recommended" if lang == "en" else "おすすめ"}</em>' if pid in STAR else ""
+
+
 def parts(pages):
     """部の名前 → (番号か記号, 短い名前, 色相)。目次とサイドバーで同じものを使う。"""
     out = {}
@@ -145,7 +153,7 @@ def home(title, sub, pages, note, lang="ja"):
     intro, lead, routes, repo = (en.INTRO, en.LEAD, en.ROUTES, en.REPO) if lang == "en" else (INTRO, LEAD, ROUTES, "GitHub で原稿とコードを見る")
     href = {p["id"]: pathlib.Path(p["file"]).name for p in pages}
     name = {p["id"]: p["label"] for p in pages}
-    out = [CSS, share(title, "", lang, mini=True), f'<div class="top"><h1>{DROP}{e(title)}</h1><p>{e(sub)}{" " if lang == "en" else ""}<a href="https://github.com/uehaj/blood-notes">{repo}</a></p></div>', intro, note, '<div class="go">']
+    out = [CSS, f"<style>{STAR_CSS}</style>", share(title, "", lang, mini=True), f'<div class="top"><h1>{DROP}{e(title)}</h1><p>{e(sub)}{" " if lang == "en" else ""}<a href="https://github.com/uehaj/blood-notes">{repo}</a></p></div>', intro, note, '<div class="go">']
     for who, ids in routes:
         steps = "".join(f'<li><a href="{href[i]}">{e(name[i])}</a></li>' for i in ids)
         out.append(f"<section><h2>{e(who)}</h2><ol>{steps}</ol></section>")
@@ -156,6 +164,6 @@ def home(title, sub, pages, note, lang="ja"):
         for p in ps:
             art = ART.get(p["id"])
             pic = f'<span class="pic"><svg viewBox="0 0 128 64" aria-hidden="true">{art}</svg></span>' if art else f'<span class="pic no">{e(p["label"][0])}</span>'
-            out.append(f'<a class="tile" href="{href[p["id"]]}">{pic}<b>{e(p["label"])}{NEW if p.get("new") else ""}</b><small>{e(p["desc"])}</small></a>')
+            out.append(f'<a class="tile" href="{href[p["id"]]}">{pic}<b>{e(p["label"])}{star(p["id"], lang)}{NEW if p.get("new") else ""}</b><small>{e(p["desc"])}</small></a>')
         out.append("</div></section>")
     return "".join(out)

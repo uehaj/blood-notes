@@ -5,7 +5,7 @@ import html, json, pathlib, re, subprocess, sys
 
 from deco import DROP, HOME, ICON, PAGE
 from en import UI
-from home import home, parts
+from home import STAR_CSS, home, parts, star
 from share import SITES, URL, card, ogp, share, small
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -132,9 +132,10 @@ for p in pages:
     pid = p["id"]
     n, name, hue = PARTS[p["group"]]
     link = f'<a href="#{pid}" data-pid="{pid}">{html.escape(p["label"])}</a>'
+    badged = link.replace("</a>", star(pid, LANG) + "</a>")
     cls = "sub" if pid in ALWAYS else "sub fold"
     kids = "".join(f'<a class="{cls}" href="#{pid}/{h}" data-pid="{pid}" data-sec="{h}">{x}</a>' for h, x in subs[pid])
-    rep(link, (f'<b style="--h:{hue}"><i>{n}</i>{name}</b>' if p["group"] != group else "") + (link.replace("<a ", '<a class="new" ', 1) if p.get("new") else link) + kids)
+    rep(link, (f'<b style="--h:{hue}"><i>{n}</i>{name}</b>' if p["group"] != group else "") + (badged.replace("<a ", '<a class="new" ', 1) if p.get("new") else badged) + kids)
     group = p["group"]
     if pid in ALWAYS:
         o = re.search(rf'<option value="{pid}"[^>]*>[^<]*</option>', t)[0]
@@ -189,7 +190,8 @@ t = t.replace('title="目次"', f'title="{ui("目次")}"').replace('>目次<', f
 TAGS = ICON + "\n" + ogp(mani["title"], f"{mani['subtitle']} {len(pages)} chapters, from a tutorial to quick references." if EN else f"プログラミング言語 {mani['subtitle']}チュートリアルから早見表まで、全{len(pages)}章。", LANG)
 t = t.replace("<title>", TAGS + "\n<title>", 1)
 i = t.index("</style>")
-t = t[:i] + """header .quick b { display:none; }
+t = t[:i] + STAR_CSS + """
+header .quick b { display:none; }
 .quick a.new::after { content:"NEW"; margin-left:.45rem; padding:.08rem .4rem; border-radius:999px; background:#b5152f; color:#fff; font-size:.62rem; font-weight:700; vertical-align:.1em; }
 .quick a.new.on::after { background:#fff; color:#b5152f; }
 #q { width:100%; margin:.3rem 0 .4rem; padding:.45rem .6rem; font-size:16px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:6px; }
