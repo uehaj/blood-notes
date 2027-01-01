@@ -63,12 +63,12 @@ HIT = """<script>(function(){
   try { ref = (/^(SITES|other)$/.exec(sessionStorage.getItem('blood-notes-ref')) || [''])[0]; sessionStorage.removeItem('blood-notes-ref'); } catch (e) {}  // 入り口（share.py の REF）が控えた名前
   window.hit = function(id, title){
     try { if (off || localStorage.getItem('nocount')) return; } catch (e) { return; }
-    var q = {p: '/LANG/' + id, t: title, r: ref, rnd: Math.random().toString(36).slice(2, 7)};
+    var q = {p: 'PATH' + id + '.html', t: title, r: ref, rnd: Math.random().toString(36).slice(2, 7)};
     ref = '';
     navigator.sendBeacon('https://uehaj.goatcounter.com/count?' + new URLSearchParams(q));
   };
 })()</script>
-""".replace("LANG", LANG).replace("SITES", SITES)
+""".replace("PATH", "/blood-notes/" + ("en/" if EN else "") + "s/").replace("SITES", SITES)  # GoatCounter の画面から開けるように、実在する共有用ページ（s/）のアドレスで数える
 
 subs = {}
 ids = {}  # 章ごとの、節とコラムの id
