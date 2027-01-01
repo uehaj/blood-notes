@@ -68,9 +68,10 @@ def ogp(title, text, lang="ja", site="", url=""):
 
 
 def card(title, text, pid, lang, site):
-    """共有専用の小さなページ。# はサーバーに届かないので、章ごとのカードはここで出す。人は本来の章へ移る。"""
+    """共有専用の小さなページ。# はサーバーに届かないので、章ごとのカードはここで出す。人は本来の章へ移る。
+    s/box.html#vs-rust のように節を付けると、その節へ移る（#box/vs-rust と書いてもよい）。"""
     to = "../index.html" + (f"#{pid}" if pid else "")
-    return small(title, ogp(title, text, lang, site, card_url(pid, lang)), lang, to, f'location.replace("{to}")')
+    return small(title, ogp(title, text, lang, site, card_url(pid, lang)), lang, to, 'var h=location.hash.slice(1);location.replace("../index.html"+(h?"#"+(h.indexOf("/")<0?"PID"+h:h):"TO"))'.replace("PID", f"{pid}/" if pid else "").replace("TO", f"#{pid}" if pid else ""))
 
 
 # 入り口はすぐ本体へ移るので、どこから来たかを控えて渡す（build.py の HIT が使う）。社内のサイト名などを残さないように、知られたサービスの名前か other だけにする

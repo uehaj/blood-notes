@@ -16,5 +16,5 @@
 <meta property="og:image:alt" content="A red drop and the title &quot;Blood Notes&quot;">
 <script>try{var u=document.referrer&&new URL(document.referrer);if(u&&u.origin!==location.origin&&!localStorage.getItem('nocount')){
 var m=/(^|\.)(t\.co|x\.com|twitter\.com|bsky\.app|facebook\.com|line\.me|hatena\.ne\.jp|google\.com|google\.co\.jp|bing\.com|duckduckgo\.com|yahoo\.com|yahoo\.co\.jp|github\.com|zenn\.dev|qiita\.com|reddit\.com|news\.ycombinator\.com)$/.exec(u.hostname);sessionStorage.setItem('blood-notes-ref',m?m[2]:'other')}}catch(e){}
-location.replace("../index.html#codegen")</script>
+var h=location.hash.slice(1);location.replace("../index.html"+(h?"#"+(h.indexOf("/")<0?"codegen/"+h:h):"#codegen"))</script>
 </head><body><p><a href="../index.html#codegen">Compile-time code generation: @derive and @deriver</a></p></body></html>
