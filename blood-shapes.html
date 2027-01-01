@@ -133,15 +133,33 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
     <span class="hl-k">assert</span> calc(e) == <span class="hl-n">6</span>
 }</pre></aside>
 
-<aside class="col"><h3>コラム：自分自身を入れた Expr は、ヒープを使う</h3>
-<p>Rust で同じ <code>Add(Expr, Expr)</code> を書くと、<code>E0072</code>（大きさが無限になる）というエラーになり、<code>Box&lt;Expr&gt;</code> と書くよう勧められます。Blood では、そのままで通ります。</p>
-<figure class="fig" data-fig="enum-rec" style="margin:1.2rem 0"><svg viewBox="0 0 340 226" role="img" aria-label="測った結果からの推定。別の enum は、そのまま中に入る。自分自身を入れると、ヒープに置いて矢印でつなぐ。1 + (2 + 3) では、Add の数と同じ2か所" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="4" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:start;font-weight:700">別の enum を入れる：そのまま中に（推定）</text><g class="b"><rect x="4" y="22" width="90" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="49.0" y="43.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">種類 X</text></g><g class="b"><rect x="94" y="22" width="120" height="34" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="154.0" y="43.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Small .A(3)</text></g><text x="4" y="84" style="fill:var(--ink);font-size:12.5px;text-anchor:start;font-weight:700">自分自身を入れる：ヒープに置いて指す（推定）</text><rect x="176" y="94" width="162" height="130" rx="10" style="fill:none;stroke:var(--line);stroke-dasharray:4 3"/><text x="186" y="110" style="fill:var(--sub);font-size:11.5px;text-anchor:start">ヒープ</text><g class="b"><rect x="4" y="118" width="84" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="46.0" y="139.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">種類 Add</text></g><g class="b"><rect x="88" y="118" width="40" height="34" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="108.0" y="139.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">●</text></g><path d="M132 135L182 135" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M182 135L175 131L175 139Z" style="fill:var(--sub)"/><g class="b"><rect x="186" y="118" width="70" height="34" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="221.0" y="139.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Num(1)</text></g><g class="b"><rect x="256" y="118" width="72" height="34" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="292.0" y="139.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Add ●</text></g><path d="M292 156L292 176" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M292 176L288 169L296 169Z" style="fill:var(--sub)"/><g class="b"><rect x="186" y="180" width="70" height="34" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="221.0" y="201.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Num(2)</text></g><g class="b"><rect x="256" y="180" width="72" height="34" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="292.0" y="201.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Num(3)</text></g></svg></figure>
-<p><b>enum の中に enum を入れても、いつもポインタになるわけではなさそうです。</b>0.0.28 で大きさと、ヒープ確保の回数（<code>@budget</code> の上限を変え、計算まで含めて通る最小の回数）を測ると、次のようになりました。図の置き方は、この結果から推し量ったものです。</p>
-<ul>
-<li><b>自分に戻ってこない、別の enum を入れる：</b>そのまま中に入るようです。16バイトの <code>Small</code> を入れた enum は24バイトで、ヒープは使いませんでした。</li>
-<li><b>自分自身を入れる：</b><code>Expr</code> の値そのものは16バイトです（ヒープに置いた分は含みません）。<code>Num</code> だけならヒープは使わず、<code>Add</code> が1つの式では1回、2つの式では2回、ヒープを確保しました。</li>
-</ul>
-<p>便利ですが、ヒープを使うことは、コードからは見えません。長いリストのように深く重なる型では、「<a href="blood-box.html">Box</a>」の章の「いつ使うか」も見てください。</p></aside>
+<aside class="col" id="syntax-tree"><h3>コラム：構文木のような形を、ADT ですなおに書ける</h3>
+<p>上の <code>Expr</code> は、小さな<b>構文木</b>（抽象構文木、AST）を表す型です。「式は、数か、2つの式の足し算」という決まりを、そのまま型にしています。「1 + (2 + 3)」は、次の木になります。</p>
+<figure class="fig" data-fig="enum-rec" style="margin:1.2rem 0"><svg viewBox="0 0 340 190" role="img" aria-label="1 + (2 + 3) の木。根は Add で、左の枝は Num(1)、右の枝はもう1つの Add。その下に Num(2) と Num(3)" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="170" y="16" style="fill:var(--ink);font-size:14px;text-anchor:middle;font-weight:700">1 + (2 + 3)</text><g class="b"><rect x="112" y="28" width="76" height="32" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="150.0" y="48.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Add</text></g><path d="M138 61L90 89M162 61L210 89M204 123L162 151M228 123L270 151" style="fill:none;stroke:var(--sub);stroke-width:1.5"/><g class="b"><rect x="46" y="90" width="76" height="32" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="84.0" y="110.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Num(1)</text></g><g class="b"><rect x="178" y="90" width="76" height="32" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="216.0" y="110.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Add</text></g><g class="b"><rect x="118" y="152" width="76" height="32" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="156.0" y="172.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Num(2)</text></g><g class="b"><rect x="238" y="152" width="76" height="32" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="276.0" y="172.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Num(3)</text></g></svg></figure>
+<p>Blood では、木の形と同じ順で値を書けます。<code>calc</code> も、<code>Num</code> なら数を返し、<code>Add</code> なら左右を計算して足す、という木のたどり方そのものです。</p>
+<pre><span class="hl-k">enum</span> <span class="hl-t">Expr</span> {
+    <span class="hl-t">Num</span>(<span class="hl-t">u64</span>),
+    <span class="hl-t">Add</span>(<span class="hl-t">Expr</span>, <span class="hl-t">Expr</span>),
+}
+
+<span class="hl-k">let</span> e: <span class="hl-t">Expr</span> = .<span class="hl-t">Add</span>(
+    .<span class="hl-t">Num</span>(<span class="hl-n">1</span>),
+    .<span class="hl-t">Add</span>(
+        .<span class="hl-t">Num</span>(<span class="hl-n">2</span>),
+        .<span class="hl-t">Num</span>(<span class="hl-n">3</span>)))</pre>
+<p>Rust でも同じ木を作れますが、<code>Add(Expr, Expr)</code> のままでは大きさが決まらず、<code>E0072</code> というエラーになります。よくある書き方は、枝を <code>Box</code> で包む形です。</p>
+<pre><span class="hl-k">enum</span> <span class="hl-t">Expr</span> {
+    <span class="hl-t">Num</span>(<span class="hl-t">u64</span>),
+    <span class="hl-t">Add</span>(<span class="hl-t">Box</span>&lt;<span class="hl-t">Expr</span>&gt;, <span class="hl-t">Box</span>&lt;<span class="hl-t">Expr</span>&gt;),
+}
+<span class="hl-k">use</span> <span class="hl-t">Expr</span>::{<span class="hl-t">Add</span>, <span class="hl-t">Num</span>};
+
+<span class="hl-k">let</span> e = <span class="hl-t">Add</span>(
+    <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">1</span>)),
+    <span class="hl-t">Box</span>::new(<span class="hl-t">Add</span>(
+        <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">2</span>)),
+        <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">3</span>)))));</pre>
+<p>違いは、枝をどう置くかを、型に書くかどうかです。Blood では書かずに済みますが、ヒープを使わないわけではなく、使うことがコードからは見えません。0.0.28 で、式を作って計算するまでが通る <code>@budget</code> の上限を調べると、ヒープの確保は、<code>Add</code> が1つの式で1回、2つの式で2回でした。長いリストのように深く重なる型では、「<a href="blood-box.html">Box</a>」の章の「いつ使うか」も見てください。</p></aside>
 
 <h2>match は、種類を見分けて中身を取り出す</h2>
 <p><code>.Square(side)</code> と書くと、「Square なら、中の数を <code>side</code> と呼ぶ」という意味になります。取り出した名前は <code>=&gt;</code> の右側で使えます。</p>

@@ -310,15 +310,12 @@ def derive():
 
 
 def enum_rec():
-    return fig(226, ("測った結果からの推定。別の enum は、そのまま中に入る。自分自身を入れると、ヒープに置いて矢印でつなぐ。1 + (2 + 3) では、Add の数と同じ2か所", "My guess from measurements. Another enum sits directly inside. An enum inside itself goes on the heap and is linked by an arrow; 1 + (2 + 3) uses two places, one for each Add"),
-               text(4, 14, ("別の enum を入れる：そのまま中に（推定）", "Another enum: directly inside (my guess)"), 12.5, "ink", "start", bold=True),
-               box(4, 22, 90, 34, ("種類 X", "kind X"), size=12), box(94, 22, 120, 34, "Small .A(3)", "ok", mono=True, size=12),
-               text(4, 84, ("自分自身を入れる：ヒープに置いて指す（推定）", "Itself: on the heap, pointed to (my guess)"), 12.5, "ink", "start", bold=True),
-               f'<rect x="176" y="94" width="162" height="130" rx="10" style="fill:none;stroke:var(--line);stroke-dasharray:4 3"/>',
-               text(186, 110, ("ヒープ", "heap"), 11.5, "sub", "start"),
-               box(4, 118, 84, 34, ("種類 Add", "kind Add"), size=12), box(88, 118, 40, 34, "●", "run", size=12), arrow([(132, 135), (182, 135)]),
-               box(186, 118, 70, 34, ".Num(1)", "run", mono=True, size=12), box(256, 118, 72, 34, ".Add ●", "run", mono=True, size=12), arrow([(292, 156), (292, 176)]),
-               box(186, 180, 70, 34, ".Num(2)", "run", mono=True, size=12), box(256, 180, 72, 34, ".Num(3)", "run", mono=True, size=12))
+    node = lambda x, y, s, k: box(x, y, 76, 32, s, k, mono=True, size=12)
+    return fig(190, ("1 + (2 + 3) の木。根は Add で、左の枝は Num(1)、右の枝はもう1つの Add。その下に Num(2) と Num(3)", "The tree of 1 + (2 + 3). The root is Add; its left branch is Num(1) and its right branch is another Add, which holds Num(2) and Num(3)"),
+               text(170, 16, "1 + (2 + 3)", 14, "ink", bold=True),
+               node(112, 28, ".Add", "run"), f'<path d="M138 61L90 89M162 61L210 89M204 123L162 151M228 123L270 151" style="fill:none;stroke:var(--sub);stroke-width:1.5"/>',
+               node(46, 90, ".Num(1)", "ok"), node(178, 90, ".Add", "run"),
+               node(118, 152, ".Num(2)", "ok"), node(238, 152, ".Num(3)", "ok"))
 
 
 def derive_two():
