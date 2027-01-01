@@ -15,11 +15,13 @@ python3 -m venv .venv
 .venv/bin/python tools/build.py
 ```
 
-全ページと検索が入った `blood-all.html`（日本語）と `blood-all-en.html`（英語）ができます。ブラウザで開くだけで読めます。サーバーは要りません（「struct・enum・match」と「pkg/ui の解説」の触れる図だけは、公開先から読み込むので通信が要ります）。
+全ページと検索が入った `blood-all.html`（日本語）と `blood-all-en.html`（英語）ができます。ブラウザで開くだけで読めます。サーバーは要りません（「struct・enum・match」「pkg/ui の解説」「モデル検査」の触れる図だけは、公開先から読み込むので通信が要ります）。
 
 ## 公開
 
 同じものが `docs/app.html` と `docs/en/app.html` にもできます。`docs/index.html` と `docs/en/index.html` は、SNS のカード用のタグを持つ小さな入り口で、開くと本体へ移ります（本体は約1.5MB あり、X がカードを出さなかったため）。章ごとの共有用ページは `docs/s/` です。日本語版は、ブラウザの第1言語が日本語でなければ英語版へ移ります。読者が上部のリンクで選んだ言語は、ブラウザが覚えます。GitHub の Settings → Pages で、`main` ブランチの `/docs` を選ぶと、ウェブで公開されます。直したらビルドして、`docs/` も一緒にコミットします。
+
+公開サイトでは、開かれた章を GoatCounter（https://uehaj.goatcounter.com ）で数えます。`tools/build.py` の `HIT` が送り、手元の `blood-all*.html` には入りません。自分の閲覧を除くには、そのブラウザで一度 https://uehaj.github.io/blood-notes/#nocount を開きます（`#count` で戻ります）。
 
 ## 触れる図（wasm）
 

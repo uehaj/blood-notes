@@ -73,6 +73,12 @@ def card(title, text, pid, lang, site):
     return small(title, ogp(title, text, lang, site, card_url(pid, lang)), lang, to, f'location.replace("{to}")')
 
 
+# 入り口はすぐ本体へ移るので、どこから来たかを控えて渡す（build.py の HIT が使う）。社内のサイト名などを残さないように、知られたサービスの名前か other だけにする
+SITES = r"t\.co|x\.com|twitter\.com|bsky\.app|facebook\.com|line\.me|hatena\.ne\.jp|google\.com|google\.co\.jp|bing\.com|duckduckgo\.com|yahoo\.com|yahoo\.co\.jp|github\.com|zenn\.dev|qiita\.com|reddit\.com|news\.ycombinator\.com"
+REF = r"""try{var u=document.referrer&&new URL(document.referrer);if(u&&u.origin!==location.origin&&!localStorage.getItem('nocount')){
+var m=/(^|\.)(SITES)$/.exec(u.hostname);sessionStorage.setItem('blood-notes-ref',m?m[2]:'other')}}catch(e){}""".replace("SITES", SITES)
+
+
 def small(title, tags, lang, to, js):
     """タグと移動だけのページ。本体（app.html）は1.5MBあり、X がカードを出さなかったので、入り口を分けている。"""
     return f"""<!DOCTYPE html>
@@ -80,6 +86,7 @@ def small(title, tags, lang, to, js):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 {tags}
-<script>{js}</script>
+<script>{REF}
+{js}</script>
 </head><body><p><a href="{to}">{html.escape(title)}</a></p></body></html>
 """

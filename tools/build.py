@@ -6,7 +6,7 @@ import html, json, pathlib, re, subprocess, sys
 from deco import DROP, HOME, ICON, PAGE
 from en import UI
 from home import home, parts
-from share import card, ogp, share, small
+from share import SITES, card, ogp, share, small
 
 HERE = pathlib.Path(__file__).resolve().parent
 LANG = "en" if "en" in sys.argv[1:] else "ja"
@@ -50,6 +50,25 @@ if not EN:
 s=ja?'ja':s||(/^ja\\b/i.test((navigator.languages||[])[0]||navigator.language||'')?'ja':'en');location.replace(s==='en'?'en/index.html'+location.hash:'app.html'+location.search+location.hash)})()"""
 # アドレス欄を入り口の URL に戻す。写して貼った先でも、カードが出るように
 TIDY = """<script>if(/^http/.test(location.protocol))history.replaceState(null,'',location.href.replace('/app.html','/'))</script>\n"""
+# 開かれた章を数える。GoatCounter に1回送るだけで、外部のスクリプトは読み込まない。章は # で替わるので、show() から呼ぶ
+# 引数は https://www.goatcounter.com/help/pixel 。自分の閲覧を除くには、末尾に #nocount を付けて一度開く（#count で戻る）
+HIT = """<script>(function(){
+  if (navigator.webdriver || location.hostname !== 'uehaj.github.io' || !navigator.sendBeacon) return;
+  var off = false, ref = '';
+  function toggle(){ try {
+    if (location.hash === '#nocount') { off = true; localStorage.setItem('nocount', '1'); alert('nocount: ON'); }
+    if (location.hash === '#count' && confirm('Count my visits again? / 閲覧をまた数えますか？')) { localStorage.removeItem('nocount'); off = false; alert('nocount: OFF'); }
+  } catch (e) { off = true; alert('nocount: ON (this page only)'); } }  // 設定を保存できなければ、この画面だけ止める
+  toggle(); addEventListener('hashchange', toggle);
+  try { ref = (/^(SITES|other)$/.exec(sessionStorage.getItem('blood-notes-ref')) || [''])[0]; sessionStorage.removeItem('blood-notes-ref'); } catch (e) {}  // 入り口（share.py の REF）が控えた名前
+  window.hit = function(id, title){
+    try { if (off || localStorage.getItem('nocount')) return; } catch (e) { return; }
+    var q = {p: '/LANG/' + id, t: title, r: ref, rnd: Math.random().toString(36).slice(2, 7)};
+    ref = '';
+    navigator.sendBeacon('https://uehaj.goatcounter.com/count?' + new URLSearchParams(q));
+  };
+})()</script>
+""".replace("LANG", LANG).replace("SITES", SITES)
 
 subs = {}
 titles = {}
@@ -102,7 +121,7 @@ for p in pages:
         rep(o, o + "".join(f'<option value="{pid}/{h}">　{x}</option>' for h, x in subs[pid]))
 
 rep('<nav class="quick">', ui('<button id="qb" type="button" aria-label="検索" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>\n  <a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>\n  <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">\n  <div id="hits" role="status" hidden></div>\n  <nav class="quick" aria-label="記事">'))
-rep("if (e.data && e.data.fnNav) show(String(e.data.fnNav)); });", "if (e.data && e.data.fnNav) { var n = String(e.data.fnNav); location.hash = n.charAt(0) === '#' ? cur + '/' + n.slice(1) : n; } });")
+rep("if (e.data && e.data.fnNav) show(String(e.data.fnNav)); });", "if (e.data && e.data.fnNav && [].some.call(document.querySelectorAll('iframe'), function(f){ return f.contentWindow === e.source; })) { var n = String(e.data.fnNav); location.hash = n.charAt(0) === '#' ? cur + '/' + n.slice(1) : n; } });")
 
 a = t.rindex("  function show(id){")
 b = t.index("  sel.addEventListener('change'", a)
@@ -124,6 +143,7 @@ t = t[:a] + """  var cur = '';
       if (on) { now = a; a.setAttribute('aria-current', 'page'); } else a.removeAttribute('aria-current'); });
     if (now) now.scrollIntoView({block: 'nearest'});
     if (location.hash.slice(1) !== full) history.replaceState(null, '', '#' + full);
+    if (!same && window.hit) hit(id, document.getElementById('pg-' + id).title);
     if (sec || same) jump(document.getElementById('pg-' + id), sec);
   }
   function jump(f, sec){
@@ -191,7 +211,7 @@ OUT.write_text(t, encoding="utf-8")
 SITE.mkdir(exist_ok=True)
 t = re.sub(r'id="lang" href="[^"]+"', f'id="lang" href="{"../index.html?lang=ja" if EN else "en/index.html"}"', t, count=1)
 # GitHub Pages 用（main ブランチの docs/ を公開する）
-(SITE / "app.html").write_text(t.replace("<title>", TIDY + "<title>", 1), encoding="utf-8")
+(SITE / "app.html").write_text(t.replace("<title>", HIT + TIDY + "<title>", 1), encoding="utf-8")
 (SITE / "index.html").write_text(small(mani["title"], TAGS, LANG, "app.html", ENTER), encoding="utf-8")
 (SITE / "s").mkdir(exist_ok=True)
 for pid, title, text in [("", mani["title"], mani["subtitle"])] + [(p["id"], titles[p["id"]], p["desc"]) for p in pages]:

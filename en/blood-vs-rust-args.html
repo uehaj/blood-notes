@@ -165,6 +165,15 @@ n += <span class="hl-n">1</span></pre></div></div>
 <span class="hl-k">let</span> w = v             <span class="hl-c">// read-only, so it's treated as a borrow
 </span><span class="hl-k">assert</span> v.len() == w.len()     <span class="hl-c">// passes</span></pre></div></div>
 <p>As far as I tested, how it's treated changes based on later use. If you change the example above with <code>w.push(2)</code>, <code>v</code>'s contents move to <code>w</code>, and using <code>v</code> afterward is an error. To always move it, write <code>let w = move v</code>.</p>
+<p>For a <code>Copy</code> type such as a number, <code>let q = p</code> duplicates the value, and both stay usable in either language. <b class="in">The difference is that in Blood you can also write <code>let r = move p</code>. Then you can no longer use the original <code>p</code>, even for a <code>Copy</code> type.</b></p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">let</span> p: <span class="hl-t">u64</span> = <span class="hl-n">1</span>;
+<span class="hl-k">let</span> q = p;             <span class="hl-c">// duplicated
+</span><span class="hl-f">assert!</span>(p + q == <span class="hl-n">2</span>);   <span class="hl-c">// passes</span></pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">let</span> p: <span class="hl-t">u64</span> = <span class="hl-n">1</span>
+<span class="hl-k">let</span> q = p              <span class="hl-c">// duplicated
+</span><span class="hl-k">assert</span> p + q == <span class="hl-n">2</span>      <span class="hl-c">// passes
+</span><span class="hl-k">let</span> r = <span class="hl-k">move</span> p         <span class="hl-c">// gives up p
+</span><span class="hl-k">assert</span> p == <span class="hl-n">1</span>          <span class="hl-c">// error</span></pre></div></div>
+<p>The error is named <code>use_after_move</code>, and the result was the same on 0.0.23 and 0.0.28. I have not checked whether the language guarantees this. When I passed a <code>Copy</code> value to a function with <code>move</code>, the original stayed usable. In Rust you can't write <code>let r = move p</code>; whether the value is duplicated or moved depends on whether its type is <code>Copy</code>.</p>
 
 <h2>4. The string type: why there's no String</h2>
 <p>Rust distinguishes between the owning <code>String</code> and the borrowed <code>&amp;str</code>. In Blood, you write both as <code>str</code>. Whether it's an owner isn't decided by the type's name, but by <code>move</code> or <code>view</code> and how the variable is used.</p>
@@ -363,7 +372,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 
 <h2>What stays the same</h2>
 <ul>
-<li>Using a value after giving it away is an error (except for <code>Copy</code> types).</li>
+<li>Once ownership has moved elsewhere, using the original variable is an error.</li>
 <li>You can't change the original value while someone is looking at it. For instance, calling <code>push</code> while viewing part of a <code>Vec</code> is an error in both languages.</li>
 <li>You branch with enum and <code>match</code>, and treat failure as a value.</li>
 </ul>

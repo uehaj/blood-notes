@@ -309,6 +309,18 @@ def derive():
                box(14, 184, 312, 34, '{"x":1,"y":2}', mono=True))
 
 
+def enum_rec():
+    return fig(226, ("測った結果からの推定。別の enum は、そのまま中に入る。自分自身を入れると、ヒープに置いて矢印でつなぐ。1 + (2 + 3) では、Add の数と同じ2か所", "My guess from measurements. Another enum sits directly inside. An enum inside itself goes on the heap and is linked by an arrow; 1 + (2 + 3) uses two places, one for each Add"),
+               text(4, 14, ("別の enum を入れる：そのまま中に（推定）", "Another enum: directly inside (my guess)"), 12.5, "ink", "start", bold=True),
+               box(4, 22, 90, 34, ("種類 X", "kind X"), size=12), box(94, 22, 120, 34, "Small .A(3)", "ok", mono=True, size=12),
+               text(4, 84, ("自分自身を入れる：ヒープに置いて指す（推定）", "Itself: on the heap, pointed to (my guess)"), 12.5, "ink", "start", bold=True),
+               f'<rect x="176" y="94" width="162" height="130" rx="10" style="fill:none;stroke:var(--line);stroke-dasharray:4 3"/>',
+               text(186, 110, ("ヒープ", "heap"), 11.5, "sub", "start"),
+               box(4, 118, 84, 34, ("種類 Add", "kind Add"), size=12), box(88, 118, 40, 34, "●", "run", size=12), arrow([(132, 135), (182, 135)]),
+               box(186, 118, 70, 34, ".Num(1)", "run", mono=True, size=12), box(256, 118, 72, 34, ".Add ●", "run", mono=True, size=12), arrow([(292, 156), (292, 176)]),
+               box(186, 180, 70, 34, ".Num(2)", "run", mono=True, size=12), box(256, 180, 72, 34, ".Num(3)", "run", mono=True, size=12))
+
+
 def derive_two():
     rows = [("Eq", "ok", [("関数を作る", "makes a function"), "fn eq(…)"], ("== と != で比べられる", "== and != work")),
             ("Copy", "", [("関数は作らない", "makes no function"), ("型に印を付ける", "marks the type")], ("関数に渡した後も使える", "still usable after a call"))]
@@ -376,7 +388,7 @@ def effect_slots():
     return fig(158, ("Blood の戻り値、fails、needs が、Effect 型の Success、Error、Requirements にそれぞれ対応する", "Blood's return type, fails and needs line up with Success, Error and Requirements in the Effect type"), *out)
 
 
-FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, shared_mut, releases, fork_tree, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
+FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, shared_mut, releases, fork_tree, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, enum_rec, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
 
 
 def line(name):

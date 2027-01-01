@@ -165,6 +165,15 @@ n += <span class="hl-n">1</span></pre></div></div>
 <span class="hl-k">let</span> w = v             <span class="hl-c">// 読むだけなので、借りる扱い
 </span><span class="hl-k">assert</span> v.len() == w.len()     <span class="hl-c">// 通る</span></pre></div></div>
 <p>試した範囲では、後の使い方で扱いが変わりました。上の例で <code>w.push(2)</code> と書き換えると、<code>v</code> の中身は <code>w</code> に移り、その後で <code>v</code> を使うとエラーになります。必ず移したいときは <code>let w = move v</code> と書きます。</p>
+<p>数のような <code>Copy</code> の型なら、<code>let q = p</code> は複製になり、どちらの言語でも両方使えます。<b class="in">違うのは、Blood では <code>let r = move p</code> とも書けることです。こう書くと、<code>Copy</code> の型でも元の <code>p</code> は使えなくなります。</b></p>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">let</span> p: <span class="hl-t">u64</span> = <span class="hl-n">1</span>;
+<span class="hl-k">let</span> q = p;             <span class="hl-c">// 複製される
+</span><span class="hl-f">assert!</span>(p + q == <span class="hl-n">2</span>);   <span class="hl-c">// 通る</span></pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">let</span> p: <span class="hl-t">u64</span> = <span class="hl-n">1</span>
+<span class="hl-k">let</span> q = p              <span class="hl-c">// 複製される
+</span><span class="hl-k">assert</span> p + q == <span class="hl-n">2</span>      <span class="hl-c">// 通る
+</span><span class="hl-k">let</span> r = <span class="hl-k">move</span> p         <span class="hl-c">// p を手放す
+</span><span class="hl-k">assert</span> p == <span class="hl-n">1</span>          <span class="hl-c">// エラー</span></pre></div></div>
+<p>エラーの名前は <code>use_after_move</code> で、0.0.23 と 0.0.28 で同じ結果でした。仕様として決まっているかは、確かめていません。関数に <code>move</code> で渡したときは、<code>Copy</code> の型なら元の値が残りました。Rust では <code>let r = move p</code> とは書けず、<code>Copy</code> の型かどうかで、複製か移動かが決まります。</p>
 
 <h2>4. 文字列の型：String がない理由</h2>
 <p>Rust では、持ち主の <code>String</code> と、借りて見る <code>&amp;str</code> を書き分けます。Blood では、どちらも <code>str</code> と書きます。持ち主かどうかは、型の名前ではなく、<code>move</code> や <code>view</code> と、変数の使い方で決まります。</p>
@@ -363,7 +372,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 
 <h2>変わらないこと</h2>
 <ul>
-<li>あげた値を、その後で使うとエラーになります（<code>Copy</code> の型を除く）。</li>
+<li>持ち主がほかへ移った後は、元の変数を使うとエラーになります。</li>
 <li>誰かが見ている間は、元の値を書き換えられません。たとえば、<code>Vec</code> の一部を見ているときに <code>push</code> すると、どちらの言語でもエラーです。</li>
 <li>enum と <code>match</code> で場合分けをし、失敗は値として扱います。</li>
 </ul>
