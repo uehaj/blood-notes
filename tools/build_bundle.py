@@ -94,6 +94,7 @@ CHILD_SCRIPT_TPL = """
     var a = e.target && e.target.closest ? e.target.closest('a') : null;
     if (!a) return;
     var href = a.getAttribute('href') || '';
+    if (a.className === 'perma') { if (e.metaKey || e.ctrlKey || e.shiftKey) return; href = '#' + a.dataset.id; }  // 題の前の「#」。ふつうに押したら、この画面の中で移る
     if (href.charAt(0) === '#') { e.preventDefault(); parent.postMessage({fnNav: href}, '*'); return; }
     var base = href.split('#')[0].split('?')[0].split('/').pop();
     if (MAP[base]) { e.preventDefault(); parent.postMessage({fnNav: MAP[base]}, '*'); }

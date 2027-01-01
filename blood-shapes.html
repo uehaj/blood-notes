@@ -191,10 +191,10 @@ add an arm for each, or a &#96;_ =&gt;&#96; arm</pre>
 
 <h2 id="syntax">見慣れない書き方</h2>
 <div class="two">
-<div class="panel"><h3>先頭の「.」は、型名の省略</h3><p>期待される型が <code>Shape</code> と分かる場所で使えます。</p><div class="swap"><pre>.<span class="hl-t">Square</span>(<span class="hl-n">4</span>)</pre><span>同じ</span><pre><span class="hl-t">Shape</span>.<span class="hl-t">Square</span>(<span class="hl-n">4</span>)</pre></div></div>
-<div class="panel"><h3>型名を付けた関数は、メソッドになる</h3><p><code>Size.area</code> は、第一引数が <code>Size</code> なので2通りに呼べます。</p><div class="swap"><pre>size.area()</pre><span>同じ</span><pre><span class="hl-t">Size</span>.area(size)</pre></div></div>
-<div class="panel"><h3><code>@derive(Copy)</code> は「複製してよい」の宣言</h3><p style="margin:0">0.0.23 と 0.0.30 では、関数にあげても、<code>let q = p</code> で変数に入れても、元の値が残ります（<code>let q = move p</code> と書いたときは残りません）。小さな数だけの型に向いています。借りて読むだけの関数（この例の <code>area</code>）に渡すなら、付けなくても元の値は残ります。</p></div>
-<div class="panel"><h3>同じ名前の <code>area</code> が2つある</h3><p style="margin:0"><code>Size.area</code> は幅と高さを掛けるだけの関数、<code>area</code> は図形の種類を見分ける関数です。<code>.Rect</code> のときだけ、後者が前者を呼びます。</p></div>
+<div class="panel"><h3 id="leading-dot">先頭の「.」は、型名の省略</h3><p>期待される型が <code>Shape</code> と分かる場所で使えます。</p><div class="swap"><pre>.<span class="hl-t">Square</span>(<span class="hl-n">4</span>)</pre><span>同じ</span><pre><span class="hl-t">Shape</span>.<span class="hl-t">Square</span>(<span class="hl-n">4</span>)</pre></div></div>
+<div class="panel"><h3 id="type-prefix">型名を付けた関数は、メソッドになる</h3><p><code>Size.area</code> は、第一引数が <code>Size</code> なので2通りに呼べます。</p><div class="swap"><pre>size.area()</pre><span>同じ</span><pre><span class="hl-t">Size</span>.area(size)</pre></div></div>
+<div class="panel"><h3 id="derive-copy"><code>@derive(Copy)</code> は「複製してよい」の宣言</h3><p style="margin:0">0.0.23 と 0.0.30 では、関数にあげても、<code>let q = p</code> で変数に入れても、元の値が残ります（<code>let q = move p</code> と書いたときは残りません）。小さな数だけの型に向いています。借りて読むだけの関数（この例の <code>area</code>）に渡すなら、付けなくても元の値は残ります。</p></div>
+<div class="panel"><h3 id="two-areas">同じ名前の <code>area</code> が2つある</h3><p style="margin:0"><code>Size.area</code> は幅と高さを掛けるだけの関数、<code>area</code> は図形の種類を見分ける関数です。<code>.Rect</code> のときだけ、後者が前者を呼びます。</p></div>
 </div>
 </main>
 <script>

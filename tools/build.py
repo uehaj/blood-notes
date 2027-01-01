@@ -6,7 +6,7 @@ import html, json, pathlib, re, subprocess, sys
 from deco import DROP, HOME, ICON, PAGE
 from en import UI
 from home import home, parts
-from share import SITES, card, ogp, share, small
+from share import SITES, URL, card, ogp, share, small
 
 HERE = pathlib.Path(__file__).resolve().parent
 LANG = "en" if "en" in sys.argv[1:] else "ja"
@@ -71,7 +71,7 @@ HIT = """<script>(function(){
 """.replace("PATH", "/blood-notes/" + ("en/" if EN else "") + "s/").replace("SITES", SITES)  # GoatCounter の画面から開けるように、実在する共有用ページ（s/）のアドレスで数える
 
 subs = {}
-ids = {}  # 章ごとの、節とコラムの id
+ids = {}  # 章ごとの、節とコラムと小見出しの id
 titles = {}
 
 
@@ -86,6 +86,12 @@ def each(m):
         h1 = re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", d, re.S)[1])
         titles[pid] = html.unescape(h1)
         assert titles[pid].startswith(name), f"本文の題「{h1}」が、サイドバーの「{name}」で始まっていない: {pid}"
+
+        def perma(i=""):
+            """題の前の「#」。右クリックで、共有用ページのアドレスを写せる。文字は CSS で出す（検索や見出しの文字に混ざらないように）。"""
+            return f'<a class="perma" href="{URL}{"en/" if EN else ""}s/{pid}.html{"#" + i if i else ""}" data-id="{i}" aria-label="{"Link to this section" if EN else "ここへのリンク"}"></a>'
+
+        d = re.sub(r"<h1[^>]*>", lambda m: m[0] + perma(), d, count=1)
         d = d.replace("</h1>", "</h1>\n" + ABOUT.format(**page), 1)  # 概要の about は bundle.json に必ず書く
         d = d.replace("<style", "<style>a { color:#b5152f; } @media (prefers-color-scheme:dark) { a { color:#ff6b7d; } }</style>\n<style", 1)  # 各章の指定が優先
         found = []
@@ -94,12 +100,15 @@ def each(m):
             i = re.search(r'\bid="([^"]+)"', h[1])
             assert i, f"節に id が無い: {pid}「{h[2]}」"  # 共有したリンクが、節を足してもずれないように、名前を付ける
             found.append((i[1], re.sub(r"<[^>]+>", "", h[2])))
-            return h[0]
+            return f"<h2{h[1]}>{perma(i[1])}{h[2]}</h2>"
 
         d = re.sub(r"<h2([^>]*)>(.*?)</h2>", head, d, flags=re.S)
         subs[pid] = found
         assert '<aside class="col">' not in d, f"コラムに id が無い: {pid}"
-        names = re.findall(r'<(?:h2|aside)\b[^>]*? id="([^"]+)"', d)
+        d, n = re.subn(r'(<aside class="col" id="([^"]+)"[^>]*>\s*<h3[^>]*>)', lambda m: m[1] + perma(m[2]), d)
+        assert n == d.count('<aside class="col"'), f"題の無いコラムがある: {pid}"
+        d = re.sub(r'<(h[34]) id="([^"]+)"[^>]*>', lambda m: m[0] + perma(m[2]), d)  # 小見出し。比較カードの札には、id を付けない
+        names = re.findall(r'<(?:h[234]|aside)\b[^>]*? id="([^"]+)"', d)
         assert all(d.count(f' id="{x}"') == 1 for x in names), f"id が重なっている: {pid}"
         ids[pid] = names
     d = d.replace("</head>", (HOME if pid == "home" else PAGE) + "</head>", 1)
@@ -131,7 +140,7 @@ for p in pages:
         o = re.search(rf'<option value="{pid}"[^>]*>[^<]*</option>', t)[0]
         rep(o, o + "".join(f'<option value="{pid}/{h}">　{x}</option>' for h, x in subs[pid]))
 
-rep('<nav class="quick">', ui('<button id="qb" type="button" aria-label="検索" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>\n  <a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>\n  <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">\n  <div id="hits" role="status" hidden></div>\n  <nav class="quick" aria-label="記事">'))
+rep('<nav class="quick">', ui('<button id="qb" type="button" aria-label="検索" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>\n  <a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>\n  <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">\n  <button id="kb" type="button">キー操作 <kbd>?</kbd></button>\n  <dialog id="keys" aria-label="キー操作"><form method="dialog"><h2>キー操作</h2><table><tr><td><kbd>n</kbd><span class="ctrl"> か <kbd>Ctrl</kbd>+<kbd>N</kbd></span></td><td>次のページ</td></tr><tr><td><kbd>p</kbd><span class="ctrl"> か <kbd>Ctrl</kbd>+<kbd>P</kbd></span></td><td>前のページ</td></tr><tr><td><kbd>j</kbd></td><td>次の見出し</td></tr><tr><td><kbd>k</kbd></td><td>前の見出し</td></tr><tr><td><kbd>t</kbd></td><td>目次</td></tr><tr><td><kbd>/</kbd></td><td>検索</td></tr><tr><td><kbd>?</kbd></td><td>この一覧を開く、閉じる</td></tr></table><p>日本語入力がオンだと、文字だけのキーは効かないことがあります。</p><button>閉じる</button></form></dialog>\n  <div id="hits" role="status" hidden></div>\n  <nav class="quick" aria-label="記事">'))
 rep("if (e.data && e.data.fnNav) show(String(e.data.fnNav)); });", "if (e.data && e.data.fnNav && [].some.call(document.querySelectorAll('iframe'), function(f){ return f.contentWindow === e.source; })) { var n = String(e.data.fnNav); location.hash = n.charAt(0) === '#' ? cur + '/' + n.slice(1) : n; } });")
 
 a = t.rindex("  function show(id){")
@@ -150,23 +159,30 @@ t = t[:a] + """  var cur = '';
       var mine = a.dataset.pid === id, on = mine && (a.dataset.sec || '') === sec;
       a.classList.toggle('on', on);
       a.classList.toggle('open', mine);
+      if (mine) a.classList.remove('shut');
       a.classList.toggle('in', !on && !a.dataset.sec && mine);
       if (on) { now = a; a.setAttribute('aria-current', 'page'); } else a.removeAttribute('aria-current'); });
     if (now) now.scrollIntoView({block: 'nearest'});
     if (location.hash.slice(1) !== full) history.replaceState(null, '', '#' + full);
     if (!same && window.hit) hit(id, document.getElementById('pg-' + id).title);
-    if (sec || same) jump(document.getElementById('pg-' + id), sec);
+    if (sec || same || byKey) jump(document.getElementById('pg-' + id), sec);
+    if (byKey) { byKey = false; document.getElementById('pg-' + id).contentWindow.focus(); }
   }
   function jump(f, sec){
     var d = f.contentDocument;
     if (!d || d.readyState !== 'complete' || d.URL === 'about:blank') {
       f.addEventListener('load', function(){ jump(f, sec); }, {once:true}); return; }
+    void f.contentWindow.scrollY;  // 表示した直後は、先に配置を計算させる。しないと、動かした後で元の位置に戻されることがある
     var el = sec && d.getElementById(sec);
     if (el) el.scrollIntoView(); else if (!sec) f.contentWindow.scrollTo(0, 0);
   }
   document.getElementById('hd').addEventListener('click', function(e){
-    var a = e.target.closest('a'); if (a && a.hash === location.hash) show(a.hash.slice(1)); });
-""" + ui((HERE / "search.js").read_text(encoding="utf-8")) + t[b:]
+    var a = e.target.closest('a'); if (!a || a.hash !== location.hash || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var subs = a.dataset.pid && !a.dataset.sec ? document.querySelectorAll('.quick a.sub[data-pid="' + a.dataset.pid + '"]') : [];
+    var shut = subs.length && !subs[0].classList.contains('shut');  // いまの章の題をもう一度押したら、下の見出しをたたむ。次に押したら開く
+    show(a.hash.slice(1));
+    subs.forEach(function(s){ s.classList.toggle('shut', shut); }); });
+""" + ui((HERE / "search.js").read_text(encoding="utf-8")) + (HERE / "keys.js").read_text(encoding="utf-8") + t[b:]
 
 t = re.sub(r'<span class="title">(.*?)</span>', lambda m: f'<a class="title" href="#home" title="{ui("目次へ")}">{DROP}{m[1]}</a>\n  ' + TOGGLE, t, count=1)
 t = t.replace('title="目次"', f'title="{ui("目次")}"').replace('>目次<', f'>{ui("目次")}<').replace('aria-label="文書の選択"', f'aria-label="{ui("文書の選択")}"')
@@ -177,6 +193,16 @@ t = t[:i] + """header .quick b { display:none; }
 .quick a.new::after { content:"NEW"; margin-left:.45rem; padding:.08rem .4rem; border-radius:999px; background:#b5152f; color:#fff; font-size:.62rem; font-weight:700; vertical-align:.1em; }
 .quick a.new.on::after { background:#fff; color:#b5152f; }
 #q { width:100%; margin:.3rem 0 .4rem; padding:.45rem .6rem; font-size:16px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:6px; }
+#kb { display:none; }
+@media (min-width:761px) { #kb { display:block; margin:0 0 .2rem; padding:.25rem .6rem; border:0; border-radius:6px; background:none; color:var(--fg); font:inherit; font-size:.78rem; cursor:pointer; } #kb:hover { background:var(--border); } }
+kbd { display:inline-block; min-width:1.5em; padding:.05em .4em; border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; background:var(--bg); font:600 .85em ui-monospace,Menlo,monospace; text-align:center; }
+#keys { margin:auto; max-width:min(26rem,92vw); padding:1.2rem 1.5rem; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--fg); }
+#keys::backdrop { background:rgb(0 0 0 / .35); }
+#keys h2 { margin:0 0 .6rem; font-size:1.05rem; }
+#keys td { padding:.35rem 1.4rem .35rem 0; font-size:.92rem; }
+#keys p { margin:.7rem 0; font-size:.8rem; line-height:1.6; opacity:.85; }
+#keys button { padding:.35rem 1rem; border:1px solid var(--border); border-radius:6px; background:none; color:var(--fg); font:inherit; font-size:.88rem; cursor:pointer; }
+#keys:not(.mac) .ctrl { display:none; }
 #hits { flex-basis:100%; font-size:.82rem; line-height:1.55; }
 #hits p { margin:.4rem .6rem; }
 #hits a { display:block; padding:.5rem .6rem; border-top:1px solid var(--border); color:var(--fg); text-decoration:none; overflow-wrap:anywhere; }
@@ -198,7 +224,7 @@ header.searching .quick { display:none; }
   header .quick a.in { color:var(--accent); font-weight:700; }
   header .quick a.sub, header .quick a.sub.on { margin-left:.9rem; padding:.25rem .6rem; font-size:.8rem; }
   header .quick a.sub { border-left:2px solid var(--border); border-radius:0 6px 6px 0; }
-  header .quick a.fold:not(.open) { display:none; }
+  header .quick a.fold:not(.open), header .quick a.sub.shut { display:none; }
   header .quick a.on { background:var(--accent); color:var(--bg); }
   main { top:0; left:240px; }
 }

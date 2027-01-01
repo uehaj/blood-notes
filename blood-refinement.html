@@ -110,7 +110,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <tr><td><code>Ja.check(s)</code></td><td>違えば <code>.None</code> が返る</td><td><span class="tag ng">エラー</span> 文字列では未対応</td></tr>
 <tr><td><code>Ja("hello")</code></td><td>実行前に断られる</td><td><span class="tag run">実行時に停止</span></td></tr>
 </tbody></table></div>
-<h4>条件に使う関数にも、制限があった</h4>
+<h4 id="condition-function">条件に使う関数にも、制限があった</h4>
 <p>もし条件を調べる関数が終わらなければ、その値が型に合うかどうかを決められません。そこで Blood は、<code>where</code> に書く関数について、<b>必ず最後まで終わって答えを返す</b>ことを、コンパイラが確かめられるものだけに限っています。繰り返しは、回数が始める前に決まる形だけが認められます。</p>
 <div class="scroll"><table><thead><tr><th>繰り返しの書き方</th><th>結果</th><th>理由</th></tr></thead><tbody>
 <tr><td><code>for i in 0..s.len()</code></td><td><span class="tag ok">通る</span></td><td>回数が、始める前に決まる</td></tr>
@@ -118,12 +118,12 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <tr><td><code>for c in s.chars()</code></td><td><span class="tag ng">エラー</span></td><td>同じ。1文字ずつ取り出す書き方は、認められた形に入っていない</td></tr>
 </tbody></table></div>
 <p style="margin-top:14px">人が見れば、どれも終わります。それでも、3つ目の <code>s.chars()</code> は使えません。そこで、番号で数える1つ目の形に直しました。この形で読めるのは、文字ではなくバイトです。ひらがな、カタカナ、多くの漢字は、UTF-8 という形式で1文字が3バイトなので、<b>3バイトずつ読んで1文字に組み立てました</b>。これは、3バイトの文字だけを受け付ける、この例のための読み方です。UTF-8 の1文字は1〜4バイトなので、一般の文字列には使えません。</p>
-<h4>const にすれば、実行前に分かる</h4>
+<h4 id="const-before-run">const にすれば、実行前に分かる</h4>
 <p><code>const</code> の値はコンパイル中に計算され、条件の検査も一緒に動きます。中身が決まっている文字列なら、これで実行前に調べられました。</p>
 <pre><span class="hl-k">const</span> <span class="hl-t">HANAKO</span>: <span class="hl-t">Ja</span> = <span class="hl-t">Ja</span>(<span class="hl-s">"</span><span class="hl-s">花子</span><span class="hl-s">"</span>)    <span class="hl-c">// 通る。greet(HANAKO) と渡せる
 </span><span class="hl-k">const</span> <span class="hl-t">X</span>: <span class="hl-t">Ja</span> = <span class="hl-t">Ja</span>(<span class="hl-s">"</span><span class="hl-s">hello</span><span class="hl-s">"</span>)        <span class="hl-c">// コンパイルエラー</span></pre>
 <p style="margin-top:14px">ふつうの式で証明できないのは、コンパイラが範囲を追うだけで、関数を動かしてはみないからです。関数が必ず終わると分かることと、この値で <code>true</code> になると分かることは、別の話です。詳しくは「<a href="blood-const.html">コンパイル時の計算</a>」にあります。</p>
-<h4>入力された文字列は、入口で一度だけ検査する</h4>
+<h4 id="check-at-entry">入力された文字列は、入口で一度だけ検査する</h4>
 <p>利用者が入力した文字列は、コンパイル中には存在しません。そこで、検査して <code>Ja</code> を作る関数を1つ用意しました。</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">to_ja</span>(s: <span class="hl-t">str</span>) -&gt; <span class="hl-t">Ja</span> <span class="hl-k">fails</span> { <span class="hl-t">NotJapanese</span> } {
     <span class="hl-k">if</span> !is_ja(s) { <span class="hl-k">fail</span> <span class="hl-t">NotJapanese</span> {} }

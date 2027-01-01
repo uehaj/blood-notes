@@ -4,6 +4,8 @@ UI = {
     "目次": "Contents", "文書の選択": "Choose a page", "検索": "Search", "ノートを検索": "Search the notes", "記事": "Pages",
     "目次へ": "Back to contents", "個人の試用ノートです。網羅性、正確さの保証はありません": "Personal notes. Not guaranteed to be complete or correct",
     "'件'": "(found.length === 1 ? ' result' : ' results')", "(s.head ? '：'": "(s.head ? ': '", "（40件まで表示）": " (showing the first 40)", "見つかりません": "No results",
+    "キー操作": "Keyboard shortcuts", '"ctrl"> か ': '"ctrl"> or ', "次のページ": "Next page", "前のページ": "Previous page", "次の見出し": "Next heading", "前の見出し": "Previous heading",
+    "この一覧を開く、閉じる": "Open or close this list", "閉じる": "Close", "日本語入力がオンだと、文字だけのキーは効かないことがあります。": "Letter keys may not work while an input method (IME) is on.",
 }
 
 LEAD = {

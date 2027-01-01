@@ -110,7 +110,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <tr><td><code>Ja.check(s)</code></td><td>Should return <code>.None</code> if it doesn't match</td><td><span class="tag ng">Error</span> not supported for strings</td></tr>
 <tr><td><code>Ja("hello")</code></td><td>Should be rejected before running</td><td><span class="tag run">Stops at runtime</span></td></tr>
 </tbody></table></div>
-<h4>The function used in a condition has limits too</h4>
+<h4 id="condition-function">The function used in a condition has limits too</h4>
 <p>If the function that checks the condition never finishes, there's no way to decide whether the value matches the type. So Blood only allows functions in a <code>where</code> clause that the compiler can confirm will <b>always run to completion and return an answer</b>. A loop is allowed only when its number of iterations is fixed before it starts.</p>
 <div class="scroll"><table><thead><tr><th>How the loop is written</th><th>Result</th><th>Reason</th></tr></thead><tbody>
 <tr><td><code>for i in 0..s.len()</code></td><td><span class="tag ok">OK</span></td><td>The count is fixed before the loop starts</td></tr>
@@ -118,12 +118,12 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <tr><td><code>for c in s.chars()</code></td><td><span class="tag ng">Error</span></td><td>Same reason: a form that pulls characters out one at a time isn't among the allowed shapes</td></tr>
 </tbody></table></div>
 <p style="margin-top:14px">Looking at them, a person can see that all of these terminate. Even so, the third one, <code>s.chars()</code>, can't be used. So we rewrote it in the first form, indexing by number. In that form, what you read is bytes, not characters. Hiragana, katakana, and many kanji are 3 bytes per character in UTF-8, so <b>we read 3 bytes at a time and assembled them into a character</b>. This works only because the example accepts nothing but 3-byte characters. A UTF-8 character takes 1 to 4 bytes, so it is not a way to read strings in general.</p>
-<h4>Using const resolves it before running</h4>
+<h4 id="const-before-run">Using const resolves it before running</h4>
 <p>A <code>const</code> value is computed during compilation, and the condition check runs along with it. For a string whose contents are fixed, this let us check it before running.</p>
 <pre><span class="hl-k">const</span> <span class="hl-t">HANAKO</span>: <span class="hl-t">Ja</span> = <span class="hl-t">Ja</span>(<span class="hl-s">"</span><span class="hl-s">花子</span><span class="hl-s">"</span>)    <span class="hl-c">// OK. You can pass it as greet(HANAKO)
 </span><span class="hl-k">const</span> <span class="hl-t">X</span>: <span class="hl-t">Ja</span> = <span class="hl-t">Ja</span>(<span class="hl-s">"</span><span class="hl-s">hello</span><span class="hl-s">"</span>)        <span class="hl-c">// compile error</span></pre>
 <p style="margin-top:14px">An ordinary expression can't be proved this way because the compiler only tracks ranges; it doesn't actually run the function. Knowing that a function always terminates is a different matter from knowing it evaluates to <code>true</code> for this value. See "<a href="blood-const.html">Compile-time computation</a>" for more.</p>
-<h4>Check an input string once, at the entry point</h4>
+<h4 id="check-at-entry">Check an input string once, at the entry point</h4>
 <p>A string a user types in doesn't exist during compilation. So we made a single function that checks it and builds a <code>Ja</code>.</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">to_ja</span>(s: <span class="hl-t">str</span>) -&gt; <span class="hl-t">Ja</span> <span class="hl-k">fails</span> { <span class="hl-t">NotJapanese</span> } {
     <span class="hl-k">if</span> !is_ja(s) { <span class="hl-k">fail</span> <span class="hl-t">NotJapanese</span> {} }

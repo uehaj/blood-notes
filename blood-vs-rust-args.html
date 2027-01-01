@@ -76,10 +76,10 @@ pre.err{border-left:5px solid #b3261e;margin:0 0 16px;white-space:pre-wrap;overf
 <div class="take"><b class="k">あげる</b><code>take(move s)</code><span>相手のものになります。その後で <code>s</code> を使うと、コンパイルエラーです。</span></div>
 </div>
 <p>上は Blood の書き方です。同じ3通りを Rust ではどう書くかを、下の表で並べます。渡すものが文字列の全体か、一部か、直接書いた文字かでも、書き方が変わります。</p>
-<h3>表の読み方</h3>
+<h3 id="reading-table">表の読み方</h3>
 <p><code>read</code>、<code>edit</code>、<code>take</code> は、説明用に作った関数の名前です。<code>s</code> は文字列の持ち主（owner）の変数、<code>w</code> は <code>s</code> の一部を見るビュー（view、Rust では slice）です。色付きの部分が、渡し方を決める印や変換です。</p>
 <section class="pre">
-<div><h3>前提：<code>s</code> と <code>w</code> の作り方</h3>
+<div><h3 id="setup">前提：<code>s</code> と <code>w</code> の作り方</h3>
 <div class="d"><span>Rust</span><code>let <b class="edit">mut</b> s = String::from("hello world");</code><span></span><code>let w = &amp;s[0..5];</code><span>Blood</span><code>let s = "hello world"</code><span></span><code>let w = s[0..5]</code></div><p class="note"><code>edit</code> に渡すため、Rust では <code>mut</code> が必要です。Blood の <code>let</code> は最初から書き換えられます。</p></div>
 <svg viewBox="0 0 400 128" role="img" aria-label="s は hello world 全体を持ち、w はその先頭5バイトの hello を見ている"><g id="cells"></g>
 <text x="4" y="24" class="n">s</text><text x="24" y="24">持ち主。全体を持つ</text><path d="M34 34H364" class="own"/>
@@ -102,7 +102,7 @@ pre.err{border-left:5px solid #b3261e;margin:0 0 16px;white-space:pre-wrap;overf
 </tbody>
 </table></div>
 
-<h3 style="margin-top:28px">この表から分かること：デフォルトの選択が異なる</h3>
+<h3 id="default-choice" style="margin-top:28px">この表から分かること：デフォルトの選択が異なる</h3>
 <p>3通りの渡し方のうち、<b class="in">何も印を付けないときにどれになるか</b>が異なります。Rust は「あげる」、Blood は「貸す」（読むだけの借用）を選んでいます。</p>
 <div class="pair"><div class="rs"><b>Rust：あげる</b><pre><span class="hl-k">fn</span> <span class="hl-f">f</span>(s: <span class="hl-t">String</span>) { }
 
@@ -185,9 +185,9 @@ n += <span class="hl-n">1</span></pre></div></div>
 <tr><td>並びを借りて見る</td><td><code>&amp;[T]</code></td><td><code>[T]</code></td></tr>
 </tbody></table></div>
 <p>ないのは <code>String</code> だけで、<b class="in"><code>Vec</code> は Blood にもあります</b>。</p>
-<h3>Rust に2つある理由</h3>
+<h3 id="rust-two-strings">Rust に2つある理由</h3>
 <p>「文字を持つ」ことと「文字を見る」ことは、できることが違うからです。持ち主は、末尾に足せて、使い終わったら片付けます。見るだけの側は、足すことも片付けることもしませんが、複製せずに一部だけを指せます。Rust は、この違いを型の名前で表します（The Rust Programming Language の<a href="https://doc.rust-lang.org/book/ch04-03-slices.html">4章</a>と<a href="https://doc.rust-lang.org/book/ch08-02-strings.html">8章</a>の説明によります）。</p>
-<h3>Blood で1つで済む理由</h3>
+<h3 id="blood-one-string">Blood で1つで済む理由</h3>
 <p>Blood にもこの違いはありますが、型の名前ではなく渡し方で表します。引数に何も書かなければ借りて読むだけ、<code>move</code> と書けばもらいます。そのため、文字列の全体も一部も、同じ <code>str</code> の引数で受け取れます。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">count</span>(s: <span class="hl-t">str</span>) -&gt; <span class="hl-t">u64</span> { s.len() }
 
@@ -205,7 +205,7 @@ n += <span class="hl-n">1</span></pre></div></div>
     <span class="hl-k">assert</span> s == <span class="hl-s">"</span><span class="hl-s">hello world</span><span class="hl-s">"</span>
 }</pre>
 <p style="margin-top:14px">2つ目のテストでは、一部を入れた <code>w</code> に足すと、<code>w</code> は複製になりました（40バイトの一部でも同じでした）。元の <code>s</code> はそのまま使えます。全体を入れた <code>let w = s</code> では、足すと <code>s</code> のほうが使えなくなります（3. と同じ）。複製は <code>.clone()</code> で書くものだと公式の説明にあるので、この動きが意図したものかは分かりません。</p>
-<h3 style="margin-top:22px">並びは2つのまま</h3>
+<h3 id="still-two-sequences" style="margin-top:22px">並びは2つのまま</h3>
 <p>並びの一部 <code>v[0..2]</code> の型は <code>[u64]</code> で、<code>Vec&lt;u64&gt;</code> の引数に渡すと <code>type_mismatch</code> になります。読むだけの関数なら、引数を <code>[u64]</code> にすると、<code>Vec</code> の全体も一部も渡せます。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">total</span>(v: [<span class="hl-t">u64</span>]) -&gt; <span class="hl-t">u64</span> {
     <span class="hl-k">let</span> n = <span class="hl-n">0</span>
@@ -288,7 +288,7 @@ n += <span class="hl-n">1</span></pre></div></div>
     <span class="hl-k">let</span> c = open()
     close(<span class="hl-k">move</span> c)       <span class="hl-c">// この行を消すと、エラーになる
 </span>}</pre>
-<h3 style="margin-top:26px"><code>defer</code>：途中で抜けても片付ける</h3>
+<h3 id="defer" style="margin-top:26px"><code>defer</code>：途中で抜けても片付ける</h3>
 <p>開いた後に失敗しうる処理があると、<code>?</code> で途中から抜ける道ができます。片付けを最後の行にだけ書くと、その道では閉じません。<code>linear</code> の型なら、これもエラーになります。</p>
 <div class="box"><pre><span class="hl-k">enum</span> <span class="hl-t">Bad</span> { <span class="hl-t">Refused</span> }
 <span class="hl-k">fn</span> <span class="hl-f">send</span>(c: <span class="hl-t">Conn</span>, n: <span class="hl-t">u64</span>) <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } { <span class="hl-k">if</span> n == <span class="hl-n">0</span> { <span class="hl-k">fail</span> .<span class="hl-t">Refused</span> } }

@@ -97,6 +97,7 @@ main{max-width:1060px}
 .top{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin:.4rem 0 1rem}
 .top h1{font-size:2.3rem;border:0;margin:0;padding:0;letter-spacing:-.01em}.top p{margin:0;opacity:.8}
 .intro{margin:0 0 1.2rem;max-width:52rem;line-height:1.85}.intro p{margin:0 0 .7rem}.intro .past{font-size:.88rem}
+.intro>p:first-child>b:first-child{display:block;margin-bottom:.4rem;font-size:clamp(1.2rem,.95rem + 1.1vw,1.5rem);line-height:1.5;text-wrap:balance;word-break:auto-phrase}
 .note{border-left:5px solid #d08700;background:color-mix(in srgb,#d08700 11%,var(--bg));border-radius:6px;padding:.7rem 1.1rem;font-size:.88rem;line-height:1.7}
 .note p{margin:.3rem 0}.note ul{margin:.5rem 0;padding-left:1.3em}.note summary{cursor:pointer}
 .go{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:.8rem;margin:1.4rem 0 2.6rem}

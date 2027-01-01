@@ -144,7 +144,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 <p>"Never used at the same time" can be seen by looking at one state at a time. But "if you wait, you are guaranteed to get to use it eventually" cannot be seen from a single state. You need to look further, at the flow of time. <b>Temporal logic</b> is what handles this kind of "always" and "eventually."</p>
 <p>In Blood, the bundled package <code>pkg/verify</code> handles this. It is not language syntax; you write it with ordinary enums and traits, and check it with <code>blood test</code>.</p>
 
-<h3>Properties you can write</h3>
+<h3 id="properties">Properties you can write</h3>
 <div class="scroll"><table><thead><tr><th>What you want to say</th><th>Symbol</th><th>How to write it in Blood</th><th>Result for the Simple lock</th></tr></thead><tbody>
 <tr><td>Always P</td><td>□P</td><td><code>check</code> on <code>Model</code></td><td>"Never used at the same time" holds</td></tr>
 <tr><td>Eventually P</td><td>◇P</td><td><code>.Eventually</code></td><td>"B eventually uses it" holds</td></tr>
@@ -154,7 +154,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 </tbody></table></div>
 <p>The ◇, □◇, and ◇□ rows are the result of adding "strong fairness to B's <code>EnterB</code>, weak fairness to <code>AskB</code>." ⇝ held with only strong fairness on <code>EnterB</code>. Fairness is explained next.</p>
 
-<h3>Naming P and Q</h3>
+<h3 id="naming">Naming P and Q</h3>
 <p>We turn "B is waiting" and "B is using it," which show up in the properties, into an enum, and write in <code>holds</code> which states they hold in.</p>
 <div class="box"><pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Prop</span> { <span class="hl-t">WaitingB</span>, <span class="hl-t">UsingB</span> }
@@ -176,7 +176,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
     }
 }</pre></div>
 
-<h3>Checking it</h3>
+<h3 id="checking">Checking it</h3>
 <div class="box"><pre><span class="hl-c">// the two are never using it at the same time
 </span><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">never_both</span>(lock: <span class="hl-t">Lock</span>) -&gt; verify.<span class="hl-t">Proof</span>&lt;<span class="hl-t">Act</span>&gt; {
     verify.spec&lt;<span class="hl-t">Lock</span>, <span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt;(lock).try_explore(.{}).verdict
@@ -201,12 +201,12 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
     b_gets_lock(.<span class="hl-t">Simple</span>, [.<span class="hl-t">Strong</span> { law: .<span class="hl-t">EnterB</span> }]).assert_proved()
 }</pre></div>
 
-<h3>A counterexample becomes a "loop"</h3>
+<h3 id="loop-counterexample">A counterexample becomes a "loop"</h3>
 <p>"Guaranteed to happen eventually" breaks when <b>it never happens no matter how long you wait</b>. Since the number of states is limited, a sequence of moves that goes on forever must return to some earlier state, forming a loop. So <code>pkg/verify</code> searches the explored diagram for a loop that keeps going around while B never gets to use it.</p>
 <div class="box"><pre>after <span class="hl-t">AskB</span>, repeat [<span class="hl-t">AskA</span> → <span class="hl-t">EnterA</span> → <span class="hl-t">LeaveA</span>] forever</pre></div>
 <p>This is the actual counterexample that came out, the thick loop in the Simple diagram above.</p>
 
-<h3>Fairness: ruling out impossible bad luck</h3>
+<h3 id="fairness">Fairness: ruling out impossible bad luck</h3>
 <p>In this loop, there are moments when B could enter, but B's turn never comes around even once. <b>Fairness</b> is the assumption that such persistent bad luck never happens.</p>
 <div class="scroll"><table><thead><tr><th>Assumption</th><th>Meaning</th><th>Does B always get to use it?</th></tr></thead><tbody>
 <tr><td>None</td><td>Any bad luck is possible</td><td><b class="b">Breaks</b></td></tr>
@@ -216,7 +216,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 <p>In the loop, B cannot enter while A is using it. Since it is not possible "forever," weak fairness cannot rule out this loop. But it becomes possible "over and over," every time A finishes using it, so strong fairness can rule it out.</p>
 <p>In other words, for this model, assuming "if B's chance to enter keeps coming up, B eventually enters" lets us say that B is never left waiting forever. The lock itself has nothing that prevents endless waiting, and I have not shown that the real thing meets this assumption. The OS sharing execution time fairly does not guarantee this assumption holds. In the real thing, you can add a rule to the lock itself, such as letting whoever waited first enter first.</p>
 
-<h3>What this tells us, and what it does not</h3>
+<h3 id="what-it-tells">What this tells us, and what it does not</h3>
 <ul>
 <li>Simple was checked across all 8 of its reachable states. So for this model, "two people never use it at the same time" did not just happen to pass.</li>
 <li>What I checked was the model. Whether the real lock program behaves as the model says is checked next, with <code>conform</code>.</li>
@@ -276,7 +276,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 <div class="box"><pre>expected proved, got violated conform <span class="hl-t">LeaveA</span> conform.drift:
 conform and its code disagree on <span class="hl-t">LeaveA</span></pre></div>
 <p>It reported "when <code>LeaveA</code> ran, the model and the real state drifted apart (drift)," down to the name of the operation that was wrong.</p>
-<h3>What even conform does not tell you</h3>
+<h3 id="conform-limits">What even conform does not tell you</h3>
 <ul>
 <li>It only checks moves that exist in the model. For example, a mistake that lets B enter while A is using it would not be caught by this model.</li>
 <li>Moves run one at a time, in order. The lock in this example also runs as a single sequence, without starting threads. For a record of things that really ran at the same time, a separate feature called <code>linearizable</code> checks that. I have only read about this one in the docs.</li>

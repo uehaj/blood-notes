@@ -144,7 +144,7 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}
 </tbody></table></div>
 <p>最初の引数（<code>"root"</code> や <code>"add"</code>）は<b>キー</b>です。同じ親を持つ部品どうしを見分ける名前で、親からのキーの並びが前回と同じなら、フォーカスやアニメーションの途中経過が引き継がれます。</p>
 <div class="pair"><div>
-<h3 style="margin-top:0">少し大きい例</h3>
+<h3 id="bigger-example" style="margin-top:0">少し大きい例</h3>
 <p>「<a href="lock-statechart.html">モデル検査</a>」の章で調べる鍵の例を、アプリにしたものです。A さんと B さんが1つの部屋を取り合う決まりはその章のモデルと同じで、「Simple」は部屋が空いているときだけ入れる鍵、「Broken」は鍵を見ずに入れてしまう間違った版です。あちらではコンピューターが全部の状態をたどりますが、こちらでは操作を1つずつ手で選んで進めます（<a href="https://github.com/uehaj/blood-notes/blob/main/demo/lock/main.blood">全コード</a>）。<b>この図は wasm にしてあり、ここで操作できます。</b>廊下と部屋の絵は <code>v.stack</code> で部品を重ねて作り、A さん、B さん、鍵、扉の位置は <code>v.spring</code> に渡しています。目標の位置が変わると、<code>v.spring</code> が途中の値を1こまずつ返すので、滑らかに動きます。上の切り替えは <code>ui.kit.segments</code> です。</p>
 <p>「A だけ自動で動かす」は <code>cmds.after</code> を使い、「0.8秒後に自分へメッセージを送る」ことをくり返しています。</p>
 <p><b>試し方：</b>「Broken」を選び、「A が待つ」「A が入る」「B が待つ」「B が入る」の順に押すと、2人が同時に部屋へ入り、部屋が赤くなります。「Simple」では、先に入った人が鍵を持って扉を閉めるので、最後の「B が入る」が暗くなり、押しても入れません。</p>
@@ -163,21 +163,21 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}
     w.input_with(<span class="hl-k">mut</span> s, .<span class="hl-t">Activate</span> { id: add }, draw, on)
     <span class="hl-k">assert</span> s.count == <span class="hl-n">1</span>
 }</code></pre>
-<h3>実行例</h3>
+<h3 id="example-run">実行例</h3>
 <pre><code>$ blood test
 ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0</code></pre>
 
 <h2 id="wasm">wasm にして、ブラウザで動かす</h2>
 <p>同じカウンターは、wasm（WebAssembly）にしてブラウザでも動かせます。<b>下の画像の版では、<code>draw</code> と <code>on</code> を1文字も変えていません。</b>（「最小のアプリ」の触れるカウンターは、文字が切れないように <code>draw</code> を直した版です。）Blood のコードで変えたのは、窓を開く <code>main</code> の代わりに、JavaScript から呼ばれる関数を置いたことです。ほかに、<code>package.blood</code> の設定と HTML が要ります。</p>
 <figure><img src="data:image/png;base64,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o0aNuvjii3Zmy7Vr1/70pz+dPfulBGCXCA5ovlq1Ktj+Bumsxvz586+//vpZs15MAHaDg0aB7dl7771Hjhx55JFHJgC7wQwHsE1ZWVmdKg0dOvT1118/66yz16xZkwDUnhkOaL7efHPBsgwrVqxYv379ts5cftBBB73wwvMjRoxIAGrPDAc0X88///wRR3xry/GuXbsOGTL43HPPa936C+cYzc3NveKKy994442FCxcmALVhhgOo6cMPP7zrrrv79+9/1VVX1bjqW7rIMnHixASglsxwANt05513vffe4jvuuD1zsH37PS+99NeXX35FUo/atGmTecqQbfni526yEqDBEBzA9syYMeM///PeH//41MzBwYMH10NwVF+5LalIn1pPq+Tm5iRAg2FJBdiBsWP/o8bCSlFRURIsLy8v2T25uS0SoMEQHMCOrVy5MvNhbm5uurCSROrSZZ9k97RsmZ8ADYYlFWj6WrcuzPx1f926dTVmLHZo0aL3OnTokDkycOCgJ554IgmzZs3aNWvW5OTklJSUlJaWbt5cVl6ebOsju0nl+kt2dpKTk5udndOyZcuCgvyPPvo4ARoMwQFNXPqePWfOnMzjIe677/7LLrssqY0NGzbUGCkt3ZhEWrVq1aBB/5AATYUlFWjiNlfKHDnssEFJLfXs2bPGyKuvzksAdprggKbv448/ynzYrVv33r17JTuta9cuPXv2yBwpLy9PZyASgJ0mOKDpmzv3C7MR6fLKbbfdnp29s//8b7xxQo2RJUuWJAC1ITig6bv++utrHG6ZTlpMnTo1N3fHR3HdfvvtffvuX2PwmmuuTQBqQ3BA05dOSDz99NM1BtNVlTlzXjn11FO3tdegQYNmzZp11FE1L0y/evXqxx57LAGojay2bcNP4FMnCgsLE2BXtW7detasF/Lzt3JqirKysrfffue11+Z98skn69dv6NSpU+/evQcOHLDVf3TpTMmpp/7klVdeTnbvm5k7d071w/PP/9n06dMSoEEqLi5O6oKPxUKzsG7duuHDhz/66KMtWtQ8/2a6sPK1r/VL/+zM81x44f/fzdoAmiczHNCM7L///vfd9/uCgoJd2DedCLniiismT34g2W1t2rTJrJbySkm8H//41HnzfJoXascMB1BrCxcuHDhw0FVXjR86dGjmqcB2aMGCt846a/SKFSuTulDjYNXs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990ddsOjj/53Ghxt2rTp2LHjkiVLXn117iGHHFr1IduGqWvXiuBIv9sPPvjrpk2bMqd4qg5WSb/5qo8N15CdXXEdlu985zvz57+RADEEBzQRe++997XXXvPcc38uKak4ZHLp0qUffvjBVrf8+tcHbGvyI9Ozz/4pXZdJF19OPvmkm2++Zfjwk9KFlSFDBicNVceOFScoW7z4vX79+ubm5mZOZlR9YjaVn59X47WnFVJ18Oz69RsSIIzggKbg9NPPGDNmTPrG+dln6YJCxRvtlCkPjh8/fqsbpyGyM2e6SpdRPvnkk86dOw8efEwaHFUjf/zjtKShatu2bXr7299OrDoje7WCgoIFC96sOu9IWhsDBgzc8kiO9Ks1zjcK1C3BAY1V+sv6aaedtt9++yWVJ59IZyNmz549fvzVF130i3Rk5MgR3/jGYcnuefnlV9JVlb59+yYN3uGHfyMvLy/9IcyfP7/Gl8aOvSLtiU8//fQvf/nLwQcfPGnSpHT1pMY2agOiCQ5ofNK3z2nT/tirV6+qIyrSd9mZM2f+4he//PDDD6u32atSsnuefvrpNDhatSrcc8+ilStXJQ3Y6NFnJZUfQqlxWGjaZCNGjEgqsuPfn3322VdeefnAAw94+OEHTzllhANIoT4JDmh80l/H9923W1ob69evf/jhP1x55ZU1ruKWVFxO5Z4JE27a6u5z585Jds4zzzxTdee73z0+nRhIGqqcnJxvfvObSeVCUub4zTffdMIJJ6R3Xnxx9v3335/eufDCC6+77rp0VeXFF2eNGvWTd955JwHqheCARunuu+9evHhx1ZvoVq1bV7z7Z7halz5LcXFhYeExxxzdkINj/Phx6QJTOtNz000VjZX2x7nnnnP22We3adMmfThr1ovVV6F76KGH07WViRMndu7c+emnn5o3b964cePSDRIgWFbbtkVJY5D+l5dAE1VSUpLUnTvuuGPYsKHpesG2TkmersiUlpb26tV7J54sXVV5qk+fPitWrDzkkEOSXVJ1xvGdV9ufRvfu3f/85xlZWVnPPffcjBkzf/SjH/bs2bNqsamsrOymm26+5pprauzy1a9+9dZbb0lfV9XDjRs3vvXWW4888t933XVXsktq+xqhEUl/60jqQsP9SD2wa6rObp6+127chiTjKio79D//8356W1TULp1CSBqkk08+OX056TLTP//zOcOGHdu7d++0NtLeeuaZZw89tP+WtZFatGjR4MFDRo8eXXV+1fz8/EMqJUAYMxzw5avbGY5HHvlD//79x44de8cdv93qBh988Nd09WEnTxjar1/fvfbae+bMmbt8CbfoGY7UmDFjli9fni767LPPPulyyUMPPXTvvb/buLF0Z/bt1KnTmWeeOWTIMSeddMoun/jcDAdNWF3NcAgO+PLVbXA0NPUQHF86wUETZkkFAGg0BAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhchPgy+Zao5n8NKBJMsMBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAIQTHABAOMEBAITLTRqJ4uLiBABonMxwAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADhBAcAEE5wAADh/hcAAP//7pBB/QAAAAZJREFUAwCZqz/SkwTuBQAAAABJRU5ErkJggg==" width="360" alt="暗い背景に「3 回」と、ボタン2つ。ボタンの文字は「増や」「戻」までしか見えない"><figcaption>Chrome で「増やす」を3回押した画面</figcaption></figure>
-<h3>誰が何をするか</h3>
+<h3 id="wasm-roles">誰が何をするか</h3>
 <div class="scroll"><table><thead><tr><th>担当</th><th>すること</th></tr></thead><tbody>
 <tr><td>wasm（Blood）</td><td>状態を持つ。配置を計算し、どのボタンが押されたかを決める</td></tr>
 <tr><td>ブラウザ（JavaScript）</td><td>図形と文字を描く。マウスとキーの操作を wasm に伝える</td></tr>
 <tr><td>透明な HTML のボタン</td><td>キーボード操作と読み上げのために、絵のボタンに重ねて置かれる</td></tr>
 </tbody></table></div>
 <p>JavaScript の部分は、公式パッケージ <code>ui.web</code> に入っています。自分で書くのは、次の3つです。</p>
-<h3>1. 設定</h3>
+<h3 id="wasm-config">1. 設定</h3>
 <p><code>package.blood</code> に <code>ui.web</code> を足し、外に見せる関数の名前を書きます。0.0.30 では、<code>ui.web</code> にも <code>allow_ffi: true</code> が要ります（0.0.28 では要りませんでした）。</p>
 <pre><span class="hl-t">Package</span> {
     name: <span class="hl-s">"</span><span class="hl-s">webc</span><span class="hl-s">"</span>
@@ -188,7 +188,7 @@ ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0</code></pr
     ]
     ffi: <span class="hl-t">Ffi</span> { symbols: [<span class="hl-s">"</span><span class="hl-s">open_surface</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">close_surface</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">step_surface</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">edit_surface</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">read_surface_*</span><span class="hl-s">"</span>] }
 }</pre>
-<h3>2. JavaScript から呼ばれる関数</h3>
+<h3 id="wasm-function">2. JavaScript から呼ばれる関数</h3>
 <p>公式の <a href="https://github.com/anomalyco/blood/blob/v0.0.30/tools/ui-preview/frame.blood">frame.blood</a>（MIT ライセンス）を写し、<code>namespace</code> と型の名前を自分のものに直しました。関数は16個ありますが、どれも短い橋渡しです。中心は、1こま進めるこの関数です。</p>
 <pre>@export(<span class="hl-s">"</span><span class="hl-s">step_surface</span><span class="hl-s">"</span>)
 <span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">step_surface</span>(
@@ -200,7 +200,7 @@ ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0</code></pr
     ui.web.write_header(h, <span class="hl-k">mut</span> header)
 }</pre>
 <p><code>@export</code> は、外から呼べるようにする印です。<code>Held</code> は、アプリの状態と画面をまとめた自作の struct です。</p>
-<h3>3. HTML</h3>
+<h3 id="wasm-html">3. HTML</h3>
 <p>描く場所を用意し、<code>host.js</code> を読み込みます。<code>id</code> の名前は決まっています。見た目の CSS は省きました。canvas とボタンを重ねる指定が要るので、公式の <a href="https://github.com/anomalyco/blood/blob/v0.0.30/tools/ui-preview/index.html">index.html</a> を参考にしてください。</p>
 <pre><code>&lt;div id=<span class="hl-s">"</span><span class="hl-s">surface</span><span class="hl-s">"</span> data-height=<span class="hl-s">"</span><span class="hl-s">180</span><span class="hl-s">"</span>&gt;
   &lt;canvas id=<span class="hl-s">"</span><span class="hl-s">back</span><span class="hl-s">"</span> aria-hidden=<span class="hl-s">"</span><span class="hl-s">true</span><span class="hl-s">"</span>&gt;&lt;/canvas&gt;
@@ -209,7 +209,7 @@ ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0</code></pr
 &lt;/div&gt;
 &lt;p id=<span class="hl-s">"</span><span class="hl-s">error</span><span class="hl-s">"</span> role=<span class="hl-s">"</span><span class="hl-s">alert</span><span class="hl-s">"</span> hidden&gt;&lt;/p&gt;
 &lt;script <span class="hl-k">type</span>=<span class="hl-s">"</span><span class="hl-s">module</span><span class="hl-s">"</span> src=<span class="hl-s">"</span><span class="hl-s">host.js</span><span class="hl-s">"</span>&gt;&lt;/script&gt;</code></pre>
-<h3>ビルドして、開く</h3>
+<h3 id="wasm-build">ビルドして、開く</h3>
 <pre><code>$ blood build webc --cdylib --target wasm32-unknown-unknown -o surface.wasm
 ok: built webc -&gt; surface.wasm</code></pre>
 <p>次のファイルを1つのフォルダに集め、<code>python3 -m http.server</code> などで配ります。HTML を直接開くだけでは動きません。</p>
@@ -218,7 +218,7 @@ ok: built webc -&gt; surface.wasm</code></pre>
 <li><code>ui.web</code> の <code>js</code> フォルダにある <code>host.js</code>、<code>window.js</code>、<code>render.js</code>、<code>editor.js</code>、<code>abi.js</code>、<code>trap.js</code>。場所は <code>blood pkg info ui.web</code> の <code>cached</code> に出ます</li>
 <li><code>ui</code> の <code>linux/shaders.wgsl.inc</code>。名前を <code>ui.wgsl</code> に変えます</li>
 </ul>
-<h3>試して分かったこと</h3>
+<h3 id="wasm-learned">試して分かったこと</h3>
 <p>最初の3つは、0.0.23 の開発用ビルドで見たことです。</p>
 <ul>
 <li><b>日本語のボタンは、文字が切れました。</b>画像では「増やす」の最後が見えません。Web 版は文字の幅をおおよその値で計算すると、公式の説明にあります。数字や記号でも末尾が切れることがあり、<code>v.text_box</code> で幅を広く取る（<code>.Fill</code> や、余裕を持たせた <code>.Fixed</code>）と直りました。</li>
@@ -262,7 +262,7 @@ ok: built webc -&gt; surface.wasm</code></pre>
 <h2 id="four-ways">同じカウンターを4つで書く</h2>
 <p>Blood 版は上に載せたものです。残りの3つを並べます。</p>
 
-<h3>SwiftUI</h3>
+<h3 id="swiftui">SwiftUI</h3>
 <details><summary>SwiftUI のコードと実行結果</summary>
 <div class="pair"><div><pre><code><span class="hl-k">import</span> <span class="hl-t">SwiftUI</span>
 
@@ -292,7 +292,7 @@ ok: built webc -&gt; surface.wasm</code></pre>
 </details>
 <p>掲載した4例の中では一番短いコードです。回数を変える処理を、2つのボタンに直接書いています。処理が増えたら、モデルやメソッドにまとめることもできます。</p>
 
-<h3>Electron</h3>
+<h3 id="electron">Electron</h3>
 <details><summary>Electron のコードと実行結果</summary>
 <div class="pair"><div>
 <p class="sub">package.json</p><pre><code>{
@@ -333,7 +333,7 @@ document.querySelector(<span class="hl-s">"#reset"</span>).onclick = () =&gt; { 
 </details>
 <p>窓を開くプログラムと画面のプログラムが別々に動きます。この例は UI ライブラリを使っていないので、状態を変えた後に <code>show()</code> を自分で呼んでいます。呼び忘れると画面は古いままです。これは Electron の制約ではなく、この書き方の性質です。React の <code>useState</code> で回数を管理すれば、状態の更新に応じて画面が描き直されるので、<code>show()</code> を呼ぶ必要はなくなります。</p>
 
-<h3>Flutter</h3>
+<h3 id="flutter">Flutter</h3>
 <details><summary>Flutter のコード（未実行）</summary>
 <div class="pair"><div><pre><code><span class="hl-k">import</span> <span class="hl-s">'</span><span class="hl-s">package:flutter/material.dart</span><span class="hl-s">'</span>;
 
@@ -394,11 +394,11 @@ document.querySelector(<span class="hl-s">"#reset"</span>).onclick = () =&gt; { 
 <tr><th>同、2〜11回目の中央値</th><td class="me-col">178 ms</td><td>189 ms</td><td>251 ms</td></tr>
 <tr><th>同、2〜11回目の範囲</th><td class="me-col">165〜187 ms</td><td>153〜205 ms</td><td>215〜551 ms</td></tr>
 </tbody></table></div>
-<h3>0.0.23 から 0.0.28 で変わったか</h3>
+<h3 id="version-change">0.0.23 から 0.0.28 で変わったか</h3>
 <p>同じコードを両方の版で作り、同じときに交互に起動しました。<b>メモリは減っていました</b>。11回とも、ほぼ同じ値です。</p>
 <figure class="fig" data-fig="ui-mem" style="margin:1.2rem 0"><svg viewBox="0 0 340 170" role="img" aria-label="pkg/ui のカウンターのメモリ。3秒後は 37 MB から 29 MB、最大は 231 MB から 143 MB に減った" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="6" y="18" style="fill:var(--ink);font-size:12.5px;text-anchor:start;font-weight:700">3秒後</text><text x="6" y="43" style="fill:var(--ink);font-size:12px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">0.0.23</text><g class="b"><rect x="60" y="28" width="33" height="22" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="76.5" y="43.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="99" y="43" style="fill:var(--ink);font-size:12px;text-anchor:start">37 MB</text><text x="6" y="71" style="fill:var(--ink);font-size:12px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">0.0.28</text><g class="b"><rect x="60" y="56" width="26" height="22" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="73.0" y="71.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="92" y="71" style="fill:var(--ink);font-size:12px;text-anchor:start">29 MB</text><text x="6" y="98" style="fill:var(--ink);font-size:12.5px;text-anchor:start;font-weight:700">それまでの最大</text><text x="6" y="123" style="fill:var(--ink);font-size:12px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">0.0.23</text><g class="b"><rect x="60" y="108" width="203" height="22" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="161.5" y="123.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="269" y="123" style="fill:var(--ink);font-size:12px;text-anchor:start">231 MB</text><text x="6" y="151" style="fill:var(--ink);font-size:12px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">0.0.28</text><g class="b"><rect x="60" y="136" width="126" height="22" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="123.0" y="151.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="192" y="151" style="fill:var(--ink);font-size:12px;text-anchor:start">143 MB</text></svg></figure>
 <p>窓を検出するまでの中央値は、0.0.23 が 167 ms（135〜206 ms）、0.0.28 が 178 ms（165〜187 ms）でした。範囲が重なるので、起動の速さが変わったとは言えません。</p>
-<h3>メモリが減った理由</h3>
+<h3 id="memory-drop">メモリが減った理由</h3>
 <p>画面に出す文字は、一度絵にして、<b>アトラス</b>という画像にためておきます。0.0.23 と 0.0.28 の間で、文字用のアトラスの作り方が2つ変わっていました。1つは初めの大きさ、もう1つは置き場所と書き込み方です。</p>
 <figure class="fig" data-fig="ui-atlas" style="margin:1.2rem 0"><svg viewBox="0 0 340 184" role="img" aria-label="文字のアトラス。0.0.23 は 2048×2048 で GPU 専用、0.0.28 は 512×512 から始めて CPU と共有する" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="80" y="18" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace;font-weight:700">0.0.23</text><text x="256" y="18" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace;font-weight:700">0.0.28</text><g class="b"><rect x="20" y="30" width="120" height="120" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="80.0" y="86.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">2048×2048</text><text x="80.0" y="103.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">4 MB</text></g><g class="b"><rect x="241" y="75" width="30" height="30" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="256.0" y="94.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="256" y="124" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">512×512</text><text x="256" y="142" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">0.25 MB。足りなければ広げる</text><text x="80" y="172" style="fill:var(--ink);font-size:12px;text-anchor:middle">GPU 専用。GPU が写す</text><text x="256" y="172" style="fill:var(--ink);font-size:12px;text-anchor:middle">共有。CPU が直接書く</text></svg></figure>
 <p>公式のソースを手元に写し、0.0.28 の設定を1つずつ昔に戻して、5回ずつ測りました。</p>

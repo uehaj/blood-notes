@@ -1,4 +1,5 @@
-  // 検索：各ページの中身を見出し（h2）ごとに区切り、すべての語を含む所を並べる
+  // 検索：各ページの中身を、節（h2）、小見出し、コラムごとに区切り、すべての語を含む所を並べる。
+  // 語が小見出しの中に全部あれば小見出しを、いくつかの小見出しに散らばっていれば節を出す
   var q = document.getElementById('q'), hits = document.getElementById('hits'), index = null;
   function norm(s){ return s.normalize('NFKC').toLowerCase(); }
   function sections(){
@@ -8,17 +9,28 @@
       var f = document.getElementById('pg-' + id);
       var d = new DOMParser().parseFromString(f.getAttribute('srcdoc'), 'text/html');
       d.querySelectorAll('script,style,svg,.share').forEach(function(x){ x.remove(); });
-      var now = {hash: id, page: f.title, head: '', text: ''}; out.push(now);
+      var now;
+      function open(sec, head, level, up, scope){
+        now = {hash: id + (sec && '/' + sec), page: f.title, head: head, level: level, up: up, scope: scope, own: '', text: ''}; out.push(now); }
+      function add(x){ now.own += x; for (var s = now; s; s = s.up) s.text += x; }
+      open('', '', 1, null, null);
       var w = d.createTreeWalker(d.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT), n;
       while ((n = w.nextNode())) {
-        if (n.nodeType === 3) now.text += n.data;
-        else if (n.tagName === 'H2') { now = {hash: id + '/' + n.id, page: f.title, head: n.textContent, text: ''}; out.push(now); }
-        else if (/^(P|LI|TD|TH|TR|PRE|DIV|H1|H3|H4)$/.test(n.tagName)) now.text += ' ';
+        while (now.scope && !now.scope.contains(n)) now = now.up;  // コラムや枠を出たら、外側の節に戻る
+        if (n.nodeType === 3) { add(n.data); continue; }
+        var col = n.tagName === 'H3' && n.parentNode.matches('aside.col[id]') && n.parentNode;
+        if (n.tagName === 'H2') open(n.id, n.textContent, 2, null, null);
+        else if (col || /^H[34]$/.test(n.tagName) && n.id) {
+          var level = col ? 3.5 : +n.tagName[1];
+          while (now.up && now.level >= level) now = now.up;
+          add(' '); open(col ? col.id : n.id, n.textContent, level, now, n.closest('aside.col, .panel')); }
+        else if (/^(P|LI|TD|TH|TR|PRE|DIV|H1|H3|H4)$/.test(n.tagName)) add(' ');
       }
     });
     out.forEach(function(s){
       s.text = s.text.replace(/\s+/g, ' ').normalize('NFKC'); s.low = s.text.toLowerCase();
-      s.top = norm(s.page + ' ' + s.head); });
+      s.own = norm(s.own); s.name = norm(s.head || s.page);
+      s.top = norm(s.page + ' ' + (s.up ? s.up.head + ' ' : '') + s.head); });
     return out;
   }
   function snippet(el, s, word){
@@ -33,8 +45,15 @@
     hits.hidden = !words.length; hits.textContent = '';
     if (words.length) {
       index = index || sections();
-      var found = index.filter(function(s){ return words.every(function(w){ return s.low.includes(w) || s.top.includes(w); }); });
-      function score(s){ return words.filter(function(w){ return s.top.includes(w); }).length; }
+      // 小見出しは、章や節の題に当たっただけでは出さない（節の中の小見出しが、全部並んでしまうため）
+      function hit(s, body){ return words.every(function(w){ return body.includes(w) || s.top.includes(w); })
+        && (!s.up || words.some(function(w){ return body.includes(w) || s.name.includes(w); })); }
+      index.forEach(function(s){ s.inner = false; });
+      var found = index.slice().reverse().filter(function(s){  // 内側から見る
+        var ok = hit(s, s.own) || !s.inner && hit(s, s.low);
+        if (s.up && (ok || s.inner)) s.up.inner = true;
+        return ok; }).reverse();
+      function score(s){ return words.filter(function(w){ return s.top.includes(w); }).length + words.filter(function(w){ return s.name.includes(w); }).length; }
       found.sort(function(a, b){ return score(b) - score(a); });
       var p = document.createElement('p');
       p.textContent = found.length ? found.length + '件' + (found.length > 40 ? '（40件まで表示）' : '') : '見つかりません';

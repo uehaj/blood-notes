@@ -76,10 +76,10 @@ pre.err{border-left:5px solid #b3261e;margin:0 0 16px;white-space:pre-wrap;overf
 <div class="take"><b class="k">Give it away</b><code>take(move s)</code><span>It becomes the other side's. Using <code>s</code> after that is a compile error.</span></div>
 </div>
 <p>The above is Blood's way of writing it. The table below lines up how to write the same three ways in Rust. The way you write it also changes depending on whether what you pass is the whole string, part of it, or a literal you wrote directly.</p>
-<h3>How to read the table</h3>
+<h3 id="reading-table">How to read the table</h3>
 <p><code>read</code>, <code>edit</code>, <code>take</code> are function names made up for this explanation. <code>s</code> is the variable that owns the string, and <code>w</code> is a view (what Rust calls a slice) of part of <code>s</code>. The colored parts are the markers or conversions that decide how it's passed.</p>
 <section class="pre">
-<div><h3>Setup: how <code>s</code> and <code>w</code> are made</h3>
+<div><h3 id="setup">Setup: how <code>s</code> and <code>w</code> are made</h3>
 <div class="d"><span>Rust</span><code>let <b class="edit">mut</b> s = String::from("hello world");</code><span></span><code>let w = &amp;s[0..5];</code><span>Blood</span><code>let s = "hello world"</code><span></span><code>let w = s[0..5]</code></div><p class="note">In Rust, <code>s</code> needs <code>mut</code> so it can be passed to <code>edit</code>. Blood's <code>let</code> is mutable from the start.</p></div>
 <svg viewBox="0 0 400 128" role="img" aria-label="s owns all of hello world, and w views its first 5 bytes, hello"><g id="cells"></g>
 <text x="4" y="24" class="n">s</text><text x="24" y="24">Owner. Holds the whole thing.</text><path d="M34 34H364" class="own"/>
@@ -102,7 +102,7 @@ pre.err{border-left:5px solid #b3261e;margin:0 0 16px;white-space:pre-wrap;overf
 </tbody>
 </table></div>
 
-<h3 style="margin-top:28px">What the table shows: the default choice differs</h3>
+<h3 id="default-choice" style="margin-top:28px">What the table shows: the default choice differs</h3>
 <p>Of the three ways to pass something, <b class="in">which one you get when you add no marker</b> differs. Rust chooses to give it away; Blood chooses to lend it (a read-only borrow).</p>
 <div class="pair"><div class="rs"><b>Rust: give it away</b><pre><span class="hl-k">fn</span> <span class="hl-f">f</span>(s: <span class="hl-t">String</span>) { }
 
@@ -185,9 +185,9 @@ n += <span class="hl-n">1</span></pre></div></div>
 <tr><td>Borrow and view a sequence</td><td><code>&amp;[T]</code></td><td><code>[T]</code></td></tr>
 </tbody></table></div>
 <p>Only <code>String</code> is missing; <b class="in"><code>Vec</code> is in Blood too</b>.</p>
-<h3>Why Rust has two</h3>
+<h3 id="rust-two-strings">Why Rust has two</h3>
 <p>"Owning characters" and "viewing characters" can do different things. An owner can append to the end, and cleans up when it's done. The viewing side neither appends nor cleans up, but can point at just part of it without duplicating. Rust expresses this difference through the type's name (per the explanation in <a href="https://doc.rust-lang.org/book/ch04-03-slices.html">chapter 4</a> and <a href="https://doc.rust-lang.org/book/ch08-02-strings.html">chapter 8</a> of The Rust Programming Language).</p>
-<h3>Why one is enough in Blood</h3>
+<h3 id="blood-one-string">Why one is enough in Blood</h3>
 <p>Blood has this difference too, but expresses it through how it's passed, not the type's name. Write nothing on an argument and you just borrow and read; write <code>move</code> and you receive it. So both a whole string and part of one can be received through the same <code>str</code> argument.</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">count</span>(s: <span class="hl-t">str</span>) -&gt; <span class="hl-t">u64</span> { s.len() }
 
@@ -205,7 +205,7 @@ n += <span class="hl-n">1</span></pre></div></div>
     <span class="hl-k">assert</span> s == <span class="hl-s">"</span><span class="hl-s">hello world</span><span class="hl-s">"</span>
 }</pre>
 <p style="margin-top:14px">In the second test, appending to <code>w</code>, which held part of the string, duplicated <code>w</code> (the same held in a 40-byte test too). The original <code>s</code> can still be used as-is. With <code>let w = s</code> holding the whole thing, appending instead makes <code>s</code> unusable (same as in 3). The official docs say duplicating is something you write with <code>.clone()</code>, so I can't tell whether this behavior is intended.</p>
-<h3 style="margin-top:22px">Sequences still have two types</h3>
+<h3 id="still-two-sequences" style="margin-top:22px">Sequences still have two types</h3>
 <p>Part of a sequence, <code>v[0..2]</code>, has the type <code>[u64]</code>, and passing it to a <code>Vec&lt;u64&gt;</code> argument gives <code>type_mismatch</code>. For a read-only function, making the argument <code>[u64]</code> lets you pass both the whole <code>Vec</code> and part of one.</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">total</span>(v: [<span class="hl-t">u64</span>]) -&gt; <span class="hl-t">u64</span> {
     <span class="hl-k">let</span> n = <span class="hl-n">0</span>
@@ -288,7 +288,7 @@ n += <span class="hl-n">1</span></pre></div></div>
     <span class="hl-k">let</span> c = open()
     close(<span class="hl-k">move</span> c)       <span class="hl-c">// deleting this line is an error
 </span>}</pre>
-<h3 style="margin-top:26px"><code>defer</code>: clean up even if you exit partway through</h3>
+<h3 id="defer" style="margin-top:26px"><code>defer</code>: clean up even if you exit partway through</h3>
 <p>If something that can fail comes after opening it, <code>?</code> creates a path that exits partway through. If you only write the cleanup on the last line, it doesn't close along that path. For a <code>linear</code> type, this is an error too.</p>
 <div class="box"><pre><span class="hl-k">enum</span> <span class="hl-t">Bad</span> { <span class="hl-t">Refused</span> }
 <span class="hl-k">fn</span> <span class="hl-f">send</span>(c: <span class="hl-t">Conn</span>, n: <span class="hl-t">u64</span>) <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } { <span class="hl-k">if</span> n == <span class="hl-n">0</span> { <span class="hl-k">fail</span> .<span class="hl-t">Refused</span> } }

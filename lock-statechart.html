@@ -144,7 +144,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 <p>「同時に使わない」は、状態を1つずつ見れば分かります。しかし「待てば、いつか必ず使える」は、1つの状態を見ても分かりません。その先の、時間の流れを見る必要があります。こうした「いつも」「いつか」を扱うのが<b>時相論理</b>（temporal logic）です。</p>
 <p>Blood では、付属のパッケージ <code>pkg/verify</code> がこれを扱います。言語の文法ではなく、ふつうの enum とトレイトで書き、<code>blood test</code> で調べます。</p>
 
-<h3>書ける性質</h3>
+<h3 id="properties">書ける性質</h3>
 <div class="scroll"><table><thead><tr><th>言いたいこと</th><th>記号</th><th>Blood での書き方</th><th>Simple の鍵で試した結果</th></tr></thead><tbody>
 <tr><td>いつも P</td><td>□P</td><td><code>Model</code> の <code>check</code></td><td>「同時に使わない」は成り立つ</td></tr>
 <tr><td>いつか P</td><td>◇P</td><td><code>.Eventually</code></td><td>「いつか B が使う」は成り立つ</td></tr>
@@ -154,7 +154,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 </tbody></table></div>
 <p>◇、□◇、◇□ の行は、「B の <code>EnterB</code> に強い公平性、<code>AskB</code> に弱い公平性」を付けた結果です。⇝ は <code>EnterB</code> の強い公平性だけで成り立ちました。公平性は、この後で説明します。</p>
 
-<h3>P や Q に名前を付ける</h3>
+<h3 id="naming">P や Q に名前を付ける</h3>
 <p>性質に出てくる「B が待っている」「B が使っている」を enum にし、どの状態で成り立つかを <code>holds</code> に書きます。</p>
 <div class="box"><pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Prop</span> { <span class="hl-t">WaitingB</span>, <span class="hl-t">UsingB</span> }
@@ -176,7 +176,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
     }
 }</pre></div>
 
-<h3>調べる</h3>
+<h3 id="checking">調べる</h3>
 <div class="box"><pre><span class="hl-c">// 2人が同時に使うことは、決してない
 </span><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">never_both</span>(lock: <span class="hl-t">Lock</span>) -&gt; verify.<span class="hl-t">Proof</span>&lt;<span class="hl-t">Act</span>&gt; {
     verify.spec&lt;<span class="hl-t">Lock</span>, <span class="hl-t">State</span>, <span class="hl-t">Act</span>&gt;(lock).try_explore(.{}).verdict
@@ -201,12 +201,12 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
     b_gets_lock(.<span class="hl-t">Simple</span>, [.<span class="hl-t">Strong</span> { law: .<span class="hl-t">EnterB</span> }]).assert_proved()
 }</pre></div>
 
-<h3>反例は「輪」になる</h3>
+<h3 id="loop-counterexample">反例は「輪」になる</h3>
 <p>「いつか必ず」が破れるのは、<b>ずっと待っても起こらない</b>ときです。状態の数は限られているので、ずっと続く動きは、どこかで同じ状態に戻り、輪になります。そこで <code>pkg/verify</code> は、たどった図の中から、B が使えないまま回り続けられる輪を探します。</p>
 <div class="box"><pre><span class="hl-t">AskB</span> の後、[<span class="hl-t">AskA</span> → <span class="hl-t">EnterA</span> → <span class="hl-t">LeaveA</span>] を永遠に繰り返す</pre></div>
 <p>これが実際に出た反例で、上の Simple の図の太い輪です。</p>
 
-<h3>公平性：ありえない不運を除く</h3>
+<h3 id="fairness">公平性：ありえない不運を除く</h3>
 <p>この輪では、B は入れる瞬間があるのに、一度も順番が回ってきません。「そこまで不運なことは起こらない」という前提を置くのが<b>公平性</b>（fairness）です。</p>
 <div class="scroll"><table><thead><tr><th>前提</th><th>意味</th><th>B は必ず使えるか</th></tr></thead><tbody>
 <tr><td>なし</td><td>どんな不運もありえる</td><td><b class="b">破れる</b></td></tr>
@@ -216,7 +216,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 <p>輪の中で、A が使っている間は B は入れません。「ずっとできる」わけではないので、弱い公平性ではこの輪を除けません。A が使い終わるたびに「何度も」入れるようにはなるので、強い公平性なら除けます。</p>
 <p>つまり、このモデルでは「B が入れる機会が何度も来るなら、いつか入る」と仮定すれば、待たされ続けないと言えます。鍵そのものに、待たされ続けるのを防ぐしくみはありません。本物がこの仮定を満たすことも、確かめていません。OS が実行時間を公平に配っても、この仮定が満たされるとは限りません。本物では、鍵の側に、先に待った人から入れるなどの決まりを足す方法があります。</p>
 
-<h3>これで分かること、分からないこと</h3>
+<h3 id="what-it-tells">これで分かること、分からないこと</h3>
 <ul>
 <li>Simple は、たどり着ける8つの状態を全部調べました。このモデルで「2人が同時に使うことはない」のは、偶然通ったのではないと言えます。</li>
 <li>調べたのはモデルです。本物の鍵のプログラムがモデルどおりに動くかは、次の <code>conform</code> で調べます。</li>
@@ -276,7 +276,7 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 <div class="box"><pre>expected proved, got violated conform <span class="hl-t">LeaveA</span> conform.drift:
 conform and its code disagree on <span class="hl-t">LeaveA</span></pre></div>
 <p>「<code>LeaveA</code> をしたとき、モデルと本物の状態がずれた（drift）」と、間違えた操作の名前まで出ました。</p>
-<h3>conform でも分からないこと</h3>
+<h3 id="conform-limits">conform でも分からないこと</h3>
 <ul>
 <li>調べるのは、モデルにある動作だけです。たとえば、A が使っている間に B を入れてしまう間違いは、このモデルでは見つかりません。</li>
 <li>動作を1つずつ順に行わせます。この例の鍵も、スレッドを使わない1本道のものです。本当に同時に動かしたときは、その記録を <code>linearizable</code> という別の機能で調べます。こちらは資料で読んだだけです。</li>

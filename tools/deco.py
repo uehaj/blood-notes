@@ -19,7 +19,8 @@ ICON = f'<link rel="icon" href="{uri(svg(f"""<path d="{SHAPE}" fill="#dc2440"/>{
 # ページの右上に薄い光と、大きな水滴の輪郭
 MARK = uri(svg(f'<path d="{SHAPE}" fill="#dc2440" fill-opacity=".045" stroke="#dc2440" stroke-opacity=".16" stroke-width=".25"/>', "0 0 24 29"))
 PAGE = f"""<style>body {{ background-image:url("{MARK}"),radial-gradient(60rem 30rem at 100% 0,rgba(220,36,64,.13),transparent 70%);
-  background-repeat:no-repeat; background-size:19rem auto,100% 40rem; background-position:right -3rem top -4rem,0 0; }}</style>"""
+  background-repeat:no-repeat; background-size:19rem auto,100% 40rem; background-position:right -3rem top -4rem,0 0; }}
+a.perma {{ margin-right:.3em; text-decoration:none; font-weight:400; opacity:.55; }} a.perma::before {{ content:"#"; }} a.perma:hover,a.perma:focus {{ opacity:1; }} @media print {{ a.perma {{ display:none; }} }}</style>"""
 
 # 目次だけ、上の縁から滴らせる
 DRIP = uri(svg('<path d="M0 0H600V7C585 7 580 9 577 13C574 18 566 18 563 13C560 8 545 7 520 7C500 7 497 10 495 24C494 33 483 33 482 24C480 10 474 8 450 7C420 6 405 7 400 13C397 17 390 17 387 13C383 7 360 7 330 7C312 7 309 11 307 30C306 40 294 40 293 30C291 11 287 8 262 7C230 6 215 8 212 17C210 23 201 23 199 17C196 8 180 7 140 7C118 7 116 10 114 21C113 28 103 28 102 21C100 10 92 7 60 7C40 7 20 7 0 7Z" fill="#dc2440"/>', "0 0 600 40"))
