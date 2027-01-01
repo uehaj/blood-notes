@@ -51,7 +51,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>Making state diagrams</h1>
 <p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
-<h2>What we want</h2>
+<h2 id="goal">What we want</h2>
 <p>An order moves through cart, paid, and shipped. We will check in a diagram what is possible from each state. Draw it by hand, and the diagram goes stale the moment you change the rules. So <b>we write the states and the rules for moving between them as types and a trait, and have the official package <code>pkg/verify</code> make the diagram</b>. This code is called a model.</p>
 <div class="scroll"><svg aria-label="A state diagram going from cart to paid or canceled, and from paid to shipped or canceled" xmlns="http://www.w3.org/2000/svg" width="202.8" height="356.6" viewBox="0 0 202.8 356.6" role="img">
 <rect x="0" y="0" width="202.8" height="356.6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
@@ -131,17 +131,17 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </svg>
 </div>
 <p>This diagram is generated from the model below. The black dot is the start; the double circle is the end.</p>
-<h2>One model gives both a diagram and a check</h2>
+<h2 id="one-model">One model gives both a diagram and a check</h2>
 <p>A model writes down the initial state, what you can do in each state, and what happens when you do it. <code>pkg/verify</code> walks every state from there. You can use what it found for two things.</p>
 <div class="scroll"><table><thead><tr><th>Use case</th><th>Call</th><th>What you get</th></tr></thead><tbody>
 <tr><td>Draw a diagram</td><td><code>render_statechart</code></td><td>A state diagram</td></tr>
 <tr><td>Ask a temporal-logic question</td><td><code>try_liveness_of</code></td><td>Whether "… is guaranteed to happen eventually" holds. If not, a path that breaks it</td></tr>
 </tbody></table></div>
 <p>What backs the diagram is the model, not a temporal-logic formula. A formula is just a question asked of the same model.</p>
-<h2>Setup</h2>
+<h2 id="setup">Setup</h2>
 <pre>$ blood pkg add verify     # walks the states and builds the diagram text
 $ blood pkg add mermaid    # turns the diagram text into an image (SVG)</pre>
-<h2>Write the model, get the diagram</h2>
+<h2 id="write-model">Write the model, get the diagram</h2>
 <p>You write only "what you can do in this state" and "what happens when you do." You never write the arrows.</p>
 <pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>, verify.<span class="hl-t">Statechart</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Order</span> {
@@ -215,7 +215,7 @@ $ blood pkg add mermaid    # turns the diagram text into an image (SVG)</pre>
     }
 }</pre>
 <p><code>blood run</code> produces <code>order.mmd</code> (the Mermaid text) and <code>order.svg</code> (the image).</p>
-<h2>Checking the same model in temporal logic</h2>
+<h2 id="temporal-logic">Checking the same model in temporal logic</h2>
 <p>Looking at the diagram, every path seems to end in "shipped" or "canceled." We ask whether that is really true with <code>Eventually</code>, which expresses "is guaranteed to happen eventually."</p>
 <pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Goal</span> { <span class="hl-t">Shipped</span>, <span class="hl-t">Finished</span> }
@@ -252,12 +252,12 @@ $ blood pkg add mermaid    # turns the diagram text into an image (SVG)</pre>
 <tr><td>Every order eventually ships</td><td><b>Breaks</b>. Counterexample is <code>Cancel</code></td></tr>
 </tbody></table></div>
 <p>The counterexample to the second claim is exactly the arrow in the diagram from "Cart" to "Canceled." With few states, you can check this with a diagram; with many, use temporal logic. How "guaranteed to happen eventually" works is covered in "<a href="lock-statechart.html">Model checking</a>."</p>
-<h2>What to do with the diagram you got</h2>
+<h2 id="using-diagram">What to do with the diagram you got</h2>
 <div class="scroll"><table><thead><tr><th>File</th><th>How to use it</th></tr></thead><tbody>
 <tr><td><code>order.svg</code></td><td>Open it in a browser. Embed it in HTML</td></tr>
 <tr><td><code>order.mmd</code></td><td>Paste it wherever Mermaid renders, such as GitHub Markdown</td></tr>
 </tbody></table></div>
-<h2>Just want the diagram: write arrows on an enum</h2>
+<h2 id="enum-arrows">Just want the diagram: write arrows on an enum</h2>
 <p>There is also a way to make only the diagram, without writing a model. You write the arrows yourself, so there is no check and no guarantee the diagram is correct. Use this only to illustrate a flow.</p>
 <p>Add <code>@derive(verify.Statechart)</code> and, for each variant, write the next state (<code>to</code>) and the trigger (<code>via</code>).</p>
 <pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>, verify.<span class="hl-t">Statechart</span>)
@@ -279,9 +279,9 @@ $ blood pkg add mermaid    # turns the diagram text into an image (SVG)</pre>
     Cart --&gt; Paid : pay
     Paid --&gt; Shipped : ship
     Shipped --&gt; [*]</pre>
-<h2>The diagram vs. the real program</h2>
+<h2 id="real-program">The diagram vs. the real program</h2>
 <p>What this diagram represents is the model. Fix the model, and you regenerate the diagram. When there are too many states and exploration is cut off partway, or when a violation is found, only the arrows walked up to that point are drawn. Whether the real program behaves as the diagram says is a separate question, checked with <code>conform</code> (at the end of "<a href="lock-statechart.html">Model checking</a>").</p>
-<h2>When there are many states</h2>
+<h2 id="many-states">When there are many states</h2>
 <p>Combinations of states grow fast. Two things with 3 states each give 9 combinations; four give 81. Keep diagrams to around 10 states or fewer; beyond that, it is better to look at the <code>check</code> result than at a diagram.</p>
 <p>An example of two people competing for the same thing, and how to find the mistake, is in "<a href="lock-statechart.html">Model checking</a>." Its diagram was produced the same way, with only the layout adjusted by hand.</p>
 </main></body></html>

@@ -48,9 +48,9 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <body><main>
 <h1>まだないもの</h1>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>Rust や TypeScript のつもりで書くと、エラーになります。探し回る前に、あるかないかを確かめます。</p>
-<h2>書き方の違い</h2>
+<h2 id="syntax">書き方の違い</h2>
 <div class="scroll"><table><thead><tr><th>書きたいもの</th><th>代わりに</th></tr></thead><tbody>
 <tr><td><code>import</code>、<code>use</code></td><td>名前を全部書く。<code>std.text.join(…)</code></td></tr>
 <tr><td><code>x as u8</code></td><td><code>x.to_u8()</code></td></tr>
@@ -60,7 +60,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>文末の <code>;</code></td><td>書かない（書いてもエラーにはならないが、資料は省くよう勧めている）</td></tr>
 <tr><td><code>invariant</code></td><td>ループの中に <code>assert</code></td></tr>
 </tbody></table></div>
-<h2>型とトレイト</h2>
+<h2 id="types-traits">型とトレイト</h2>
 <div class="scroll"><table><thead><tr><th>書きたいもの</th><th>代わりに</th></tr></thead><tbody>
 <tr><td><code>dyn Trait</code></td><td><code>enum</code>、<code>&lt;T: Trait&gt;</code>、<code>service</code></td></tr>
 <tr><td><code>impl Square { … }</code></td><td><code>fn Square.area(…)</code></td></tr>
@@ -70,7 +70,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>型引数つきのトレイト関数</td><td>まだない（<code>not_built_yet</code>）</td></tr>
 <tr><td>自作の型の <code>+</code></td><td>ふつうの関数を作る</td></tr>
 </tbody></table></div>
-<h2>しくみ</h2>
+<h2 id="mechanisms">しくみ</h2>
 <div class="scroll"><table><thead><tr><th>書きたいもの</th><th>代わりに</th></tr></thead><tbody>
 <tr><td>外の変数を使うクロージャをしまう</td><td>値を構造体に持たせる（「<a href="blood-closures.html">クロージャ</a>」）</td></tr>
 <tr><td>ライフタイム <code>'a</code></td><td>書かない。コンパイラが調べる（「<a href="blood-borrow.html">借りる、あげる</a>」）</td></tr>

@@ -51,7 +51,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>ターミナルのアプリ（CUI）</h1>
 <p class="sub">Blood 0.0.28、macOS の tmux の中で試しました（0.0.23 で書き、0.0.28 に合わせて直しました）。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>「<a href="blood-ui-public.html">pkg/ui の解説</a>」で作ったカウンターを、窓ではなくターミナルの中で動かします。始めの回数はコマンドの引数で決め、Tab と Enter で操作し、<code>q</code> で終わります。</p>
 <pre class="term">$ ./cui --start 5
 
@@ -62,7 +62,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
  Tab で移動、Enter で押す、q で終わる</pre>
 <p>使う部品は2つです。引数は <code>cli</code>（標準に付属）が読み、画面は公式パッケージの <code>tui</code> が描きます。</p>
 
-<h2>準備：tui を足す</h2>
+<h2 id="setup">準備：tui を足す</h2>
 <p><code>tui</code> と、それが使う <code>terminal</code> は、環境変数を読み、OS の C の関数を呼びます。そのため、<code>package.blood</code> に許可を書きます。書いたら <code>blood pkg lock</code> を実行します。</p>
 <pre><span class="hl-t">Package</span> {
     name: <span class="hl-s">"</span><span class="hl-s">cui</span><span class="hl-s">"</span>
@@ -83,7 +83,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p><code>deps</code> には、自分のコードから直接使うパッケージを書きます。この例は <code>terminal.…</code> と <code>ui.tokens.…</code> も使うので、3つです。書き忘れると <code>undeclared_dep</code> で断られます。0.0.23 では、<code>tui</code> だけを <code>deps</code> に書き、<code>terminal</code> は <code>grants</code> で許可すれば通りました。<code>ffi: Ffi {}</code> は、<code>main</code> の中で <code>std.os.Libc</code> を渡すために要ります。許可の考え方は「<a href="blood-packages.html">外部パッケージ</a>」にあります。</p>
 <figure class="fig" data-fig="tui-grant" style="margin:1.2rem 0"><svg viewBox="0 0 340 156" role="img" aria-label="自分のアプリ cui が、tui、terminal、ui.tokens の3つを直接使う。3つとも deps に書く" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="115" y="4" width="110" height="40" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="28.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">cui</text></g><text x="170" y="62" style="fill:var(--ok);font-size:12px;text-anchor:middle;font-weight:700">直接使う3つを deps に書く</text><path d="M170 70V82" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 82L56 82L56 100" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M56 100L52 93L60 93Z" style="fill:var(--sub)"/><g class="b"><rect x="2" y="104" width="108" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="123.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">tui</text><text x="56.0" y="139.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">画面を描く</text></g><path d="M170 82L170 100" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 100L166 93L174 93Z" style="fill:var(--sub)"/><g class="b"><rect x="116" y="104" width="108" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170.0" y="123.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">terminal</text><text x="170.0" y="139.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">端末を操作する</text></g><path d="M170 82L284 82L284 100" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M284 100L280 93L288 93Z" style="fill:var(--sub)"/><g class="b"><rect x="230" y="104" width="108" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="284.0" y="123.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">ui.tokens</text><text x="284.0" y="139.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">色の組を選ぶ</text></g></svg></figure>
 
-<h2>引数を読む：cli</h2>
+<h2 id="cli">引数を読む：cli</h2>
 <p>受け取りたい引数を struct で書き、<code>@derive(cli.Command)</code> を付けます。引数の定義と、読み取った値を <code>Counter</code> にするコードが、コンパイル時に作られます。動かしたときは、<code>cli.parse</code> が引数を読み、<code>cli.report</code> がヘルプやエラーを表示します。</p>
 <pre>@derive(cli.<span class="hl-t">Command</span>, <span class="hl-t">Copy</span>)
 <span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Counter</span> {
@@ -110,7 +110,7 @@ Usage: counter [OPTIONS]
 
 For more information, try '--help'.</pre>
 
-<h2>画面を作る：tui</h2>
+<h2 id="tui">画面を作る：tui</h2>
 <p>形は <code>pkg/ui</code> と同じです。状態（<code>State</code>）と操作（<code>Msg</code>）を決め、<code>draw</code> が画面にあるものを宣言し、<code>update</code> が状態を変えます。</p>
 <figure class="fig" data-fig="tui-loop" style="margin:1.2rem 0"><svg viewBox="0 0 340 206" role="img" aria-label="draw が State を画面にし、「増やす」で Enter を押すと Msg が送られ、update が State を変える" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="6" width="126" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="67.0" y="25.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">State</text><text x="67.0" y="42.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">count: 5</text></g><path d="M134 29L206 29" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M206 29L199 25L199 33Z" style="fill:var(--sub)"/><text x="170" y="20" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">draw</text><g class="b"><rect x="210" y="6" width="126" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="273.0" y="25.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">画面</text><text x="273.0" y="42.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">5 回</text></g><path d="M273 56L273 144" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M273 144L269 137L277 137Z" style="fill:var(--sub)"/><text x="265" y="96" style="fill:var(--sub);font-size:12px;text-anchor:end">「増やす」で Enter</text><g class="b"><rect x="210" y="148" width="126" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="273.0" y="167.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Msg</text><text x="273.0" y="184.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Add</text></g><path d="M206 171L134 171" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M134 171L141 175L141 167Z" style="fill:var(--sub)"/><text x="170" y="162" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">update</text><g class="b"><rect x="4" y="148" width="126" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="67.0" y="167.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">count += 1</text><text x="67.0" y="184.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Redraw</text></g><path d="M67 144L67 56" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M67 56L71 63L63 63Z" style="fill:var(--ok)"/><text x="75" y="118" style="fill:var(--sub);font-size:12px;text-anchor:start">もう一度描く</text></svg></figure>
 <pre>@derive(<span class="hl-t">Copy</span>)
@@ -149,7 +149,7 @@ For more information, try '--help'.</pre>
 <tr><td><code>on_key</code></td><td>ボタンなどからメッセージが送られなかった操作（キーなど）が、ここに来る</td></tr>
 </tbody></table></div>
 
-<h2>起動する：main</h2>
+<h2 id="main">起動する：main</h2>
 <pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">main</span>() -&gt; <span class="hl-t">u8</span> {
     <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Host</span>, std.os.<span class="hl-t">Libc</span>, std.os.<span class="hl-t">ExitCleanup</span>, terminal.<span class="hl-t">HostSys</span>, terminal.<span class="hl-t">TermWakeCtlSys</span> } {
         <span class="hl-k">let</span> args = <span class="hl-k">try</span> { cli.parse&lt;<span class="hl-t">Counter</span>&gt;(std.os.args())? } <span class="hl-k">catch</span> { u =&gt; <span class="hl-k">return</span> cli.report(u) }
@@ -174,7 +174,7 @@ For more information, try '--help'.</pre>
 <p>長く見えますが、このくらいの小さなアプリなら、変えるのは、引数を読む行、<code>State</code> を作る行、<code>tui.run</code> に渡す3つの関数くらいです。残りは、ターミナルを借りる準備と後始末です。<code>inbox</code> は別のタスクからメッセージを受け取る口、<code>wake</code> は待っている画面を起こすためのものです。<code>tui.run</code> に渡す必要がありますが、この例では、別のタスクから何も送っていません。<code>80, 24</code> は仮の大きさで、起動すると本物の大きさに合わせます。</p>
 <p><code>provide</code> を別の関数に移すと、<code>std.sys.Host</code> を渡せるのは <code>main</code> か <code>test</code> の中だけだとして、<code>blood check</code> に断られました（<code>service_wiring</code>）。</p>
 
-<h2>ターミナルなしでテストする</h2>
+<h2 id="testing">ターミナルなしでテストする</h2>
 <p><code>tui.TestApp</code> は、画面をメモリの中に描きます。Enter を押したことにして、表示が変わるかを調べられます。</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">増やすと1つ増える</span><span class="hl-s">"</span> {
     <span class="hl-k">let</span> state = <span class="hl-t">State</span> { count: <span class="hl-n">5</span> }
@@ -186,7 +186,7 @@ For more information, try '--help'.</pre>
     <span class="hl-k">assert</span> app.contains(<span class="hl-s">"</span><span class="hl-s">6 回</span><span class="hl-s">"</span>)
 }</pre>
 
-<h2>pkg/ui との違い</h2>
+<h2 id="vs-ui">pkg/ui との違い</h2>
 <div class="scroll"><table><thead><tr><th></th><th><code>pkg/ui</code></th><th><code>tui</code></th></tr></thead><tbody>
 <tr><td>動く場所</td><td>窓、ブラウザなど</td><td>ターミナル</td></tr>
 <tr><td>余白や間隔の指定</td><td>小数（<code>12.0</code>）</td><td>整数。文字のマス目で数える</td></tr>
@@ -196,7 +196,7 @@ For more information, try '--help'.</pre>
 </tbody></table></div>
 <p><code>tui</code> は <code>pkg/ui</code> に依存しないので、窓や GPU は要りません。ただし、<code>draw</code> の書き方が少しずつ違うため、この例の <code>draw</code> をそのまま両方で使うことはできません。</p>
 
-<h2>気を付けること、試していないこと</h2>
+<h2 id="notes">気を付けること、試していないこと</h2>
 <ul>
 <li>入力をパイプ、出力をファイルにつなぐと、画面を出さずに終了コード1で終わりました。</li>
 <li>ファイルや通信など、外から来た文字列は <code>v.text_untrusted</code> で出すように、別の関数が用意されています。ターミナルを操作する特別な文字が混ざっていることがあるためです。これは資料で読んだだけです。</li>

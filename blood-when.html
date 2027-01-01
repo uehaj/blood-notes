@@ -50,11 +50,11 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>いつ、どのコマンドで分かるか</h1>
 <p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>間違いは、早く見つかるほど直すのが楽です。どのしくみなら<b>動かす前</b>に分かり、どれは<b>動かすまで</b>分からないのかを並べます。</p>
 <figure class="fig" data-fig="when" style="margin:1.2rem 0"><svg viewBox="0 0 340 210" role="img" aria-label="間違いが見つかる時期。型や所有権は動かす前、性質テストやモデル検査はテスト時、requires や assert は動かしたとき" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><path d="M70 14L270 14" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M270 14L263 10L263 18Z" style="fill:var(--sub)"/><text x="4" y="18" style="fill:var(--sub);font-size:12px;text-anchor:start">早い</text><text x="336" y="18" style="fill:var(--sub);font-size:12px;text-anchor:end">遅い</text><text x="56" y="40" style="fill:var(--ok);font-size:12.5px;text-anchor:middle;font-weight:700">動かす前</text><g class="b"><rect x="2" y="50" width="108" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="68.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">型、match</text></g><g class="b"><rect x="2" y="84" width="108" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="102.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">所有権、linear</text></g><g class="b"><rect x="2" y="118" width="108" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="136.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">needs、fails</text></g><g class="b"><rect x="2" y="152" width="108" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="170.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">const</text></g><text x="170" y="40" style="fill:var(--run);font-size:12.5px;text-anchor:middle;font-weight:700">テスト時</text><g class="b"><rect x="116" y="50" width="108" height="28" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="170.0" y="68.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">verify.property</text></g><g class="b"><rect x="116" y="84" width="108" height="28" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="170.0" y="102.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">モデル検査</text></g><g class="b"><rect x="116" y="118" width="108" height="28" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="170.0" y="136.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">conform</text></g><text x="284" y="40" style="fill:var(--ng);font-size:12.5px;text-anchor:middle;font-weight:700">動かしたとき</text><g class="b"><rect x="230" y="50" width="108" height="28" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="284.0" y="68.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">requires</text></g><g class="b"><rect x="230" y="84" width="108" height="28" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="284.0" y="102.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">ensures</text></g><g class="b"><rect x="230" y="118" width="108" height="28" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="284.0" y="136.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">assert</text></g><g class="b"><rect x="230" y="152" width="108" height="28" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="284.0" y="170.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">where</text></g><text x="170" y="204" style="fill:var(--sub);font-size:11px;text-anchor:middle">主な時期。where と requires は、動かす前に分かることもある</text></svg></figure>
 
-<h2>しくみと、分かる時期</h2>
+<h2 id="mechanisms">しくみと、分かる時期</h2>
 <div class="scroll"><table><thead><tr><th>書くもの</th><th>見つかる間違い</th><th>時期</th><th>条件</th></tr></thead><tbody>
 <tr><td>型、<code>match</code></td><td>型の不一致、場合分けの書き忘れ</td><td><span class="tag ok">動かす前</span></td><td></td></tr>
 <tr><td>所有権、<code>linear</code></td><td>あげた後に使う、片付け忘れ</td><td><span class="tag ok">動かす前</span></td><td>検査には漏れがある（「<a href="blood-borrow.html">借りる、あげる</a>」）</td></tr>
@@ -69,7 +69,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p>下の2つは、「<a href="blood-testing.html">テストの書き方と技法</a>」と「<a href="lock-statechart.html">モデル検査</a>」にあります。</p>
 
-<h2>コマンド</h2>
+<h2 id="commands">コマンド</h2>
 <div class="scroll"><table><thead><tr><th>コマンド</th><th>すること</th><th>使うとき</th></tr></thead><tbody>
 <tr><td><code>blood test</code></td><td>テストと、そこから使われる所だけを調べて動かす</td><td>書いている途中、何度も</td></tr>
 <tr><td><code>blood check</code></td><td>全体の型と所有権を調べる。動かさない</td><td>区切りで</td></tr>
@@ -82,7 +82,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td><code>blood new 名前</code></td><td>新しいプロジェクトを作る</td><td>最初に</td></tr>
 </tbody></table></div>
 
-<h2>test だけでは見落とす</h2>
+<h2 id="test-misses">test だけでは見落とす</h2>
 <p><code>blood test</code> は、テストから使われない関数を調べません。次のコードは、型が間違っているのに <code>test</code> が通りました。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">broken</span>() -&gt; <span class="hl-t">u64</span> { <span class="hl-s">"</span><span class="hl-s">a</span><span class="hl-s">"</span> }          <span class="hl-c">// 数を返すはずが、文字列
 </span>

@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>requires と ensures：事前条件と事後条件</h1>
 <p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>2つの数の真ん中を求めます。小さいほうを <code>lo</code>、大きいほうを <code>hi</code> に渡す決まりです。逆に渡されると、おかしな答えになります。この決まりを、コメントではなく<b>検査される形で書きたい</b>。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">mid</span>(lo: <span class="hl-t">u64</span>, hi: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span>
     <span class="hl-k">requires</span> lo &lt;= hi
@@ -72,13 +72,13 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p><code>ensures</code> の <code>r</code> は返す値です。名前は自由に付けられます。このような約束を<b>契約</b>（contract）と呼びます。</p>
 <figure class="fig" data-fig="contract" style="margin:1.2rem 0"><svg viewBox="0 0 340 272" role="img" aria-label="呼ぶ側から requires を通って関数に入り、ensures を通って答えが返る" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="4" width="176" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="92.0" y="25.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">mid(2, 10)</text></g><path d="M92 42L92 58" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M92 58L88 51L96 51Z" style="fill:var(--sub)"/><g class="b"><rect x="4" y="62" width="176" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="92.0" y="81.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">requires</text><text x="92.0" y="97.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">lo は hi 以下か</text></g><path d="M92 112L92 128" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M92 128L88 121L96 121Z" style="fill:var(--ok)"/><g class="b"><rect x="4" y="132" width="176" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="92.0" y="153.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">lo + (hi - lo) / 2</text></g><path d="M92 170L92 186" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M92 186L88 179L96 179Z" style="fill:var(--sub)"/><g class="b"><rect x="4" y="190" width="176" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="92.0" y="209.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">ensures</text><text x="92.0" y="225.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">答えは lo と hi の間か</text></g><path d="M92 240L92 254" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M92 254L88 247L96 247Z" style="fill:var(--ok)"/><text x="92" y="268" style="fill:var(--ink);font-size:13px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace;font-weight:700">6</text><path d="M184 85L212 85" style="fill:none;stroke:var(--ng);stroke-width:1.6"/><path d="M212 85L205 81L205 89Z" style="fill:var(--ng)"/><g class="b"><rect x="216" y="62" width="120" height="46" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="276.0" y="81.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">blame: caller</text><text x="276.0" y="97.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">呼ぶ側を直す</text></g><path d="M184 213L212 213" style="fill:none;stroke:var(--ng);stroke-width:1.6"/><path d="M212 213L205 209L205 217Z" style="fill:var(--ng)"/><g class="b"><rect x="216" y="190" width="120" height="46" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="276.0" y="209.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">blame: callee</text><text x="276.0" y="225.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">関数を直す</text></g></svg></figure>
 
-<h2>破ると、どうなるか</h2>
+<h2 id="violation">破ると、どうなるか</h2>
 <p><code>mid(10, 2)</code> を動かすと、停止して、誰の間違いかが出ます。</p>
 <pre class="err">blame: caller hello:hello.t
 trap: requires_violation in hello:hello.mid</pre>
 <p>止まるだけなら <code>assert</code> でも同じです。違うのは、<b>呼んだ側と関数の側の、どちらが約束を破ったかまで分かる</b>ことです。約束そのものが正しいかは、別に確かめます。たとえば、いつも <code>lo</code> を返す間違いは、この <code>ensures</code> では見つかりません。リリース版でも、検査は残っていました。</p>
 
-<h2>いつ見つかるか</h2>
+<h2 id="when-caught">いつ見つかるか</h2>
 <div class="scroll"><table><thead><tr><th>呼び方</th><th>見つかる時期</th></tr></thead><tbody>
 <tr><td>ふつうに呼ぶ</td><td><span class="tag run">動かしたとき</span></td></tr>
 <tr><td>固定の値で、明らかに破っている。<code>requires n &gt; 0</code> に <code>half(0)</code></td><td><span class="tag ok">動かす前</span> <code>contract_violation_static</code></td></tr>
@@ -87,7 +87,7 @@ trap: requires_violation in hello:hello.mid</pre>
 </tbody></table></div>
 <p>付属の資料も、契約は「汎用の静的証明の仕組みではない」と断っています。Dafny のように、どんな入力でも守られると証明するものではありません。</p>
 
-<h2>書ける条件</h2>
+<h2 id="conditions">書ける条件</h2>
 <ul>
 <li>条件は、見るだけです。書き換え、<code>move</code>、<code>needs</code> の要る呼び出しはできません。</li>
 <li>条件から呼ぶ関数は、必ず終わるとコンパイラが確かめられるものに限られます。<code>while</code> や再帰を含むとエラーです（<code>totality_violation</code>）。</li>
@@ -111,7 +111,7 @@ trap: requires_violation in hello:hello.mid</pre>
 }</pre>
 <p>この <code>requires</code> は、呼ぶたびに全部の値を見ます。何度も呼ぶ関数では、検査の時間も増えます。</p>
 
-<h2>ループの途中で成り立つこと</h2>
+<h2 id="loop-invariant">ループの途中で成り立つこと</h2>
 <p>繰り返しの間、いつも成り立つ関係を<b>ループ不変条件</b>（loop invariant）と呼びます。専用の <code>invariant</code> という書き方は、構文エラーでした。代わりに、ループの中に <code>assert</code> を書きます。</p>
 <pre><span class="hl-c">// 0 から n-1 までの合計
 </span><span class="hl-k">fn</span> <span class="hl-f">sum</span>(n: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> {
@@ -130,7 +130,7 @@ trap: requires_violation in hello:hello.mid</pre>
 }</pre>
 <p><code>s += i</code> と <code>i += 1</code> の順番を逆にすると、この <code>assert</code> で止まりました。最後の答えだけを見るより、間違えた場所の近くで気付けます。</p>
 
-<h2>似たものとの使い分け</h2>
+<h2 id="which">似たものとの使い分け</h2>
 <div class="scroll"><table><thead><tr><th>迷うところ</th><th>選び方</th></tr></thead><tbody>
 <tr><td><code>requires</code> と <code>fails</code></td><td>起きたら呼ぶ側の間違いなら <code>requires</code>。正しく使っていても起こるなら <code>fails</code></td></tr>
 <tr><td><code>requires</code> と <code>where</code></td><td>引数どうしの関係なら <code>requires</code>。同じ条件を何度も使うなら <code>where</code> で型にする（「<a href="blood-refinement.html">refinement 型</a>」）</td></tr>

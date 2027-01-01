@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>Compile-time computation: deciding values before running</h1>
 <p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>We want a login to expire "in one week." Since time is counted in seconds, we need the number of seconds in a week. Writing <code>604800</code> doesn't tell the reader what the number means. So <b>we write it as the expression itself, and let the computation finish during compilation</b>.</p>
 <pre><span class="hl-k">const</span> <span class="hl-t">WEEK</span>: <span class="hl-t">u64</span> = <span class="hl-n">60</span> * <span class="hl-n">60</span> * <span class="hl-n">24</span> * <span class="hl-n">7</span>
 
@@ -61,7 +61,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 }</pre>
 <p>A <code>const</code> declares a name whose value is decided during compilation. By the time the program runs, the computation is already done.</p>
 
-<h2>Mistakes are caught before running</h2>
+<h2 id="caught-early">Mistakes are caught before running</h2>
 <p>Say we accidentally gave the seconds a <code>u16</code> type (up to 65535). 604800 doesn't fit. The same mistake is caught at a different time depending on whether it's <code>const</code> or <code>let</code>.</p>
 <div class="two">
 <div class="card ok"><h3>const: caught at compile time</h3><pre><span class="hl-k">const</span> <span class="hl-t">WEEK</span>: <span class="hl-t">u16</span> = <span class="hl-n">60</span> * <span class="hl-n">60</span> * <span class="hl-n">24</span> * <span class="hl-n">7</span></pre><p class="gap"><code>blood check</code> reports it as an error.</p></div>
@@ -79,7 +79,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p>The error names in the table are for computing through a function. Writing <code>1 / 0</code> or <code>half(0)</code> directly instead produces different names, <code>invalid_operator</code> and <code>contract_violation_static</code>. Both stop before the program runs.</p>
 <p><b>A mistake in a <code>const</code> that isn't used wasn't caught by <code>blood test</code>, <code>blood run</code>, or <code>blood build</code>.</b> <code>blood check</code> does catch it.</p>
 
-<h2>Your own functions run during compilation too</h2>
+<h2 id="own-functions">Your own functions run during compilation too</h2>
 <p>You're not limited to arithmetic; you can call functions too. The example below makes a table built with a loop into a <code>const</code>.</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">squares</span>() -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
     <span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = []
@@ -97,7 +97,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 }</pre>
 <p>The function itself needs no special marker. In Rust, a function meant to run during compilation is written <code>const fn</code>.</p>
 
-<h2>What you can write in const</h2>
+<h2 id="allowed">What you can write in const</h2>
 <div class="scroll"><table><thead><tr><th>What was written</th><th>Result</th><th>Notes</th></tr></thead><tbody>
 <tr><td>A number, a string, an expression, another <code>const</code></td><td><span class="tag ok">OK</span></td><td></td></tr>
 <tr><td>A struct, an <code>enum</code>, <code>[u64; 3]</code></td><td><span class="tag ok">OK</span></td><td></td></tr>
@@ -108,12 +108,12 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p>The last row is exactly the "<a href="blood-effects.html">Typed effects</a>" mechanism at work. A function that touches the outside world is visible from its type, so it can be rejected.</p>
 
-<h2>You can't use it inside a function</h2>
+<h2 id="not-in-function">You can't use it inside a function</h2>
 <p><code>const</code> can only be written outside a function. Writing one inside gives an error telling you to write <code>let</code> instead.</p>
 <pre class="err">syntax_error: inside a function a constant is a `let`: `let x = 1`</pre>
 <p>That <code>let</code> can be reassigned. For a fixed value, move it outside the function and make it a <code>const</code>. A value that depends on runtime arguments or input can't be a <code>const</code>.</p>
 
-<h2>What I didn't test</h2>
+<h2 id="untested">What I didn't test</h2>
 <ul>
 <li>The compile time, and any limit on computation, for a heavy computation written as <code>const</code>.</li>
 <li>The size of the executable when a large table is made into a <code>const</code>.</li>

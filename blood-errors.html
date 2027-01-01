@@ -49,12 +49,12 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>エラー名の早見表</h1>
 <p class="sub">Blood 0.0.23 で実際に出したものです。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>エラーが出たら、名前で引いて、何を直せばよいかを調べます。Blood のエラーは、<code>rejected</code> の後か <code>trap:</code> の後に名前が出ます。</p>
 <pre class="err">rejected use_after_move: use of moved value `n`      ← 動かす前に止まった
 trap: division_by_zero in hello:hello.d             ← 動かしたら止まった</pre>
 
-<h2>動かす前：持ち主と借用</h2>
+<h2 id="ownership">動かす前：持ち主と借用</h2>
 <div class="scroll"><table><thead><tr><th>エラー名</th><th>何が起きたか</th><th>直し方</th><th>詳しく</th></tr></thead><tbody>
 <tr><td><code>use_after_move</code></td><td>あげた値を、また使った</td><td>使う順番を変えるか、先に <code>.clone()</code> する</td><td><a href="blood-borrow.html">借りる、あげる</a></td></tr>
 <tr><td><code>live_view</code></td><td>借りている人がいる間に、書き換えた</td><td>借りた値を使い終えてから書き換えるか、<code>.clone()</code> する</td><td><a href="blood-borrow.html">借りる、あげる</a></td></tr>
@@ -65,7 +65,7 @@ trap: division_by_zero in hello:hello.d             ← 動かしたら止まっ
 <tr><td><code>worker_violation</code></td><td>タスクの中から、外の変数を書き換えた</td><td>結果を返して受け取るか、<code>Atomic</code>、<code>Mutex</code> を使う</td><td><a href="blood-concurrency.html">並行処理とチャンネル</a></td></tr>
 </tbody></table></div>
 
-<h2>動かす前：型と名前</h2>
+<h2 id="types-names">動かす前：型と名前</h2>
 <div class="scroll"><table><thead><tr><th>エラー名</th><th>何が起きたか</th><th>直し方</th><th>詳しく</th></tr></thead><tbody>
 <tr><td><code>type_mismatch</code></td><td>型が合わない。<code>where</code> の条件を証明できないときも出る</td><td>型をそろえる。条件付きの型なら、<code>if</code> で確かめてから渡すか、<code>Percent.check(n)</code> で調べる。<code>Percent(n)</code> は、合わないと停止する</td><td><a href="blood-refinement.html">refinement 型</a></td></tr>
 <tr><td><code>untyped_literal</code></td><td>数の型が決まらない</td><td><code>let n: u64 = 0</code> と型を書く</td><td><a href="blood-tutorial.md">チュートリアル</a></td></tr>
@@ -78,7 +78,7 @@ trap: division_by_zero in hello:hello.d             ← 動かしたら止まっ
 <tr><td><code>syntax_error</code></td><td>書き方の間違い</td><td>示された位置の書き方を直す</td><td></td></tr>
 </tbody></table></div>
 
-<h2>動かす前：失敗と外部とのやりとり</h2>
+<h2 id="failures-effects">動かす前：失敗と外部とのやりとり</h2>
 <div class="scroll"><table><thead><tr><th>エラー名</th><th>何が起きたか</th><th>直し方</th><th>詳しく</th></tr></thead><tbody>
 <tr><td><code>unhandled_failure</code></td><td>起こりうる失敗を放っておいた</td><td><code>?</code> で上に伝えるか、<code>try</code> で受け止める</td><td><a href="blood-failures.html">失敗の扱い</a></td></tr>
 <tr><td><code>service_wiring</code></td><td>使うものを、宣言も用意もしていない</td><td><code>needs</code> に書くか、<code>provide</code> で渡す</td><td><a href="blood-effects.html">型付きエフェクト</a></td></tr>
@@ -86,7 +86,7 @@ trap: division_by_zero in hello:hello.d             ← 動かしたら止まっ
 <tr><td><code>ambiguous_provider</code></td><td>同じものを2つ渡した</td><td>1つにする</td><td><a href="blood-effects.html">型付きエフェクト</a></td></tr>
 </tbody></table></div>
 
-<h2>動かしたとき</h2>
+<h2 id="runtime">動かしたとき</h2>
 <div class="scroll"><table><thead><tr><th>エラー名</th><th>何が起きたか</th><th>直し方</th><th>詳しく</th></tr></thead><tbody>
 <tr><td><code>integer_overflow</code></td><td>桁あふれ</td><td>大きい型にするか、<code>checked_add</code> を使う</td><td><a href="blood-text.html">文字列と数</a></td></tr>
 <tr><td><code>division_by_zero</code></td><td>0で割った</td><td>0がありうる入力なら、<code>if</code> で分けて失敗を返す。呼ぶ側の間違いなら <code>requires</code> を書く（破ると停止する）</td><td><a href="blood-clauses.html">関数に付ける言葉</a></td></tr>

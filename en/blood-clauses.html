@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>Function clauses: a list</h1>
 <p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
-<h2>What I wanted to do</h2>
+<h2 id="goal">What I wanted to do</h2>
 <p>Say there's a function that divides a total by a number of people. What the caller wants to know is not so much what is inside the function as <b>how to use it</b>: what to provide, whether it can fail, whether there are values you mustn't pass. In Blood, you write this in the function's declaration.</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">share</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span>
     <span class="hl-k">needs</span> { <span class="hl-t">Log</span> }                          <span class="hl-c">// uses a logger
@@ -70,7 +70,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     }
 }</pre>
 
-<h2>Words placed after the declaration</h2>
+<h2 id="after-declaration">Words placed after the declaration</h2>
 <div class="scroll"><table><thead><tr><th>Word</th><th>Meaning</th><th>What the caller does</th><th>If violated</th></tr></thead><tbody>
 <tr><td><code>needs { Log }</code></td><td>Uses this</td><td>Pass it with <code>provide</code>, or write <code>needs</code> yourself too</td><td>Compile error <code>service_wiring</code></td></tr>
 <tr><td><code>fails { TooMany }</code></td><td>This failure can happen</td><td>Pass it up with <code>?</code>, or catch it with <code>try</code></td><td>Compile error <code>unhandled_failure</code></td></tr>
@@ -79,7 +79,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p><b>The top two are checked before running; the bottom two mainly when running.</b> A simple violation with a fixed number passed directly, like <code>half(0)</code>, is also found before running. For more, see <a href="blood-contracts.html">requires and ensures</a>. Violating <code>requires</code> is shown as the caller's responsibility; violating <code>ensures</code>, the function's. When called inside a <code>const</code> computation, a <code>requires</code> violation was also found at compile time (<a href="blood-const.html">Compile-time computation</a>).</p>
 
-<h2>The order to write them in</h2>
+<h2 id="order">The order to write them in</h2>
 <div class="flow"><span>Arguments</span>→<span><code>-&gt; type</code></span>→<span><code>needs</code></span>→<span><code>fails</code></span>→<span><code>requires</code>, <code>ensures</code></span></div>
 <ul>
 <li>Writing <code>fails</code> before <code>needs</code> is an error. Writing <code>requires</code> before <code>fails</code> is also an error.</li>
@@ -87,7 +87,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <li>Don't write what you don't need. An unused <code>needs</code> still passes <code>check</code>, but <code>blood lint</code> tells you with <code>unused_needs</code>. Same for <code>fails</code>: it shows <code>unused_fails</code>.</li>
 </ul>
 
-<h2>Words placed on arguments</h2>
+<h2 id="parameters">Words placed on arguments</h2>
 <div class="scroll"><table><thead><tr><th>Declaration</th><th>Meaning</th><th>How to call it</th></tr></thead><tbody>
 <tr><td><code>s: str</code></td><td>Read-only. Borrowed.</td><td><code>f(s)</code></td></tr>
 <tr><td><code>mut s: str</code></td><td>Borrowed, and changed</td><td><code>f(mut s)</code></td></tr>
@@ -95,14 +95,14 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p>For more, see <a href="blood-vs-rust-args.html">How Blood differs from Rust</a>.</p>
 
-<h2>Words placed on the return type</h2>
+<h2 id="return-type">Words placed on the return type</h2>
 <div class="scroll"><table><thead><tr><th>Declaration</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>-&gt; str</code></td><td>Return a value that the caller then owns</td></tr>
 <tr><td><code>-&gt; view str</code></td><td>Return part of an argument or similar, still borrowed</td></tr>
 <tr><td><code>-&gt; view str from { s }</code></td><td>Write which argument it's borrowed from. Borrowing from a different argument gives a <code>view_escapes</code> error.</td></tr>
 </tbody></table></div>
 
-<h2>Words placed before a type or declaration</h2>
+<h2 id="before-declaration">Words placed before a type or declaration</h2>
 <div class="scroll"><table><thead><tr><th>Word</th><th>What it attaches to</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>pub</code></td><td>Functions, types, fields</td><td>Usable from outside packages too</td></tr>
 <tr><td>Nothing attached</td><td>Functions, types, fields</td><td>Same as <code>pub</code>, still so in 0.0.28. You need <code>priv</code> to hide it.</td></tr><tr><td><code>priv</code></td><td>Functions, types, fields</td><td>Hides it. How far depends on the target (explained below)</td></tr>
@@ -111,7 +111,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td><code>@derive(…)</code> and others</td><td>Functions, types, tests</td><td>Summarized in <a href="blood-attributes.html">The @ list</a></td></tr>
 </tbody></table></div>
 
-<h2>pub and priv: where you can use it from</h2>
+<h2 id="visibility">pub and priv: where you can use it from</h2>
 <p>Say you make a type for a purse, and want other packages to change the amount through public functions, not directly. Put <code>pub</code> on what others may use, and <code>priv</code> on what you hide.</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Purse</span> { <span class="hl-k">pub</span> owner: <span class="hl-t">str</span>, <span class="hl-k">priv</span> yen: <span class="hl-t">u64</span> }
 
@@ -138,7 +138,7 @@ sealed_field_write: yen is sealed to its own package and namespace</pre>
 <p>To use a <code>priv</code> function or type from another file in the same namespace, write only its name, like <code>helper()</code>. Writing the namespace too, as in <code>shop.helper()</code>, was refused with <code>unbound_name</code>. Also, code in the same namespace can change a <code>priv</code> field. It does not limit changes to <code>put</code> alone.</p>
 <p>In Rust, functions and fields with nothing attached are, as a rule, private. In Blood, as of 0.0.28, <b>an item with nothing attached is public</b>. The bundled docs say the plan is to make such items private and drop <code>priv</code>. Until then, they advise always writing <code>pub</code> or <code>priv</code>.</p>
 
-<h2>Things that are easy to confuse</h2>
+<h2 id="confusing">Things that are easy to confuse</h2>
 <p>If it's a tool that touches the outside world, use <code>needs</code>; if it's material for the computation, use an argument. This is my own rule of thumb, not a Blood rule.</p>
 <p>For when to use <code>requires</code> and <code>ensures</code> rather than <code>fails</code>, <code>where</code>, or tests, see <a href="blood-contracts.html">requires and ensures</a>.</p>
 </main></body></html>

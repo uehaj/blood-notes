@@ -47,7 +47,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <body><main>
 <h1>Typed effects: write what a function touches in its type</h1>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>We'll write a function that reads a name from a file and returns a greeting. Normally it reads a real file; in tests we want to try it without touching disk. And we don't want to rewrite the function's body to do that.</p>
 <div class="scroll"><table><thead><tr><th>What you write</th><th>What it means</th><th>Where you write it</th></tr></thead><tbody>
 <tr><td><code>needs { std.sys.Fs }</code></td><td>This function touches files</td><td>The function's declaration</td></tr>
@@ -56,7 +56,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </tbody></table></div>
 <p>For standard capabilities like <code>Fs</code> or <code>Stdio</code>, writing them in <code>main</code>'s <code>needs</code> gets you the real implementation at runtime (the tutorial's <code>main</code> is written this way). For capabilities you make yourself, you either pass them with <code>provide</code> or set a default implementation. <code>provide { std.sys.Host }</code> is a way to use the whole real set inside <code>main</code> without writing <code>needs</code>.</p>
 
-<h2>needs: declare what you touch</h2>
+<h2 id="needs">needs: declare what you touch</h2>
 <div class="two"><pre><span class="hl-k">fn</span> <span class="hl-f">name</span>() -&gt; <span class="hl-t">str</span> <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Fs</span> } {
     std.sys.<span class="hl-t">Fs</span>.read_text(<span class="hl-s">"</span><span class="hl-s">name.txt</span><span class="hl-s">"</span>) ?? <span class="hl-s">"</span><span class="hl-s">Guest</span><span class="hl-s">"</span>
 }</pre><pre><span class="hl-k">fn</span> <span class="hl-f">greet</span>() -&gt; <span class="hl-t">str</span> <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Fs</span> } {
@@ -66,7 +66,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <pre class="err">service_wiring: this call needs `std.sys.Fs`, which the enclosing definition does not hold</pre>
 <p class="gap">In other words, <b>you can tell which functions need file or network access just by looking at their declaration</b> (the exceptions are listed at the end). Whether that access is real or fake is up to whoever passes it in. On the other hand, you never need to thread "which file capability to use" through as an argument.</p>
 
-<h2>provide: decide real or fake</h2>
+<h2 id="provide">provide: decide real or fake</h2>
 <div class="two"><pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">greet with the name from a file</span><span class="hl-s">"</span> {
     <span class="hl-k">provide</span> { std.sys.<span class="hl-t">MemFs</span> } {
         <span class="hl-k">assert</span> greet() == <span class="hl-s">"</span><span class="hl-s">Hello, Guest</span><span class="hl-s">"</span>
@@ -81,7 +81,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 }</pre></div>
 <p class="gap">The test passes the fake; <code>main</code> passes the real one. Not a single character of <code>greet</code> or <code>name</code> changes.</p>
 
-<h2>The same function, a different implementation depending on the call path</h2>
+<h2 id="by-call-path">The same function, a different implementation depending on the call path</h2>
 <p>The <code>main</code> above calls <code>greet</code> two ways: directly, and through the <code>demo</code> below.</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">demo</span>() -&gt; <span class="hl-t">str</span> <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span> } {
     <span class="hl-k">provide</span> { std.sys.<span class="hl-t">MemFs</span> } {
@@ -96,7 +96,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <p class="gap">This is the result of running with "Hanako" written into the real <code>name.txt</code>. The nearest enclosing <code>provide</code> is the one that's used. After running, the real file still said "Hanako".</p>
 <p>Only "which implementation" changes. The <code>needs</code> that says "touches a file" stays the same on every path.</p>
 
-<h2>Think of it as passing a map</h2>
+<h2 id="as-map">Think of it as passing a map</h2>
 <p>Everything so far can be explained with <b>a map (a dictionary) whose keys are capability names and whose values are implementations</b>. <code>provide</code> passes a map; <code>needs</code> declares "give me a map that has this key".</p>
 <div class="two">
 <div class="card run"><h3>provide { X.A, Y.B }</h3><div class="path map"><div>X → X.A</div><div>Y → Y.B</div></div><p>The map you pass</p></div>
@@ -132,7 +132,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <li><b>You can also write an implementation that wraps the previous value.</b> A <code>layer</code> that writes the same capability in its own <code>needs</code> doesn't replace the previous one — it calls it and adds to it. We'll try that in the next section.</li>
 </ul>
 
-<h2>Wrap the original implementation and add to it</h2>
+<h2 id="wrap">Wrap the original implementation and add to it</h2>
 <p>Say we want to add "!!" to the end of a greeting. We won't rewrite either the original <code>Plain</code> or the caller, <code>welcome</code>.</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">service</span> <span class="hl-t">Greeter</span> { <span class="hl-k">fn</span> <span class="hl-f">greet</span>(name: <span class="hl-t">str</span>) -&gt; <span class="hl-t">str</span>; }
 
@@ -169,14 +169,14 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <pre class="err">missing_provider: layer `hello.Greeter.Loud` needs `hello.Greeter`, which nothing provides here</pre>
 <p class="gap">This shape suits adding things later, like logging calls or caching results.</p>
 
-<h2>An ordinary function can't grant itself the real thing</h2>
+<h2 id="no-self-grant">An ordinary function can't grant itself the real thing</h2>
 <p><code>demo</code> has no <code>needs</code>. It has already set up the fake inside, so it never touches the outside world. So could it sneak in a touch of the real file by setting up the real thing the same way?</p>
 <div class="two"><pre><span class="hl-k">fn</span> <span class="hl-f">hidden</span>() -&gt; <span class="hl-t">str</span> {
     <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Host</span> } { greet() }
 }</pre><pre class="err">service_wiring: `std.sys.Host` is the whole machine, and only a program root grants it</pre></div>
 <p class="gap">No. Only <code>main</code> and tests can pass the whole real set (functions called from C are an exception).</p>
 
-<h2>caps: a limit per package</h2>
+<h2 id="caps">caps: a limit per package</h2>
 <p><code>needs</code> can be freely expanded by whoever writes the code. A package you pulled in might suddenly start making network calls in an update. So the side that uses it sets a ceiling with <code>caps</code> in <code>package.blood</code>. This isn't a sandbox for containing malicious code (<a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">the maintainers' own explanation</a>). Inside your own workspace, a capability the caller passed in can be used even if it's not in <code>caps</code>. For a package pulled in from outside, though, the capabilities its functions require are also subject to permission.</p>
 <pre><span class="hl-t">Dep</span> { name: <span class="hl-s">"</span><span class="hl-s">http</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span>, caps: [.<span class="hl-t">Clock</span>, .<span class="hl-t">Fs</span>, .<span class="hl-t">Net</span>, .<span class="hl-t">Process</span>, .<span class="hl-t">Random</span>, .<span class="hl-t">Scheduler</span>] }</pre>
 <div class="scroll gap"><table><thead><tr><th></th><th>What it answers</th><th>Who writes it</th><th>Unit</th></tr></thead><tbody>
@@ -186,7 +186,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <p class="gap">You can set this on your own package too. Set this example to <code>caps: [.Stdio]</code>, and screen output is allowed but files aren't, so <code>blood check</code> stopped it.</p>
 <pre class="err">cannot provide `std.sys.SystemFs`: package does not declare capability `.Fs`</pre>
 
-<aside class="col"><h3>Aside: how far the word "effect" reaches</h3>
+<aside class="col" id="word-effect"><h3>Aside: how far the word "effect" reaches</h3>
 <p>Functional languages like Koka and OCaml 5 have <b>algebraic effects</b> and their handlers: a mechanism that can pause processing partway through, hand control to an outer scope, and resume it later. Blood's <code>provide</code> swaps implementations; I found no mention of resuming in the bundled guide.</p>
 <ul>
 <li><code>needs</code> is a mechanism for tracking effects in the type.</li>
@@ -195,7 +195,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </ul>
 </aside>
 
-<aside class="col"><h3>Aside: similar to Effect in TypeScript</h3>
+<aside class="col" id="ts-effect"><h3>Aside: similar to Effect in TypeScript</h3>
 <p><a href="https://effect.website/">Effect</a>, a TypeScript library, also writes the result, the failure, and what is needed in one type, and passes in the real thing or a fake with <code>provide</code>. Calling <code>runPromise</code> with something still missing is a type error.</p>
 <figure class="fig" data-fig="effect-slots" style="margin:1.2rem 0"><svg viewBox="0 0 340 158" role="img" aria-label="Blood&#x27;s return type, fails and needs line up with Success, Error and Requirements in the Effect type" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="62" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-weight:700">Blood</text><text x="278" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace;font-weight:700">Effect&lt;…&gt;</text><g class="b"><rect x="4" y="24" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="62.0" y="46.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">-&gt; str</text></g><g class="b"><rect x="220" y="24" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="278.0" y="46.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Success</text></g><path d="M124 49L216 49" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><text x="170" y="41" style="fill:var(--ink);font-size:12px;text-anchor:middle">result</text><g class="b"><rect x="4" y="70" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="62.0" y="92.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">fails { E }</text></g><g class="b"><rect x="220" y="70" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="278.0" y="92.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Error</text></g><path d="M124 95L216 95" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><text x="170" y="87" style="fill:var(--ink);font-size:12px;text-anchor:middle">failure</text><g class="b"><rect x="4" y="116" width="116" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="62.0" y="138.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">needs { Fs }</text></g><g class="b"><rect x="220" y="116" width="116" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="278.0" y="138.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Requirements</text></g><path d="M124 141L216 141" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><text x="170" y="133" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-weight:700">needs</text></svg></figure>
 <p>Here is <code>name()</code> from the start of this chapter, written with Effect.</p>
@@ -225,7 +225,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </ul>
 </aside>
 
-<h2>What doesn't show up in the declaration</h2>
+<h2 id="not-declared">What doesn't show up in the declaration</h2>
 <ul>
 <li><code>std.perf.now_ns()</code> reads the clock, but doesn't need <code>.Clock</code> permission. <code>dbg</code> prints to the screen, but doesn't need <code>.Stdio</code> permission.</li>
 <li>The compiler can't see inside code written in C or similar languages. Whether to allow it is decided per package with <code>allow_ffi</code>. Once allowed, that code can do anything the whole program can.</li>

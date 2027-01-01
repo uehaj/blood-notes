@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>並行処理とチャンネル：待つ仕事を、同時に進める</h1>
 <p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>3つの店に値段を聞いて、合計します。1軒の返事に0.1秒かかります。順番に聞くと0.3秒ですが、ほとんどは待っているだけの時間です。<b>3軒に同時に聞けば、0.1秒で済むはず</b>です。</p>
 <div class="tls"><div class="tl"><span>順番に聞く</span><div><i class="A" style="left:0%;width:32%">A</i><i class="B" style="left:33%;width:32%">B</i><i class="C" style="left:66%;width:32%">C</i></div><b>303ミリ秒</b></div><div class="par"><div class="tl"><span>同時に聞く</span><div><i class="A" style="left:0%;width:32%">A</i><i class="B" style="left:0%;width:32%">B</i><i class="C" style="left:0%;width:32%">C</i></div><b>102ミリ秒</b></div></div></div>
 <p>右の数字は、1回動かしたときの実測です。店の代わりに、決まった時間だけ待つ関数を使います。</p>
@@ -61,7 +61,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     shop.len() * <span class="hl-n">100</span>
 }</pre>
 
-<h2>まとめて待つ：all</h2>
+<h2 id="all">まとめて待つ：all</h2>
 <p>順番に聞く版との違いは、<code>all</code> で囲むことだけです。</p>
 <div class="two"><div><pre><span class="hl-k">let</span> a = ask(<span class="hl-s">"</span><span class="hl-s">a</span><span class="hl-s">"</span>, <span class="hl-n">100</span>)?
 <span class="hl-k">let</span> b = ask(<span class="hl-s">"</span><span class="hl-s">bb</span><span class="hl-s">"</span>, <span class="hl-n">100</span>)?
@@ -75,7 +75,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <p>3つとも終わるまで待ち、結果を組で返します。<code>r.0</code> が1つ目の結果です。1つが失敗すると、残りに中止を伝え、止まるのを待ってから、失敗を呼び出し元に渡します。</p>
 <p>Blood には、JavaScript や Rust にある <code>async</code> / <code>await</code> の書き方が見当たりませんでした。<code>ask</code> は、ふつうの関数と同じ形です。</p>
 
-<h2>自分で始めて、後で受け取る：scope と fork</h2>
+<h2 id="scope-fork">自分で始めて、後で受け取る：scope と fork</h2>
 <p><code>fork</code> で仕事を始め、<code>join</code> で結果を受け取ります。始めた仕事を<b>タスク</b>（task）と呼びます。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">two</span>() -&gt; <span class="hl-t">u64</span> <span class="hl-k">needs</span> { std.tasks.<span class="hl-t">Tasks</span> } <span class="hl-k">fails</span> { std.tasks.<span class="hl-t">Cancelled</span> } {
     scope {
@@ -91,7 +91,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <p>タスクは、必ず受け取るか中止するかしなければなりません。<code>join</code> を書き忘れると、コンパイルエラーです。次は、別の例でタスク <code>a</code> を受け取り忘れたときのものです。</p>
 <pre class="err">linear_not_consumed: linear value `a` must be consumed before scope exit</pre>
 
-<h2>スレッドはどこにあるか：PoolTasks</h2>
+<h2 id="pool-tasks">スレッドはどこにあるか：PoolTasks</h2>
 <p>ここまでのコードに「スレッド」は出てきません。何で動かすかは、<code>main</code> で <code>provide</code> するものが決めます。</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">main</span>() <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span>, std.tasks.<span class="hl-t">Cancelled</span> } {
     <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Host</span>, std.tasks.<span class="hl-t">PoolTasks</span> } {
@@ -111,7 +111,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
     }
 }</pre>
 
-<aside class="col"><h3>コラム：Java の ForkJoinPool と同じもの？</h3>
+<aside class="col" id="fork-join-pool"><h3>コラム：Java の ForkJoinPool と同じもの？</h3>
 <p><b>仕組みは、ほぼ同じ種類です。</b><code>PoolTasks</code> の説明には「work-stealing pool」（仕事を盗み合うスレッドの集まり）とあります。</p>
 <ul>
 <li><b>スレッドを使い回します。</b><code>fork</code> した仕事は列に入り、スレッドが順に取っていきます。同時に計算する数は、既定では CPU の数です。</li>
@@ -128,7 +128,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <p class="gap"><code>scope</code> を抜けるまでに全部終わる点は、Java の <code>StructuredTaskScope</code> に似ています。</p>
 </aside>
 
-<h2>早い者勝ちと、時間切れ：race、with_timeout</h2>
+<h2 id="race-timeout">早い者勝ちと、時間切れ：race、with_timeout</h2>
 <p><code>race</code> は、最初に終わったものの結果を使い、残りを中止します。</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">先に返事が来たほうを使う</span><span class="hl-s">"</span> {
     <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
@@ -150,7 +150,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 }</pre>
 <p>中止は強制終了ではなく、「やめてほしい」という合図です。<code>sleep</code> やチャンネルで待っている所では気付きますが、計算を続けるだけの処理は、自分で確かめない限り止まりません。</p>
 
-<h2>値を順に渡す：チャンネル</h2>
+<h2 id="channels">値を順に渡す：チャンネル</h2>
 <p>結果を1つ返すだけでなく、<b>作った値を次々に渡したい</b>ときは、チャンネル（channel）を使います。片方から入れ、もう片方から入れた順に取り出す、筒のようなものです。</p>
 <div class="flow"><span>作る人</span>send →<span class="q">3 ・ 2</span>→ recv<span>受け取る人</span></div>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">作る人と、受け取る人</span><span class="hl-s">"</span> {
@@ -184,7 +184,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 </tbody></table></div>
 <p><b><code>close</code> を忘れると、受け取る人が次の値を待ち続けます。</b><code>Channel.new(0)</code> は「溜められる数に上限なし」の意味です。Go や Rust の「容量0」（受け渡しが済むまで待つ）とは違うので、同じつもりで書くと、待たずに溜まり続けます。</p>
 
-<aside class="col"><h3>コラム：Go のチャンネルとの違い</h3>
+<aside class="col" id="go-channels"><h3>コラム：Go のチャンネルとの違い</h3>
 <p>考え方は同じです。入れた順に渡し、いっぱいなら送る側が、空なら受け取る側が待ちます。違いは、間違えたときの扱いと、複数を同時に待つときの書き方に出ます。</p>
 <div class="scroll"><table><thead><tr><th></th><th>Go</th><th>Blood</th></tr></thead><tbody>
 <tr><td>容量 <code>0</code> の意味</td><td>受け手が来るまで待つ</td><td><b>上限なし</b>。100個送っても待たなかった</td></tr>
@@ -202,7 +202,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 
 <p><code>release</code> を忘れるとエラーになるのは、<code>Channel</code> が<b>線形型</b>（ちょうど1回手放さなければならない型）だからです。詳しくは「<a href="blood-cleanup.html">後片付け</a>」にあります。</p>
 
-<h2>同じデータに触る：Atomic と Mutex</h2>
+<h2 id="atomic-mutex">同じデータに触る：Atomic と Mutex</h2>
 <p>2つのタスクから、同じ数に1を足します。ほかの言語では、足した分が消えることがある、有名な間違いです。</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">2人で同時に足す</span><span class="hl-s">"</span> {
     <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
@@ -247,7 +247,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 }</pre>
 <p>2つの値の順番は、どちらのタスクが先に着くかで変わります。そのため、テストでは個数だけを確かめています。</p>
 
-<h2>なぜ動かす前に止められるのか</h2>
+<h2 id="why-safe">なぜ動かす前に止められるのか</h2>
 <p>同時に書き換える間違い（<b>データ競合</b>、data race）は、次の3つがそろうと起こります。</p>
 <ul><li>複数のタスクが、同じデータに触る</li><li>そのうちの誰かが、書き換える</li><li>同時に触るのを防ぐ仕組みがない</li></ul>
 <p>Blood には、並行処理とは関係なく「<b>読むための借用はいくつあってもよいが、書き換えるための借用は、ほかの借用がないときに1つだけ</b>」という借用のルールがあります。これはタスクの間でも効きます。タスクが読んでいる間に、元の側で書き換えようとすると、<code>live_view</code> というエラーになりました。タスクから外側の変数を書き換える例は、それより厳しいタスク専用の決まり（<code>worker_violation</code>）で止まります。Mutex などを使うと、順番に1人ずつ触る形で共有できます。Blood 0.0.28 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.28/.github/SECURITY.md">開発元が書いています</a>ので、すべてを防げるとは限りません。</p>
@@ -266,7 +266,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <p>「同時に触るのを防ぐ仕組みがない」という条件を無くすのが <code>Mutex</code> です。順番は決めませんが、1人ずつしか触れないので、書き換えても壊れません。</p>
 <p><b>止められるのは、データ競合だけです。</b>たとえば、残高を確かめてから引き出すまでの間に、ほかの人が引き出す間違いは残ります。確認と更新を別々にロックすると、1回ずつは安全でも、全体では間違えます。</p>
 
-<h2>計算を手分けする：par_map</h2>
+<h2 id="par-map">計算を手分けする：par_map</h2>
 <p>待つ仕事ではなく、重い計算を複数の CPU コアに分けるときは、<code>par_map</code> が簡単です。結果は、元と同じ順番で返ります。</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">手分けして2乗する</span><span class="hl-s">"</span> {
     <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
@@ -276,7 +276,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 }</pre>
 <p>この例のように軽い計算では、分ける手間のほうが大きくなりがちです。速さは測っていません。</p>
 
-<h2>数を抑える、途中でやめる</h2>
+<h2 id="limit-cancel">数を抑える、途中でやめる</h2>
 <p>100件の問い合わせを一度に送ると、相手に迷惑です。<code>for_n_bounded</code> は、同時に動く数を決められます。</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">同時に2つまで</span><span class="hl-s">"</span> {
     <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
@@ -317,7 +317,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
     }
 }</pre>
 
-<h2>どれを使うか</h2>
+<h2 id="which">どれを使うか</h2>
 <div class="scroll"><table><thead><tr><th>やりたいこと</th><th>使うもの</th></tr></thead><tbody>
 <tr><td>いくつかの仕事を同時に進め、全部の結果がほしい</td><td><code>all</code></td></tr>
 <tr><td>仕事を始めておき、途中で別のこともしたい</td><td><code>scope</code> と <code>fork</code></td></tr>
@@ -329,7 +329,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 </tbody></table></div>
 <p>迷ったら <code>all</code> から始め、共有データはできるだけ避けるのがおすすめです。結果を戻り値で受け取れば、<code>Mutex</code> が要らないことも多くあります。</p>
 
-<h2>Rust との違い</h2>
+<h2 id="vs-rust">Rust との違い</h2>
 <div class="scroll"><table><thead><tr><th></th><th>Rust</th><th>Blood</th></tr></thead><tbody>
 <tr><td>非同期の書き方</td><td><code>async</code> / <code>await</code>。動かす仕組みは、tokio などのライブラリを選ぶ</td><td>ふつうの関数と <code>fork</code>。動かす仕組みは <code>provide</code> で渡す</td></tr>
 <tr><td>範囲を区切るスレッド</td><td><code>thread::scope</code>。区切らない <code>thread::spawn</code> もある</td><td><code>scope</code></td></tr>
@@ -337,7 +337,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <tr><td>並行処理をするか</td><td>関数の型に出ないことがある</td><td>呼ぶ側に求めるなら <code>needs</code> に出る。中で用意すれば出ない</td></tr>
 </tbody></table></div>
 
-<h2>試していないこと</h2>
+<h2 id="untested">試していないこと</h2>
 <ul>
 <li>本物の通信。店の代わりに <code>sleep</code> を使いました。付属の資料には、通信の待ちにも中止が伝わる、とあります。</li>
 <li>たくさんのタスクを動かしたときの速さと、メモリの量。付属の説明によると、同時にスレッドを使える仕事は、CPU が16個までなら254ほどが上限です。何万もの接続を1つずつタスクで待つ使い方には向かず、多くの接続には <code>std.sys.Poll</code> が勧められています。</li>

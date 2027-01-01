@@ -48,9 +48,9 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <body><main>
 <h1>What Blood doesn't have</h1>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>Writing as if this were Rust or TypeScript gets you an error. Check whether something exists before hunting for it.</p>
-<h2>Syntax differences</h2>
+<h2 id="syntax">Syntax differences</h2>
 <div class="scroll"><table><thead><tr><th>What you want to write</th><th>Instead</th></tr></thead><tbody>
 <tr><td><code>import</code>, <code>use</code></td><td>Write the full name. <code>std.text.join(&hellip;)</code></td></tr>
 <tr><td><code>x as u8</code></td><td><code>x.to_u8()</code></td></tr>
@@ -60,7 +60,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>Trailing <code>;</code></td><td>Leave it out (writing one is not an error, but the docs recommend leaving it out)</td></tr>
 <tr><td><code>invariant</code></td><td><code>assert</code> inside the loop</td></tr>
 </tbody></table></div>
-<h2>Types and traits</h2>
+<h2 id="types-traits">Types and traits</h2>
 <div class="scroll"><table><thead><tr><th>What you want to write</th><th>Instead</th></tr></thead><tbody>
 <tr><td><code>dyn Trait</code></td><td><code>enum</code>, <code>&lt;T: Trait&gt;</code>, <code>service</code></td></tr>
 <tr><td><code>impl Square { … }</code></td><td><code>fn Square.area(…)</code></td></tr>
@@ -70,7 +70,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>Trait functions with type parameters</td><td>Not there yet (<code>not_built_yet</code>)</td></tr>
 <tr><td><code>+</code> on your own type</td><td>Write a regular function</td></tr>
 </tbody></table></div>
-<h2>Mechanisms</h2>
+<h2 id="mechanisms">Mechanisms</h2>
 <div class="scroll"><table><thead><tr><th>What you want to write</th><th>Instead</th></tr></thead><tbody>
 <tr><td>Storing a closure that uses outer variables</td><td>Put the value in a struct ("<a href="blood-closures.html">Closures</a>")</td></tr>
 <tr><td>Lifetimes, <code>'a</code></td><td>Don't write them &mdash; the compiler works them out ("<a href="blood-borrow.html">Borrowing and moving</a>")</td></tr>

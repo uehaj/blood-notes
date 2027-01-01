@@ -51,9 +51,9 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>Cleaning up: defer and linear types</h1>
 <p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>We'll open a connection, use it, and close it. The goal is to close it even if something fails partway through, and to be told if we forget. Memory is cleaned up automatically, but connections and files need an explicit "close" step.</p>
-<h2>defer: clean up no matter where you exit</h2>
+<h2 id="defer">defer: clean up no matter where you exit</h2>
 <p>You can write the closing code right after you open something. It runs <b>in the reverse of the order you wrote it</b>.</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">work</span>(<span class="hl-k">mut</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;) {
     log.push(<span class="hl-s">"</span><span class="hl-s">Open A</span><span class="hl-s">"</span>)
@@ -69,7 +69,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> std.text.join(log, <span class="hl-s">"</span><span class="hl-s">, </span><span class="hl-s">"</span>) == <span class="hl-s">"</span><span class="hl-s">Open A, Open B, Work, Close B, Close A</span><span class="hl-s">"</span>
 }</pre>
 <p>Since B might use A, B, which was opened later, closes first. It still runs even if you exit partway through with <code>return</code> or <code>?</code>. The docs say, though, that it doesn't run when execution stops, such as on an <code>assert</code> failure.</p>
-<h2>errdefer: undo only on failure</h2>
+<h2 id="errdefer">errdefer: undo only on failure</h2>
 <pre><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Bad</span> {}
 
 <span class="hl-k">fn</span> <span class="hl-f">save</span>(<span class="hl-k">mut</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;, ok: <span class="hl-t">bool</span>) <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } {
@@ -88,7 +88,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> std.text.join(b, <span class="hl-s">"</span><span class="hl-s">, </span><span class="hl-s">"</span>) == <span class="hl-s">"</span><span class="hl-s">draft, undo</span><span class="hl-s">"</span>
 }</pre>
 <p>Use this to roll back unfinished work, for example by deleting a half-written file. What you write in <code>errdefer</code> must not itself be something that can fail.</p>
-<h2>Linear types: make forgetting to clean up an error</h2>
+<h2 id="linear">Linear types: make forgetting to clean up an error</h2>
 <p>To prevent forgetting to close something, add <code>linear</code> to the type. This is called a <b>linear type</b>, and its value must be <b>consumed</b> (let go of) exactly once. Blood's types fall into three kinds based on how many times a value can be consumed.</p>
 <div class="scroll"><table><thead><tr><th>Declaration</th><th>Name in theory</th><th>Times it can be consumed</th><th>Ending without consuming it</th><th>Consuming it twice</th></tr></thead><tbody>
 <tr><td><code>@derive(Copy) struct</code></td><td style="white-space:nowrap">No limit</td><td>Any number of times (to functions)</td><td><span class="tag ok">Passes</span></td><td><span class="tag ok">Passes</span></td></tr>
@@ -112,7 +112,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </span>}</pre>
 <p class="gap">Rust's ordinary types are affine, and it has no language feature equivalent to a linear type. There's a <code>#[must_use]</code> marker, but by default it only produces a warning. An example of building your own linear type is in the next section.</p>
 
-<h2>Closing nested connections in reverse order</h2>
+<h2 id="nested">Closing nested connections in reverse order</h2>
 <p>Combine <code>defer</code> with a linear type, and forgetting to consume the value becomes an error, while the order reverses automatically. But all the compiler checks is whether the value was consumed. <b>It does not check whether you passed it to <code>close</code>, or whether <code>close</code> really closed anything</b>. According to the bundled docs, only code in the same package and the same namespace can construct or destructure a linear type, even when its fields are <code>pub</code>. So if the author of the type offers <code>close</code> as the only function that consumes it, code outside has to go through <code>close</code>.</p>
 <figure class="fig" data-fig="defer-nest" style="margin:1.2rem 0"><svg viewBox="0 0 340 206" role="img" aria-label="Connection 2 sits inside connection 1, and they close in the order 2, 1" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><rect x="30" y="4" width="280" height="198" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="170" y="26" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">a = open(1)</text><rect x="66" y="40" width="208" height="126" rx="10" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170" y="62" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">b = open(2)</text><g class="b"><rect x="100" y="76" width="140" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="97.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">both are usable</text></g><text x="170" y="134" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">close(b)</text><text x="170" y="153" style="fill:var(--sub);font-size:12px;text-anchor:middle">1. closes first</text><text x="170" y="191" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">close(a)   2. closes last</text></svg></figure>
 <pre><span class="hl-k">linear</span> <span class="hl-k">struct</span> <span class="hl-t">Conn</span> { id: <span class="hl-t">u64</span> }
@@ -135,7 +135,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> log[<span class="hl-n">0</span>] == <span class="hl-n">2</span>
     <span class="hl-k">assert</span> log[<span class="hl-n">1</span>] == <span class="hl-n">1</span>
 }</pre>
-<h2>Which one to use</h2>
+<h2 id="which">Which one to use</h2>
 <div class="scroll"><table><thead><tr><th>Situation</th><th>What to use</th></tr></thead><tbody>
 <tr><td>Just memory</td><td>Do nothing. It's cleaned up automatically</td></tr>
 <tr><td>You want it closed even if you exit partway through</td><td><code>defer</code></td></tr>

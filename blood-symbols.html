@@ -49,10 +49,10 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>記号とキーワードの早見表</h1>
 <p class="sub">Blood 0.0.23 で試しました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>記号は、名前が分からないと調べられません。見た目で引けるようにします。</p>
 
-<h2>記号</h2>
+<h2 id="symbols">記号</h2>
 <div class="scroll"><table><thead><tr><th>記号</th><th>意味</th><th>例</th></tr></thead><tbody>
 <tr><td><code>.Some</code>（点で始まる）</td><td>型の名前を省いた選択肢。文脈から型が分かるときに使う</td><td><code>let o: Option&lt;u64&gt; = .Some(3)</code></td></tr>
 <tr><td><code>?</code></td><td>失敗したら、そこでやめて上に伝える</td><td><code>g()? + 1</code></td></tr>
@@ -68,7 +68,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td><code>//</code>、<code>///</code></td><td>コメントと、説明のコメント</td><td><code>/// 合計を返す</code></td></tr>
 </tbody></table></div>
 
-<h2>場合分けと失敗</h2>
+<h2 id="branching">場合分けと失敗</h2>
 <div class="scroll"><table><thead><tr><th>言葉</th><th>意味</th><th>例</th></tr></thead><tbody>
 <tr><td><code>match</code></td><td>種類ごとに分ける</td><td><code>match c { .A =&gt; 1, _ =&gt; 0 }</code></td></tr>
 <tr><td><code>is</code></td><td>その種類かを確かめ、中身も取り出す</td><td><code>if o is .Some(n) { … }</code></td></tr>
@@ -79,7 +79,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td><code>defer</code></td><td>どこから抜けても実行する。停止（trap）したときは実行しない</td><td><code>defer close(move c)</code></td></tr>
 </tbody></table></div>
 
-<h2>持ち主と借用</h2>
+<h2 id="ownership">持ち主と借用</h2>
 <div class="scroll"><table><thead><tr><th>言葉</th><th>意味</th></tr></thead><tbody>
 <tr><td><code>mut</code></td><td>借りて、書き換える</td></tr>
 <tr><td><code>move</code></td><td>あげる。渡した側では使えなくなる（<code>Copy</code> の型を関数に渡したときは残る）</td></tr>
@@ -88,7 +88,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p><code>needs</code>、<code>fails</code>、<code>requires</code> などは「<a href="blood-clauses.html">関数に付ける言葉</a>」にあります。</p>
 
-<h2>同時に進める</h2>
+<h2 id="concurrency">同時に進める</h2>
 <div class="scroll"><table><thead><tr><th>言葉</th><th>意味</th></tr></thead><tbody>
 <tr><td><code>all { }</code></td><td>全部終わるまで待つ。1つ失敗したら、残りに中止を求める</td></tr>
 <tr><td><code>race { }</code></td><td>一番早く終わったものを採り、残りに中止を求める。失敗でも採る</td></tr>

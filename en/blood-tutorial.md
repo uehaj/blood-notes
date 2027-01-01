@@ -5,7 +5,7 @@ If you've used any programming language before, you don't need to know Rust.
 
 Tested with Blood 0.0.23 and 0.0.28 (macOS arm64). Blood is still pre-release, so this may not work on other versions.
 
-## What we'll build
+## What we'll build {#goal}
 
 Read a file listing categories and amounts, and print the total for each category.
 
@@ -26,7 +26,7 @@ We'll build it in three stages:
 2. Add up amounts by category
 3. Read the file and print the result
 
-## 1. Create and run a project
+## 1. Create and run a project {#create}
 
 ```bash
 export PATH="$HOME/.blood/bin:$PATH"
@@ -46,7 +46,7 @@ There are four commands you'll use often.
 | `blood check` | Check the whole project for type and borrow errors |
 | `blood lint` | Point out style issues |
 
-## 2. Split one line
+## 2. Split one line {#split-line}
 
 Delete everything in `main.blood` and replace it with this:
 
@@ -101,7 +101,7 @@ test "flag a mistyped line" {
 
 In the test, `(try …).err()` receives the failure as a value and extracts its contents. `.Some(…)` marks "there is a value". `.NoComma(2)` is shorthand for `BadLine.NoComma` with the `BadLine` part dropped. Wherever the type is known, you can start with `.`.
 
-## 3. Add up amounts by category
+## 3. Add up amounts by category {#sum-by-category}
 
 Add these two functions before the first `test`.
 
@@ -154,7 +154,7 @@ test "total is too big" {
 
 We wrote the type on `let line: u64 = 0` because leaving it out caused an error. Most places let you omit it, so only add it where you get an error.
 
-## 4. Read the file and print the result
+## 4. Read the file and print the result {#read-file}
 
 Add `main` before the first `test`.
 
@@ -200,7 +200,7 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
 
 `needs` only appears on `main`. `parse_line`, `totals`, and `report` don't touch the outside world, so we could test them by just passing in strings.
 
-## 5. Run it
+## 5. Run it {#run}
 
 ```bash
 printf 'food,800\nbook,1500\nfood,200\n' > data.csv
@@ -230,7 +230,7 @@ blood build -o kakeibo
 ./kakeibo data.csv
 ```
 
-## 6. Exercises
+## 6. Exercises {#exercises}
 
 1. Write `ranked`, which sorts totals from largest to smallest. Use `Vec`'s `sort_by`.
 2. Cap each amount at 1,000,000 yen. Create a type with a condition — a [refinement type](blood-refinement.html) — `pub type Amount = u64 where self <= 1000000`, and flag lines that exceed it with a new `BadLine` variant.
@@ -247,14 +247,14 @@ pub fn ranked(sums: Map<str, u64>) -> Vec<Entry> {
 }
 ```
 
-## 7. Common pitfalls
+## 7. Common pitfalls {#pitfalls}
 
 - **Test names**: using the same name as a function or type in the same scope collides and causes an error. Name tests after what they do, like "add amounts by category".
 - **Comments**: only `//` and `///`. `/* */` isn't available.
 - **Joining strings**: `+` doesn't work. Use interpolation or `push`.
 - **Indexing**: `xs[i]` stops the program if it's out of range. Use `xs.get_cloned(i)` when it might not be there.
 
-## What to read next
+## What to read next {#next}
 
 | What we used here | More detail |
 |---|---|

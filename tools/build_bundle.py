@@ -118,7 +118,7 @@ def md_to_html(path: Path, title: str) -> str:
     except ImportError:
         sys.exit(f"error: {path} は .md ですが markdown モジュールがありません。"
                  " `pip install markdown` を実行してください。")
-    md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"])
+    md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc", "attr_list"])
     return doc_page(title, md.convert(path.read_text(encoding="utf-8")))
 
 

@@ -47,7 +47,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <body><main>
 <h1>型付きエフェクト：何に触る関数かを、型に書く</h1>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>ファイルに書かれた名前を読んで挨拶する関数を作ります。普段は本物のファイルを読み、テストではディスクに触れずに試します。しかも、関数の中身は書き換えたくありません。</p>
 <div class="scroll"><table><thead><tr><th>書くもの</th><th>意味</th><th>書く場所</th></tr></thead><tbody>
 <tr><td><code>needs { std.sys.Fs }</code></td><td>この関数はファイルに触ります</td><td>関数の宣言</td></tr>
@@ -56,7 +56,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </tbody></table></div>
 <p><code>Fs</code> や <code>Stdio</code> のような標準の機能は、<code>main</code> の <code>needs</code> に書くと、実行時に本物が渡されます（チュートリアルの <code>main</code> はこの形です）。自分で作った機能は、<code>provide</code> で渡すか、既定の実装を決めておきます。<code>provide { std.sys.Host }</code> は、<code>needs</code> を書かずに、<code>main</code> の中で本物一式を使う書き方です。</p>
 
-<h2>needs：触るものを宣言する</h2>
+<h2 id="needs">needs：触るものを宣言する</h2>
 <div class="two"><pre><span class="hl-k">fn</span> <span class="hl-f">name</span>() -&gt; <span class="hl-t">str</span> <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Fs</span> } {
     std.sys.<span class="hl-t">Fs</span>.read_text(<span class="hl-s">"</span><span class="hl-s">name.txt</span><span class="hl-s">"</span>) ?? <span class="hl-s">"</span><span class="hl-s">ゲスト</span><span class="hl-s">"</span>
 }</pre><pre><span class="hl-k">fn</span> <span class="hl-f">greet</span>() -&gt; <span class="hl-t">str</span> <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Fs</span> } {
@@ -66,7 +66,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <pre class="err">service_wiring: this call needs `std.sys.Fs`, which the enclosing definition does not hold</pre>
 <p class="gap">つまり、<b>ファイルや通信の機能を求める関数は、宣言を見れば分かります</b>（例外は最後にまとめます）。それが本物か偽物かは、渡す側が決めます。一方、「どのファイル機能を使うか」を引数で渡して回る必要はありません。</p>
 
-<h2>provide：本物か偽物かを決める</h2>
+<h2 id="provide">provide：本物か偽物かを決める</h2>
 <div class="two"><pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">ファイルの名前で挨拶する</span><span class="hl-s">"</span> {
     <span class="hl-k">provide</span> { std.sys.<span class="hl-t">MemFs</span> } {
         <span class="hl-k">assert</span> greet() == <span class="hl-s">"</span><span class="hl-s">こんにちは、ゲストさん</span><span class="hl-s">"</span>
@@ -81,7 +81,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 }</pre></div>
 <p class="gap">テストは偽物、<code>main</code> は本物を渡しています。<code>greet</code> と <code>name</code> は1文字も変わりません。</p>
 
-<h2>同じ関数でも、呼ばれた経路で実装が変わる</h2>
+<h2 id="by-call-path">同じ関数でも、呼ばれた経路で実装が変わる</h2>
 <p>上の <code>main</code> は、<code>greet</code> を直接と、次の <code>demo</code> 経由の2通りで呼んでいます。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">demo</span>() -&gt; <span class="hl-t">str</span> <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span> } {
     <span class="hl-k">provide</span> { std.sys.<span class="hl-t">MemFs</span> } {
@@ -96,7 +96,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <p class="gap">本物の <code>name.txt</code> に「花子」と書いて実行した結果です。一番近い外側の <code>provide</code> が使われます。実行後も、本物のファイルは「花子」のままでした。</p>
 <p>変わるのは「どの実装か」だけです。「ファイルに触る」という <code>needs</code> は、どの経路でも同じです。</p>
 
-<h2>マップを渡していると思うと分かりやすい</h2>
+<h2 id="as-map">マップを渡していると思うと分かりやすい</h2>
 <p>ここまでの動きは、<b>「機能の名前」をキー、「実装」を値にしたマップ</b>（辞書）で説明できます。<code>provide</code> はマップを渡すこと、<code>needs</code> は「このキーが入ったマップをください」という宣言です。</p>
 <div class="two">
 <div class="card run"><h3>provide { X.A, Y.B }</h3><div class="path map"><div>X → X.A</div><div>Y → Y.B</div></div><p>渡すマップ</p></div>
@@ -132,7 +132,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <li><b>前の値を包む実装も書けます。</b>同じ機能を <code>needs</code> に書いた <code>layer</code> は、置き換えるのではなく、元の実装を呼んで処理を足します。次の節で試します。</li>
 </ul>
 
-<h2>元の実装を包んで、処理を足す</h2>
+<h2 id="wrap">元の実装を包んで、処理を足す</h2>
 <p>挨拶の後ろに「!!」を足したいとします。元の <code>Plain</code> も、使う側の <code>welcome</code> も書き換えません。</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">service</span> <span class="hl-t">Greeter</span> { <span class="hl-k">fn</span> <span class="hl-f">greet</span>(name: <span class="hl-t">str</span>) -&gt; <span class="hl-t">str</span>; }
 
@@ -169,14 +169,14 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <pre class="err">missing_provider: layer `hello.Greeter.Loud` needs `hello.Greeter`, which nothing provides here</pre>
 <p class="gap">呼び出しの記録を取る、結果を覚えておく、といった処理を後から挟むのに向いた形です。</p>
 
-<h2>ふつうの関数は、本物を勝手に使えない</h2>
+<h2 id="no-self-grant">ふつうの関数は、本物を勝手に使えない</h2>
 <p><code>demo</code> には <code>needs</code> がありません。中で偽物を用意し終えていて、外の世界には触らないからです。では、同じ形で本物を用意すれば、こっそりファイルに触れるでしょうか。</p>
 <div class="two"><pre><span class="hl-k">fn</span> <span class="hl-f">hidden</span>() -&gt; <span class="hl-t">str</span> {
     <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Host</span> } { greet() }
 }</pre><pre class="err">service_wiring: `std.sys.Host` is the whole machine, and only a program root grants it</pre></div>
 <p class="gap">できません。本物一式を渡せるのは、<code>main</code> とテストだけです（C から呼ばれる関数には例外があります）。</p>
 
-<h2>caps：パッケージごとの上限</h2>
+<h2 id="caps">caps：パッケージごとの上限</h2>
 <p><code>needs</code> は、書く人が自由に増やせます。取り込んだパッケージが、更新で急に通信を始めるかもしれません。そこで、使う側が <code>package.blood</code> の <code>caps</code> で上限を決めます。これは、悪意のあるコードを閉じ込める仕組みではありません（<a href="https://github.com/anomalyco/blood/blob/v0.0.23/.github/SECURITY.md">開発元の説明</a>）。自分のワークスペースの中では、呼ぶ側が渡した機能は <code>caps</code> になくても使えます。外から取ってきたパッケージでは、関数が求める機能も許可の対象です。</p>
 <pre><span class="hl-t">Dep</span> { name: <span class="hl-s">"</span><span class="hl-s">http</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span>, caps: [.<span class="hl-t">Clock</span>, .<span class="hl-t">Fs</span>, .<span class="hl-t">Net</span>, .<span class="hl-t">Process</span>, .<span class="hl-t">Random</span>, .<span class="hl-t">Scheduler</span>] }</pre>
 <div class="scroll gap"><table><thead><tr><th></th><th>答えること</th><th>書く人</th><th>単位</th></tr></thead><tbody>
@@ -186,7 +186,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <p class="gap">自分のパッケージにも付けられます。この例を <code>caps: [.Stdio]</code> にすると、画面への出力は許され、ファイルは許されないので、<code>blood check</code> で止まりました。</p>
 <pre class="err">cannot provide `std.sys.SystemFs`: package does not declare capability `.Fs`</pre>
 
-<aside class="col"><h3>コラム：「エフェクト」という言葉の範囲</h3>
+<aside class="col" id="word-effect"><h3>コラム：「エフェクト」という言葉の範囲</h3>
 <p>関数型言語の Koka や OCaml 5 には、<b>代数的エフェクト</b>とそのハンドラがあります。処理を途中で止めて外側に渡し、後で続きを再開できる仕組みです。Blood の <code>provide</code> は実装を差し替えるもので、付属のガイドに再開の説明は見当たりませんでした。</p>
 <ul>
 <li><code>needs</code> は、エフェクトを型で追跡する仕組みです。</li>
@@ -195,7 +195,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </ul>
 </aside>
 
-<aside class="col"><h3>コラム：TypeScript の Effect と似ている</h3>
+<aside class="col" id="ts-effect"><h3>コラム：TypeScript の Effect と似ている</h3>
 <p>TypeScript のライブラリ <a href="https://effect.website/">Effect</a> も、結果、失敗、要るものを1つの型に書き、<code>provide</code> で本物か偽物かを渡します。渡し忘れたまま <code>runPromise</code> で動かそうとすると、型エラーになります。</p>
 <figure class="fig" data-fig="effect-slots" style="margin:1.2rem 0"><svg viewBox="0 0 340 158" role="img" aria-label="Blood の戻り値、fails、needs が、Effect 型の Success、Error、Requirements にそれぞれ対応する" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="62" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-weight:700">Blood</text><text x="278" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace;font-weight:700">Effect&lt;…&gt;</text><g class="b"><rect x="4" y="24" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="62.0" y="46.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">-&gt; str</text></g><g class="b"><rect x="220" y="24" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="278.0" y="46.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Success</text></g><path d="M124 49L216 49" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><text x="170" y="41" style="fill:var(--ink);font-size:12px;text-anchor:middle">結果</text><g class="b"><rect x="4" y="70" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="62.0" y="92.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">fails { E }</text></g><g class="b"><rect x="220" y="70" width="116" height="36" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="278.0" y="92.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Error</text></g><path d="M124 95L216 95" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><text x="170" y="87" style="fill:var(--ink);font-size:12px;text-anchor:middle">失敗</text><g class="b"><rect x="4" y="116" width="116" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="62.0" y="138.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">needs { Fs }</text></g><g class="b"><rect x="220" y="116" width="116" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="278.0" y="138.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Requirements</text></g><path d="M124 141L216 141" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><text x="170" y="133" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-weight:700">要るもの</text></svg></figure>
 <p>この章のはじめの <code>name()</code> を Effect で書くと、こうなります。</p>
@@ -225,7 +225,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </ul>
 </aside>
 
-<h2>宣言に出ないもの</h2>
+<h2 id="not-declared">宣言に出ないもの</h2>
 <ul>
 <li><code>std.perf.now_ns()</code> は時計を読みますが、<code>.Clock</code> の許可は要りません。<code>dbg</code> は画面に出しますが、<code>.Stdio</code> の許可は要りません。</li>
 <li>C などのコードの中身は、コンパイラには見えません。使うかどうかを <code>allow_ffi</code> でパッケージごとに決めます。許可すると、そのコードはプログラム全体と同じことができます。</li>

@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>Concurrency and channels: overlap work that spends its time waiting</h1>
 <p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>We'll ask three shops for a price and add them up. Each reply takes 0.1 seconds. Asking them one at a time takes 0.3 seconds, but most of that is just waiting. <b>Asking all three at once should take only 0.1 seconds</b>.</p>
 <div class="tls"><div class="tl"><span>One at a time</span><div><i class="A" style="left:0%;width:32%">A</i><i class="B" style="left:33%;width:32%">B</i><i class="C" style="left:66%;width:32%">C</i></div><b>303 ms</b></div><div class="par"><div class="tl"><span>All at once</span><div><i class="A" style="left:0%;width:32%">A</i><i class="B" style="left:0%;width:32%">B</i><i class="C" style="left:0%;width:32%">C</i></div><b>102 ms</b></div></div></div>
 <p>The numbers on the right are a single real measurement. Instead of real shops, we'll use a function that just waits a fixed amount of time.</p>
@@ -61,7 +61,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     shop.len() * <span class="hl-n">100</span>
 }</pre>
 
-<h2>Wait for them together: all</h2>
+<h2 id="all">Wait for them together: all</h2>
 <p>The only difference from the one-at-a-time version is wrapping it in <code>all</code>.</p>
 <div class="two"><div><pre><span class="hl-k">let</span> a = ask(<span class="hl-s">"</span><span class="hl-s">a</span><span class="hl-s">"</span>, <span class="hl-n">100</span>)?
 <span class="hl-k">let</span> b = ask(<span class="hl-s">"</span><span class="hl-s">bb</span><span class="hl-s">"</span>, <span class="hl-n">100</span>)?
@@ -75,7 +75,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <p>It waits until all three finish and returns the results as a tuple; <code>r.0</code> is the first result. If one fails, it tells the rest to cancel, waits for them to stop, and then passes the failure on to the caller.</p>
 <p>I couldn't find anything like JavaScript's or Rust's <code>async</code> / <code>await</code> in Blood. <code>ask</code> is written just like an ordinary function.</p>
 
-<h2>Start it yourself, collect it later: scope and fork</h2>
+<h2 id="scope-fork">Start it yourself, collect it later: scope and fork</h2>
 <p>Start work with <code>fork</code>, and collect the result with <code>join</code>. The work you started is called a <b>task</b>.</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">two</span>() -&gt; <span class="hl-t">u64</span> <span class="hl-k">needs</span> { std.tasks.<span class="hl-t">Tasks</span> } <span class="hl-k">fails</span> { std.tasks.<span class="hl-t">Cancelled</span> } {
     scope {
@@ -91,7 +91,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <p>A task must always either be collected or canceled. Forget to write <code>join</code>, and it's a compile error. The next example shows what happens when task <code>a</code> is left uncollected.</p>
 <pre class="err">linear_not_consumed: linear value `a` must be consumed before scope exit</pre>
 
-<h2>Where are the threads? PoolTasks</h2>
+<h2 id="pool-tasks">Where are the threads? PoolTasks</h2>
 <p>Nothing so far has mentioned a "thread." What actually runs the work is decided by what <code>main</code> passes with <code>provide</code>.</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">main</span>() <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span>, std.tasks.<span class="hl-t">Cancelled</span> } {
     <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Host</span>, std.tasks.<span class="hl-t">PoolTasks</span> } {
@@ -111,7 +111,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
     }
 }</pre>
 
-<aside class="col"><h3>Aside: the same as Java's ForkJoinPool?</h3>
+<aside class="col" id="fork-join-pool"><h3>Aside: the same as Java's ForkJoinPool?</h3>
 <p><b>The mechanisms are almost the same kind.</b> <code>PoolTasks</code>'s own docs call it a "work-stealing pool" (a group of threads that steal work from each other).</p>
 <ul>
 <li><b>Threads get reused.</b> Work started with <code>fork</code> goes into a queue, and threads pick it up in turn. By default, the number running at once equals the number of CPUs.</li>
@@ -128,7 +128,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <p class="gap">The way everything finishes before you leave <code>scope</code> resembles Java's <code>StructuredTaskScope</code>.</p>
 </aside>
 
-<h2>First to finish, and timing out: race, with_timeout</h2>
+<h2 id="race-timeout">First to finish, and timing out: race, with_timeout</h2>
 <p><code>race</code> uses the result of whichever finishes first, and cancels the rest.</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">use whichever reply comes first</span><span class="hl-s">"</span> {
     <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
@@ -150,7 +150,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 }</pre>
 <p>Cancellation isn't a forced kill — it's a signal that says "please stop." Code waiting on <code>sleep</code> or a channel notices it, but code that just keeps computing won't stop unless it checks for itself.</p>
 
-<h2>Pass values along, one at a time: channels</h2>
+<h2 id="channels">Pass values along, one at a time: channels</h2>
 <p>When you want to do more than return a single result — when you want to <b>pass along values as you make them</b> — use a channel. It's like a tube: you put values in one end, and take them out the other in the order they went in.</p>
 <div class="flow"><span>Producer</span>send →<span class="q">3 · 2</span>→ recv<span>Receiver</span></div>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">a producer and a receiver</span><span class="hl-s">"</span> {
@@ -184,7 +184,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 </tbody></table></div>
 <p><b>Forget <code>close</code>, and the receiver waits forever for the next value.</b> <code>Channel.new(0)</code> means "no limit on how many it can hold" — unlike Go's or Rust's "capacity 0" (wait until the handoff completes). Write it expecting the same behavior, and values keep piling up, because sending does not wait.</p>
 
-<aside class="col"><h3>Aside: how this differs from Go's channels</h3>
+<aside class="col" id="go-channels"><h3>Aside: how this differs from Go's channels</h3>
 <p>The idea is the same: values pass in the order they went in, the sender waits when it's full, the receiver waits when it's empty. The differences show up in how mistakes are handled, and in how you write code that waits on several at once.</p>
 <div class="scroll"><table><thead><tr><th></th><th>Go</th><th>Blood</th></tr></thead><tbody>
 <tr><td>What capacity <code>0</code> means</td><td>Waits until a receiver arrives</td><td><b>No limit</b>. Sending 100 values never waited</td></tr>
@@ -202,7 +202,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 
 <p>Forgetting <code>release</code> is an error because <code>Channel</code> is a <b>linear type</b> (a type you must give away exactly once). See "<a href="blood-cleanup.html">Cleaning up</a>" for more.</p>
 
-<h2>Touching the same data: Atomic and Mutex</h2>
+<h2 id="atomic-mutex">Touching the same data: Atomic and Mutex</h2>
 <p>Two tasks each add 1 to the same number. In other languages, this is the famous mistake where one of the additions can vanish.</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">two people add at the same time</span><span class="hl-s">"</span> {
     <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
@@ -247,7 +247,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 }</pre>
 <p>The order of the two values depends on which task arrives first, so the test only checks the count.</p>
 
-<h2>Why this can be stopped before it even runs</h2>
+<h2 id="why-safe">Why this can be stopped before it even runs</h2>
 <p>A mistake from writing at the same time (a <b>data race</b>) happens when all three of these line up.</p>
 <ul><li>Several tasks touch the same data</li><li>At least one of them writes to it</li><li>Nothing prevents them from touching it at the same time</li></ul>
 <p>Blood has a borrowing rule that has nothing to do with concurrency: <b>you can have any number of borrows for reading, but only one borrow for writing, and only when there are no other borrows</b>. This also applies between tasks. When I tried to write from the original side while a task was reading, I got a <code>live_view</code> error. Writing to an outer variable from inside a task hits a stricter, task-specific rule (<code>worker_violation</code>). Using a Mutex lets you share data by having one caller touch it at a time. Blood 0.0.28's ownership check has gaps and can let unsafe programs through, as <a href="https://github.com/anomalyco/blood/blob/v0.0.28/.github/SECURITY.md">the maintainers themselves note</a>, so it's not guaranteed to catch everything.</p>
@@ -266,7 +266,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <p><code>Mutex</code> removes the "nothing prevents touching it at the same time" condition. It doesn't fix the order, but since only one caller touches it at a time, writing to it doesn't break anything.</p>
 <p><b>Only data races get stopped.</b> A mistake like someone else withdrawing between when you check the balance and when you withdraw is still possible. Lock the check and the update separately, and each one is safe on its own, but the whole thing is still wrong.</p>
 
-<h2>Split up a computation: par_map</h2>
+<h2 id="par-map">Split up a computation: par_map</h2>
 <p>When it's heavy computation rather than waiting work that you want to split across CPU cores, <code>par_map</code> is the easy way. The results come back in the original order.</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">square them, split across workers</span><span class="hl-s">"</span> {
     <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
@@ -276,7 +276,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 }</pre>
 <p>For light computation like this example, the overhead of splitting tends to outweigh the benefit. I didn't measure the speed.</p>
 
-<h2>Limit how many run, and stop partway</h2>
+<h2 id="limit-cancel">Limit how many run, and stop partway</h2>
 <p>Sending 100 requests all at once is rude to whoever's on the other end. <code>for_n_bounded</code> lets you set how many run at once.</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">at most 2 at once</span><span class="hl-s">"</span> {
     <span class="hl-k">provide</span> { std.tasks.<span class="hl-t">PoolTasks</span> } {
@@ -317,7 +317,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
     }
 }</pre>
 
-<h2>Which one to use</h2>
+<h2 id="which">Which one to use</h2>
 <div class="scroll"><table><thead><tr><th>What you want to do</th><th>What to use</th></tr></thead><tbody>
 <tr><td>Run several jobs at once and want all the results</td><td><code>all</code></td></tr>
 <tr><td>Start a job, then do something else in the meantime</td><td><code>scope</code> and <code>fork</code></td></tr>
@@ -329,7 +329,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 </tbody></table></div>
 <p>If in doubt, start with <code>all</code> and avoid shared data as much as you can. Collecting results through return values often means you don't need a <code>Mutex</code> at all.</p>
 
-<h2>How this differs from Rust</h2>
+<h2 id="vs-rust">How this differs from Rust</h2>
 <div class="scroll"><table><thead><tr><th></th><th>Rust</th><th>Blood</th></tr></thead><tbody>
 <tr><td>How you write async code</td><td><code>async</code> / <code>await</code>. You choose a runtime, like tokio</td><td>Ordinary functions and <code>fork</code>. The runtime is passed with <code>provide</code></td></tr>
 <tr><td>Scoped threads</td><td><code>thread::scope</code>. There's also unscoped <code>thread::spawn</code></td><td><code>scope</code></td></tr>
@@ -337,7 +337,7 @@ r.<span class="hl-n">0</span> + r.<span class="hl-n">1</span> + r.<span class="h
 <tr><td>Whether it's concurrent</td><td>Can be invisible in the function's type</td><td>Shows up in <code>needs</code> if it's demanded of the caller; invisible if set up internally</td></tr>
 </tbody></table></div>
 
-<h2>What I haven't tried</h2>
+<h2 id="untested">What I haven't tried</h2>
 <ul>
 <li>Real network calls. I used <code>sleep</code> instead of real shops. The bundled docs say cancellation reaches network waits too.</li>
 <li>Speed and memory use with a large number of tasks running. Per the bundled docs, for up to 16 CPUs the limit on jobs that can use a thread at once is around 254. This isn't suited to waiting on tens of thousands of connections one task each; <code>std.sys.Poll</code> is recommended for many connections.</li>

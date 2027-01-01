@@ -51,7 +51,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>状態遷移図の作り方</h1>
 <p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>注文は、カート、支払い済み、発送済み、と進みます。どの状態から何ができるかを、図で確かめます。手で描くと、決まりを直したときに図が古くなります。そこで、<b>状態と動きの決まりを型とトレイトで書き、図は公式パッケージの <code>pkg/verify</code> に作らせます</b>。このコードをモデルと呼びます。</p>
 <div class="scroll"><svg aria-label="カートから支払い済みか取り消しへ、支払い済みから発送済みか取り消しへ進む状態遷移図" xmlns="http://www.w3.org/2000/svg" width="202.8" height="356.6" viewBox="0 0 202.8 356.6" role="img">
 <rect x="0" y="0" width="202.8" height="356.6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
@@ -131,17 +131,17 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </svg>
 </div>
 <p>この図は、下のモデルから出力したものです。黒い丸が始まり、二重丸が終わりです。</p>
-<h2>1つのモデルから、図と検査が出る</h2>
+<h2 id="one-model">1つのモデルから、図と検査が出る</h2>
 <p>モデルとは、最初の状態、その状態でできること、すると何が起こるかを書いたものです。<code>pkg/verify</code> は、そこから全部の状態をたどります。たどった結果を、2つのことに使えます。</p>
 <div class="scroll"><table><thead><tr><th>使い方</th><th>呼ぶもの</th><th>得られるもの</th></tr></thead><tbody>
 <tr><td>図にする</td><td><code>render_statechart</code></td><td>状態遷移図</td></tr>
 <tr><td>時相論理で問う</td><td><code>try_liveness_of</code></td><td>「いつか必ず〜」が成り立つか。破れるなら、その道筋</td></tr>
 </tbody></table></div>
 <p>図のもとは、時相論理の式ではなくモデルです。式は、同じモデルへの問いです。</p>
-<h2>準備</h2>
+<h2 id="setup">準備</h2>
 <pre>$ blood pkg add verify     # 状態をたどり、図の文字を作る
 $ blood pkg add mermaid    # 図の文字を、画像（SVG）にする</pre>
-<h2>モデルを書いて、図にする</h2>
+<h2 id="write-model">モデルを書いて、図にする</h2>
 <p>「この状態では何ができるか」と「すると、どうなるか」だけを書きます。矢印は書きません。</p>
 <pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>, verify.<span class="hl-t">Statechart</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Order</span> {
@@ -215,7 +215,7 @@ $ blood pkg add mermaid    # 図の文字を、画像（SVG）にする</pre>
     }
 }</pre>
 <p><code>blood run</code> で、<code>order.mmd</code>（Mermaid の文字）と <code>order.svg</code>（画像）ができます。</p>
-<h2>同じモデルを、時相論理で調べる</h2>
+<h2 id="temporal-logic">同じモデルを、時相論理で調べる</h2>
 <p>図を見ると、どの道も「発送済み」か「取り消し」で終わりそうです。本当にそうかを、「いつか必ず」を表す <code>Eventually</code> で問います。</p>
 <pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Goal</span> { <span class="hl-t">Shipped</span>, <span class="hl-t">Finished</span> }
@@ -252,12 +252,12 @@ $ blood pkg add mermaid    # 図の文字を、画像（SVG）にする</pre>
 <tr><td>いつか必ず発送される</td><td><b>破れる</b>。反例は <code>Cancel</code></td></tr>
 </tbody></table></div>
 <p>2つ目の反例は、図の「カート」から「取り消し」への矢印そのものです。状態が少なければ図で、多ければ時相論理で確かめられます。「いつか必ず」の詳しいしくみは「<a href="lock-statechart.html">モデル検査</a>」にあります。</p>
-<h2>できた図の使い方</h2>
+<h2 id="using-diagram">できた図の使い方</h2>
 <div class="scroll"><table><thead><tr><th>ファイル</th><th>使い方</th></tr></thead><tbody>
 <tr><td><code>order.svg</code></td><td>ブラウザで開く。HTML に貼る</td></tr>
 <tr><td><code>order.mmd</code></td><td>GitHub の Markdown など、Mermaid を表示できる所に貼る</td></tr>
 </tbody></table></div>
-<h2>図だけ欲しいとき：enum に矢印を書く</h2>
+<h2 id="enum-arrows">図だけ欲しいとき：enum に矢印を書く</h2>
 <p>モデルを書かずに、図だけを作る方法もあります。矢印は自分で書くので、検査はできず、図が正しいかも保証されません。流れを説明するだけのときに使います。</p>
 <p><code>@derive(verify.Statechart)</code> を付け、選択肢ごとに、次の状態（<code>to</code>）ときっかけ（<code>via</code>）を書きます。</p>
 <pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>, verify.<span class="hl-t">Statechart</span>)
@@ -279,9 +279,9 @@ $ blood pkg add mermaid    # 図の文字を、画像（SVG）にする</pre>
     Cart --&gt; Paid : 支払う
     Paid --&gt; Shipped : 発送する
     Shipped --&gt; [*]</pre>
-<h2>図と、本物のプログラム</h2>
+<h2 id="real-program">図と、本物のプログラム</h2>
 <p>この図が表すのはモデルです。モデルを直したら、図も作り直します。状態が多くて途中で打ち切られたときや、違反が見つかったときは、そこまでにたどった矢印だけが描かれます。本物のプログラムが図のとおりに動くかは別の問題で、<code>conform</code> で調べます（「<a href="lock-statechart.html">モデル検査</a>」の最後）。</p>
-<h2>状態が多いとき</h2>
+<h2 id="many-states">状態が多いとき</h2>
 <p>状態の組み合わせは、すぐ増えます。3つの状態を持つものが2つなら9通り、4つなら81通りです。図にするのは10前後までにし、それより多いときは、図ではなく <code>check</code> の結果を見るのがおすすめです。</p>
 <p>2人が同じものを取り合う例と、間違いの見つけ方は「<a href="lock-statechart.html">モデル検査</a>」にあります。あちらの図は、同じ方法で出した結果をもとに、配置だけ手で整えています。</p>
 </main></body></html>

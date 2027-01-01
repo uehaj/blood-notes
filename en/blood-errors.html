@@ -49,12 +49,12 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>Error names quick reference</h1>
 <p class="sub">These actually came up with Blood 0.0.23.</p>
 
-<h2>What I wanted to do</h2>
+<h2 id="goal">What I wanted to do</h2>
 <p>When an error comes up, look it up by name to find out what to fix. In Blood, the name appears after <code>rejected</code> or after <code>trap:</code>.</p>
 <pre class="err">rejected use_after_move: use of moved value `n`      ← stopped before running
 trap: division_by_zero in hello:hello.d             ← stopped when run</pre>
 
-<h2>Before running: owners and borrowing</h2>
+<h2 id="ownership">Before running: owners and borrowing</h2>
 <div class="scroll"><table><thead><tr><th>Error name</th><th>What happened</th><th>Fix</th><th>More</th></tr></thead><tbody>
 <tr><td><code>use_after_move</code></td><td>Used a value after giving it away</td><td>Change the order of use, or <code>.clone()</code> it first</td><td><a href="blood-borrow.html">Borrowing and moving</a></td></tr>
 <tr><td><code>live_view</code></td><td>Changed it while someone still had it borrowed</td><td>Change it after the borrower is done, or <code>.clone()</code> it</td><td><a href="blood-borrow.html">Borrowing and moving</a></td></tr>
@@ -65,7 +65,7 @@ trap: division_by_zero in hello:hello.d             ← stopped when run</pre>
 <tr><td><code>worker_violation</code></td><td>Changed an outside variable from inside a task</td><td>Return the result from the task and collect it, or use <code>Atomic</code> or <code>Mutex</code></td><td><a href="blood-concurrency.html">Concurrency and channels</a></td></tr>
 </tbody></table></div>
 
-<h2>Before running: types and names</h2>
+<h2 id="types-names">Before running: types and names</h2>
 <div class="scroll"><table><thead><tr><th>Error name</th><th>What happened</th><th>Fix</th><th>More</th></tr></thead><tbody>
 <tr><td><code>type_mismatch</code></td><td>Types don't match. Also appears when a <code>where</code> condition can't be proven.</td><td>Make the types match. For a refined type, check it with <code>if</code> before passing it, or check it with <code>Percent.check(n)</code>. <code>Percent(n)</code> traps if it doesn't match.</td><td><a href="blood-refinement.html">Refinement types</a></td></tr>
 <tr><td><code>untyped_literal</code></td><td>The number's type can't be determined</td><td>Write the type, as in <code>let n: u64 = 0</code></td><td><a href="blood-tutorial.md">Tutorial</a></td></tr>
@@ -78,7 +78,7 @@ trap: division_by_zero in hello:hello.d             ← stopped when run</pre>
 <tr><td><code>syntax_error</code></td><td>A syntax mistake</td><td>Fix the syntax at the location shown</td><td></td></tr>
 </tbody></table></div>
 
-<h2>Before running: failure and the outside world</h2>
+<h2 id="failures-effects">Before running: failure and the outside world</h2>
 <div class="scroll"><table><thead><tr><th>Error name</th><th>What happened</th><th>Fix</th><th>More</th></tr></thead><tbody>
 <tr><td><code>unhandled_failure</code></td><td>Left a possible failure unhandled</td><td>Pass it up with <code>?</code>, or catch it with <code>try</code></td><td><a href="blood-failures.html">Handling failure</a></td></tr>
 <tr><td><code>service_wiring</code></td><td>Didn't declare or provide something it uses</td><td>Write it in <code>needs</code>, or pass it with <code>provide</code></td><td><a href="blood-effects.html">Typed effects</a></td></tr>
@@ -86,7 +86,7 @@ trap: division_by_zero in hello:hello.d             ← stopped when run</pre>
 <tr><td><code>ambiguous_provider</code></td><td>Passed the same thing twice</td><td>Make it just one</td><td><a href="blood-effects.html">Typed effects</a></td></tr>
 </tbody></table></div>
 
-<h2>When you run it</h2>
+<h2 id="runtime">When you run it</h2>
 <div class="scroll"><table><thead><tr><th>Error name</th><th>What happened</th><th>Fix</th><th>More</th></tr></thead><tbody>
 <tr><td><code>integer_overflow</code></td><td>Overflow</td><td>Use a bigger type, or use <code>checked_add</code></td><td><a href="blood-text.html">Strings and numbers</a></td></tr>
 <tr><td><code>division_by_zero</code></td><td>Divided by zero</td><td>If zero is a possible input, branch with <code>if</code> and return a failure. If it's the caller's mistake, write a <code>requires</code> (violating it traps).</td><td><a href="blood-clauses.html">Function clauses</a></td></tr>

@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>requires and ensures: preconditions and postconditions</h1>
 <p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>We want to find the midpoint of two numbers. The rule is to pass the smaller one as <code>lo</code> and the larger one as <code>hi</code>. Passing them backwards gives a wrong answer. We want to write this rule <b>so it's checked</b>, not just as a comment.</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">mid</span>(lo: <span class="hl-t">u64</span>, hi: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span>
     <span class="hl-k">requires</span> lo &lt;= hi
@@ -72,13 +72,13 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p><code>r</code> in <code>ensures</code> is the return value. You can give it any name you like. A promise like this is called a <b>contract</b>.</p>
 <figure class="fig" data-fig="contract" style="margin:1.2rem 0"><svg viewBox="0 0 340 272" role="img" aria-label="The call passes requires on the way in, and the result passes ensures on the way out" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="4" width="176" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="92.0" y="25.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">mid(2, 10)</text></g><path d="M92 42L92 58" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M92 58L88 51L96 51Z" style="fill:var(--sub)"/><g class="b"><rect x="4" y="62" width="176" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="92.0" y="81.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">requires</text><text x="92.0" y="97.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">is lo at most hi?</text></g><path d="M92 112L92 128" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M92 128L88 121L96 121Z" style="fill:var(--ok)"/><g class="b"><rect x="4" y="132" width="176" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="92.0" y="153.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">lo + (hi - lo) / 2</text></g><path d="M92 170L92 186" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M92 186L88 179L96 179Z" style="fill:var(--sub)"/><g class="b"><rect x="4" y="190" width="176" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="92.0" y="209.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">ensures</text><text x="92.0" y="225.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">is the result between?</text></g><path d="M92 240L92 254" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M92 254L88 247L96 247Z" style="fill:var(--ok)"/><text x="92" y="268" style="fill:var(--ink);font-size:13px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace;font-weight:700">6</text><path d="M184 85L212 85" style="fill:none;stroke:var(--ng);stroke-width:1.6"/><path d="M212 85L205 81L205 89Z" style="fill:var(--ng)"/><g class="b"><rect x="216" y="62" width="120" height="46" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="276.0" y="81.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">blame: caller</text><text x="276.0" y="97.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">fix the caller</text></g><path d="M184 213L212 213" style="fill:none;stroke:var(--ng);stroke-width:1.6"/><path d="M212 213L205 209L205 217Z" style="fill:var(--ng)"/><g class="b"><rect x="216" y="190" width="120" height="46" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="276.0" y="209.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">blame: callee</text><text x="276.0" y="225.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">fix the function</text></g></svg></figure>
 
-<h2>What happens when it's violated</h2>
+<h2 id="violation">What happens when it's violated</h2>
 <p>Running <code>mid(10, 2)</code> stops and reports whose mistake it is.</p>
 <pre class="err">blame: caller hello:hello.t
 trap: requires_violation in hello:hello.mid</pre>
 <p>If all you need is to stop, <code>assert</code> does the same thing. The difference is that <b>you also learn which side, caller or function, broke the promise</b>. Whether the promise itself is correct is a separate matter. For example, a bug that always returns <code>lo</code> wouldn't be caught by this <code>ensures</code>. The check was still present even in the release build.</p>
 
-<h2>When it's caught</h2>
+<h2 id="when-caught">When it's caught</h2>
 <div class="scroll"><table><thead><tr><th>How it's called</th><th>When it's caught</th></tr></thead><tbody>
 <tr><td>Called normally</td><td><span class="tag run">At runtime</span></td></tr>
 <tr><td>A fixed value that clearly violates it: <code>half(0)</code> against <code>requires n &gt; 0</code></td><td><span class="tag ok">Before running</span> <code>contract_violation_static</code></td></tr>
@@ -87,7 +87,7 @@ trap: requires_violation in hello:hello.mid</pre>
 </tbody></table></div>
 <p>The bundled docs themselves state that contracts are "not a general-purpose static proof mechanism." They don't prove, the way Dafny does, that the rule holds for every possible input.</p>
 
-<h2>What conditions you can write</h2>
+<h2 id="conditions">What conditions you can write</h2>
 <ul>
 <li>A condition can only observe. It can't mutate, <code>move</code>, or call anything that requires <code>needs</code>.</li>
 <li>A function called from a condition must be one the compiler can confirm always terminates. Including a <code>while</code> loop or recursion is an error (<code>totality_violation</code>).</li>
@@ -111,7 +111,7 @@ trap: requires_violation in hello:hello.mid</pre>
 }</pre>
 <p>This <code>requires</code> looks at every value each time it's called. For a function called many times, the checking time adds up.</p>
 
-<h2>What holds partway through a loop</h2>
+<h2 id="loop-invariant">What holds partway through a loop</h2>
 <p>A relation that always holds during a loop is called a <b>loop invariant</b>. A dedicated <code>invariant</code> syntax was a syntax error. Instead, you write <code>assert</code> inside the loop.</p>
 <pre><span class="hl-c">// the sum from 0 to n-1
 </span><span class="hl-k">fn</span> <span class="hl-f">sum</span>(n: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> {
@@ -130,7 +130,7 @@ trap: requires_violation in hello:hello.mid</pre>
 }</pre>
 <p>Swapping the order of <code>s += i</code> and <code>i += 1</code> made it stop at this <code>assert</code>. That lets you notice the mistake closer to where it is than looking only at the final answer would.</p>
 
-<h2>Choosing between similar tools</h2>
+<h2 id="which">Choosing between similar tools</h2>
 <div class="scroll"><table><thead><tr><th>What's hard to choose between</th><th>How to decide</th></tr></thead><tbody>
 <tr><td><code>requires</code> and <code>fails</code></td><td>Use <code>requires</code> when breaking the condition means the caller made a mistake. Use <code>fails</code> if it can happen even when used correctly</td></tr>
 <tr><td><code>requires</code> and <code>where</code></td><td>Use <code>requires</code> for a relation between arguments. If you reuse the same condition repeatedly, make it a type with <code>where</code> (see "<a href="blood-refinement.html">Refinement types</a>")</td></tr>

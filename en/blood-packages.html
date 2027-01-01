@@ -50,9 +50,9 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>External packages: how to use them</h1>
 <p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>We'll read a CSV file. Since a value can contain a comma itself, like in <code>"Apple,Aomori",120</code>, splitting it yourself with <code>split</code> breaks. We'll use an existing package instead.</p>
-<h2>Add it, then use it</h2>
+<h2 id="add-and-use">Add it, then use it</h2>
 <pre>$ blood pkg add csv
 pkg: added csv
   Dep { name: "csv", source: .Blood }</pre>
@@ -76,7 +76,7 @@ pkg: added csv
 }</pre>
 <p>Adding it downloads its content from GitHub. csv was 424KB. What gets fetched stays in <code>~/.cache/blood/v1/pkgs</code> and gets reused in other projects. In a second project, I could even add it with <code>--offline</code>, which blocks network access. <code>toml</code>, which hadn't been fetched yet, failed with <code>--offline</code>.</p>
 <p>You can see what's inside with <code>blood map --sig 'csv.*'</code>, and the docs for one item with <code>blood show --docs csv.Cursor.next_record</code>. In 0.0.28, <code>blood pkg search csv</code> searches the official packages. The ones available are listed in "<a href="blood-library.html">The library</a>".</p>
-<h2>Where it comes from</h2>
+<h2 id="sources">Where it comes from</h2>
 <p>There's no central registry like npm or crates.io. You point directly at a Git repository.</p>
 <div class="scroll"><table><thead><tr><th>Where it comes from</th><th>How to add it</th><th>How <code>package.blood</code> reads</th></tr></thead><tbody>
 <tr><td>An official package</td><td><code>blood pkg add csv</code></td><td><code>source: .Blood</code></td></tr>
@@ -89,7 +89,7 @@ pkg: added csv
 <pre><span class="hl-t">Workspace</span> {
     members: [<span class="hl-s">"</span><span class="hl-s">app</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">price</span><span class="hl-s">"</span>]
 }</pre>
-<h2>How the version is decided</h2>
+<h2 id="versions">How the version is decided</h2>
 <div class="scroll"><table><thead><tr><th></th><th>How it's decided</th></tr></thead><tbody>
 <tr><td>An official package</td><td>Same version as the compiler you're using. You can't pick it yourself</td></tr>
 <tr><td>A Git source</td><td>Specify exactly one of a tag, a branch, or a commit</td></tr>
@@ -100,7 +100,7 @@ pkg: added csv
 <p>You can't require two different versions of the same package from two places. When a library I was using called for <code>greet</code> v0.1.0 while I specified v0.2.0, I couldn't add it — it failed with the following error. You have to settle on one.</p>
 <pre class="err">pkg: `greet 0.1.0` is pinned twice with different hash</pre>
 <p>The leading <code>0.1.0</code> is the number written in <code>greet</code>'s own <code>package.blood</code>. It's the Git tag, not this number, that decides which version gets fetched.</p>
-<h2>Using the same thing on someone else's machine</h2>
+<h2 id="reproduce">Using the same thing on someone else's machine</h2>
 <p><code>package.lock</code> holds the fetched commit's hash and a value computed from its contents (a hash). Check this into Git, and everyone else gets the same content. It plays the same role as npm's <code>package-lock.json</code> or Rust's <code>Cargo.lock</code>.</p>
 <div class="scroll"><table><thead><tr><th>What you want to do</th><th>Command</th></tr></thead><tbody>
 <tr><td>Fetch what's written in the lock file</td><td><code>blood pkg fetch</code></td></tr>
@@ -110,7 +110,7 @@ pkg: added csv
 <tr><td>Find out why it's there</td><td><code>blood pkg why csv</code></td></tr>
 </tbody></table></div>
 <p>A package pinned with <code>tag</code> didn't change even after <code>update</code>. To move to a new version, edit the <code>tag</code> and run <code>blood pkg lock</code>.</p>
-<h2>Stopped if an update starts using a capability you never allowed</h2>
+<h2 id="new-capability">Stopped if an update starts using a capability you never allowed</h2>
 <p>The scary part of pulling in someone else's code is that an update might suddenly start reading files or making network calls. I made a package, <code>greet</code>, that just returns a greeting, and tried it.</p>
 <div class="scroll"><table><thead><tr><th>Version</th><th>Content</th><th><code>blood check</code></th></tr></thead><tbody>
 <tr><td>v0.1.0</td><td>Returns a fixed string</td><td>Passes</td></tr>
@@ -130,10 +130,10 @@ which its external package was not granted</pre>
       source: .<span class="hl-t">Blood</span>, caps: [.<span class="hl-t">Fs</span>] }</pre>
 <p>For an indirect package, like <code>tls</code> which <code>http</code> uses internally, you permit it with <code>grants</code>. Copy the lines it shows into <code>package.blood</code> — or <code>workspace.blood</code> in a workspace (some output is trimmed). Since 0.0.27, <code>Grant</code> needs a <code>source</code> too.</p>
 <p>Still, this isn't a safety guarantee. What a package does within the scope it's allowed can't be stopped, and the compiler can't see inside C code either. According to <code>blood guide packages</code>, <code>caps</code> does not limit what a caller passes in through <code>needs</code>. Packages you download are also checked for what their functions need: if a function needs something you have not granted, <code>blood check</code> refuses it. A package in your own workspace is not limited unless it sets <code>caps</code>. A package that uses C needs a separate <code>allow_ffi</code> permission. See the <code>caps</code> section of "<a href="blood-effects.html">Typed effects</a>" for more.</p>
-<h2>Publishing your own package</h2>
+<h2 id="publish">Publishing your own package</h2>
 <ol><li>Create it with <code>blood new greet --lib</code>.</li><li>Mark the functions other code will use with <code>pub</code>.</li><li>Put it in Git and tag it, like <code>v0.1.0</code>.</li></ol>
 <p>There's no registration step. Whoever uses it just points at your repository and tag.</p>
-<h2>How this differs from Rust and npm</h2>
+<h2 id="vs-rust-npm">How this differs from Rust and npm</h2>
 <div class="scroll"><table><thead><tr><th></th><th>Blood</th><th>Rust (Cargo)</th><th>npm</th></tr></thead><tbody>
 <tr><td>Config file</td><td><code>package.blood</code></td><td><code>Cargo.toml</code></td><td><code>package.json</code></td></tr>
 <tr><td>Lock file</td><td><code>package.lock</code></td><td><code>Cargo.lock</code></td><td><code>package-lock.json</code></td></tr>

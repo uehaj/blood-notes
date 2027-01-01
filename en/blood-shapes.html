@@ -55,7 +55,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
 <h1>struct, enum, and match: the area of three kinds of shapes</h1>
 <p class="lead">In this chapter, three kinds — "no shape," "square," and "rectangle" — are all treated as <b>values of one type, Shape</b>. Pass that value to a function, and the matching calculation returns the area.</p>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>How you calculate the area, and which numbers the calculation needs, differ by kind.</p>
 <div class="three">
   <div class="card e"><h3 class="tag">No shape</h3><div data-draw="0,0"></div><p>No numbers needed. The area is 0.</p><p>Value: <code>.Empty</code></p></div>
@@ -91,12 +91,12 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
 <p style="margin-top:14px">The <code>Rect { size: Size }</code> on the left means "a rectangle holds one value of <code>Size</code>, under the name <code>size</code>." The capitalized <code>Size</code> is the type's name; the lowercase <code>size</code> is the field's name.</p>
 <p style="margin-top:14px">Now, whatever the shape, the caller just writes <code>area(shape)</code>.</p>
 
-<h2>Try it and check</h2>
+<h2 id="try">Try it and check</h2>
 <p>Pick a kind and change the lengths, and both the value passed in and the calculation used change. The area matches the number of filled cells.</p>
 <iframe class="demo" src="https://uehaj.github.io/blood-notes/demo/shapes/en.html" title="Pick a shape and change the lengths to see the area" loading="lazy"></iframe>
 <p class="lead">This figure is also written in Blood, compiled to wasm, and run in the browser. The area to the right of the "=" is the value the <code>area</code> function above calculated (<a href="https://github.com/uehaj/blood-notes/blob/main/demo/shapes/main.blood">full code</a>). It needs a network connection and loads about 1.1 MB (about 0.4 MB if sent compressed). Screen readers won't read the result. The same content is in the table below, in "match identifies the kind and pulls out what's inside." How it's built is in "<a href="blood-ui-public.html">A guide to pkg/ui</a>."</p>
 
-<h2>enum is "one of these," struct is "all of these together"</h2>
+<h2 id="enum-vs-struct">enum is "one of these," struct is "all of these together"</h2>
 <p><code>Shape</code> values are always one of three (enum). <b>Blood's enum is an ADT (algebraic data type)</b> — specifically the "one of these" side (a sum type), where each variant can carry different values. A rectangle's width and height, on the other hand, must always both be present together (struct). <code>Size</code>, in the first piece of code, is that struct.</p>
 <div class="two">
 <pre>@derive(<span class="hl-t">Copy</span>)
@@ -112,7 +112,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
 </div>
 </div>
 
-<aside class="col"><h3>Aside: Blood's enum and struct are ADTs (algebraic data types)</h3>
+<aside class="col" id="adt"><h3>Aside: Blood's enum and struct are ADTs (algebraic data types)</h3>
 <p><b>ADT</b> (algebraic data type) is a type built by combining "one of these" and "all of these together."</p>
 <div class="scroll"><table><tr><th>Blood</th><th>Name in theory</th><th>Number of possible values</th></tr>
 <tr><td><code>enum</code></td><td>Sum type</td><td>Addition. 2 options and 3 options give 2 + 3 = 5</td></tr>
@@ -161,7 +161,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
         <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">3</span>)))));</pre>
 <p>The difference is whether the type says how the branches are stored. In Blood you don't have to write it, but the heap is still used, and the code doesn't show that. On 0.0.28, I looked for the smallest <code>@budget</code> limit that let building and evaluating an expression pass: one heap allocation with one <code>Add</code>, and two with two. For types that nest deeply, such as long lists, see also "When to use it" in the <a href="blood-box.html">Box</a> chapter.</p></aside>
 
-<h2>match identifies the kind and pulls out what's inside</h2>
+<h2 id="match">match identifies the kind and pulls out what's inside</h2>
 <p>Writing <code>.Square(side)</code> means "if it's Square, call the number inside <code>side</code>." The extracted name is usable on the right side of <code>=&gt;</code>.</p>
 <div class="scroll"><table>
 <tr><th>Value passed in</th><th>Matching arm</th><th>Extracted content</th><th>Result</th></tr>
@@ -176,7 +176,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
     <span class="hl-k">assert</span> area(.<span class="hl-t">Rect</span>(<span class="hl-t">Size</span> { w: <span class="hl-n">2</span>, h: <span class="hl-n">3</span> })) == <span class="hl-n">6</span>
 }</pre>
 
-<h2>Forget a variant, and the compiler stops you</h2>
+<h2 id="exhaustive">Forget a variant, and the compiler stops you</h2>
 <div class="two">
 <pre><span class="hl-k">match</span> s {
     .<span class="hl-t">Empty</span> =&gt; <span class="hl-n">0</span>,
@@ -189,7 +189,7 @@ add an arm for each, or a &#96;_ =&gt;&#96; arm</pre>
 </div>
 <p style="margin-top:14px">Even if you add more shape kinds later, this error catches any <code>match</code> that doesn't handle them. The exception is a place that catches everything with <code>_ =&gt;</code>.</p>
 
-<h2>Unfamiliar syntax</h2>
+<h2 id="syntax">Unfamiliar syntax</h2>
 <div class="two">
 <div class="panel"><h3>A leading "." omits the type name</h3><p>You can use this wherever the expected type, <code>Shape</code>, is known.</p><div class="swap"><pre>.<span class="hl-t">Square</span>(<span class="hl-n">4</span>)</pre><span>same as</span><pre><span class="hl-t">Shape</span>.<span class="hl-t">Square</span>(<span class="hl-n">4</span>)</pre></div></div>
 <div class="panel"><h3>A function prefixed with a type name becomes a method</h3><p><code>Size.area</code> can be called two ways, since its first argument is <code>Size</code>.</p><div class="swap"><pre>size.area()</pre><span>same as</span><pre><span class="hl-t">Size</span>.area(size)</pre></div></div>

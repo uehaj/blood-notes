@@ -51,7 +51,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>失敗の扱い</h1>
 <p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>入力された年齢を読みます。空、数字ではない、大きすぎる、といった失敗があります。<b>どの失敗が起こりうるかを型に書き、受け止め忘れをなくします</b>。</p>
 <pre>@derive(<span class="hl-t">Eq</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Bad</span> { <span class="hl-t">Empty</span>, <span class="hl-t">TooBig</span>(<span class="hl-t">u64</span>) }
@@ -69,12 +69,12 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 }</pre>
 <p><code>fails { … }</code> が、起こりうる失敗の一覧です。自分で失敗させるのが <code>fail</code>、呼んだ先の失敗をそのまま上に渡すのが <code>?</code> です。</p>
 <figure class="fig" data-fig="fail-up" style="margin:1.2rem 0"><svg viewBox="0 0 340 214" role="img" aria-label="parse_u64 の失敗が ? で parse_age の上へ伝わり、呼んだ側の ?? 0 で 0 に変わる" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="20" y="4" width="300" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170.0" y="23.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">parse_age("abc") ?? 0</text><text x="170.0" y="40.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">受け止めて、0 にする</text></g><path d="M170 80L170 54" style="fill:none;stroke:var(--ng);stroke-width:1.6"/><path d="M170 54L174 61L166 61Z" style="fill:var(--ng)"/><text x="182" y="71" style="fill:var(--ng);font-size:11.5px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">std.Malformed</text><g class="b"><rect x="20" y="84" width="300" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="103.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">std.num.parse_u64(s)?</text><text x="170.0" y="120.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">? は、失敗をそのまま上へ渡す</text></g><path d="M170 160L170 134" style="fill:none;stroke:var(--ng);stroke-width:1.6"/><path d="M170 134L174 141L166 141Z" style="fill:var(--ng)"/><text x="182" y="151" style="fill:var(--ng);font-size:11.5px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">std.Malformed</text><g class="b"><rect x="20" y="164" width="300" height="46" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="170.0" y="183.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">parse_u64("abc")</text><text x="170.0" y="200.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">数字ではないので、失敗する</text></g></svg></figure>
-<h2>書き忘れると、コンパイルエラーになる</h2>
+<h2 id="must-declare">書き忘れると、コンパイルエラーになる</h2>
 <pre><span class="hl-k">fn</span> <span class="hl-f">f</span>() -&gt; <span class="hl-t">u64</span> <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } { <span class="hl-k">fail</span> .<span class="hl-t">Empty</span> }
 <span class="hl-k">fn</span> <span class="hl-f">g</span>() -&gt; <span class="hl-t">u64</span> { f()? }      <span class="hl-c">// g に fails がない</span></pre>
 <pre class="err">unhandled_failure: `Bad` is not handled here</pre>
 <p class="gap">Java の検査例外に似ています。違うのは、呼ぶ側に <code>?</code> が付き、どの行で抜けるかが見えることです。</p>
-<h2>受け止め方は4つ</h2>
+<h2 id="four-ways">受け止め方は4つ</h2>
 <div class="scroll"><table><thead><tr><th>したいこと</th><th>書き方</th></tr></thead><tbody>
 <tr><td>上に渡す</td><td><code>f()?</code></td></tr>
 <tr><td>代わりの値にする</td><td><code>f() ?? 0</code></td></tr>
@@ -96,7 +96,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 }</pre>
 <p>中身は <code>.ok()</code> と <code>.err()</code> で取り出せ、ないほうは <code>.None</code> になります。</p>
 <p><code>??</code> は、理由を捨てます。理由を利用者に見せたいときは <code>catch</code> を使います。</p>
-<h2>Rust に try / catch はあるか</h2>
+<h2 id="rust-try-catch">Rust に try / catch はあるか</h2>
 <p>ありません。Rust では、回復できる失敗は <code>Result</code> という値で返り、<code>match</code> などで処理します（回復できない失敗は panic です）。<code>?</code> で上に渡す書き方は、Blood と同じです。Rust は動かして試さず、公式の資料で確かめました。</p>
 <div class="scroll"><table><thead><tr><th>したいこと</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
 <tr><td>上に渡す</td><td><code>f()?</code></td><td><code>f()?</code></td></tr>
@@ -104,7 +104,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>種類ごとに変える</td><td><code>match f() { Ok(v) =&gt; v, Err(e) =&gt; … }</code></td><td><code>try { f()? } catch { … }</code></td></tr>
 </tbody></table></div>
 <p><b>注：</b>Rust にも <code>try { … }</code> ブロックはありますが、<b>nightly 版だけの実験的な機能</b>です（2026年12月時点。<a href="https://doc.rust-lang.org/nightly/unstable-book/language-features/try-blocks.html">The Unstable Book</a>）。中で <code>?</code> を使え、結果は <code>Result</code> などの値になります。<code>catch</code> は付きません。<code>std::panic::catch_unwind</code> は panic を受け止める関数で、ふつうの失敗の処理に使うことは<a href="https://doc.rust-lang.org/std/panic/fn.catch_unwind.html">公式に勧められていません</a>。</p>
-<h2>一部だけ受け止めて、残りは上へ</h2>
+<h2 id="partial">一部だけ受け止めて、残りは上へ</h2>
 <pre>@derive(<span class="hl-t">Eq</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Bad</span> { <span class="hl-t">Empty</span>, <span class="hl-t">TooBig</span>(<span class="hl-t">u64</span>) }
 <span class="hl-k">fn</span> <span class="hl-f">check</span>(n: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } {
@@ -126,7 +126,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> (<span class="hl-k">try</span> fixed(<span class="hl-n">200</span>)).err() == .<span class="hl-t">Some</span>(.<span class="hl-t">TooBig</span>(<span class="hl-n">200</span>))
 }</pre>
 <p><code>_ =&gt; ?</code> は「ほかの失敗は、そのまま上へ」という意味です。</p>
-<h2>「ない」だけなら Option</h2>
+<h2 id="option">「ない」だけなら Option</h2>
 <p>理由の要らない「見つからない」は、<code>Option</code> で表します。<code>.Some(値)</code> か <code>.None</code> のどちらかです。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">first</span>(v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) -&gt; <span class="hl-t">Option</span>&lt;<span class="hl-t">u64</span>&gt; {
     <span class="hl-k">if</span> v.is_empty() { <span class="hl-k">return</span> .<span class="hl-t">None</span> }
@@ -146,7 +146,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </span>    <span class="hl-k">let</span> y = b?
     .<span class="hl-t">Some</span>(x + y)
 }</pre>
-<h2>どれを使うか</h2>
+<h2 id="which">どれを使うか</h2>
 <div class="scroll"><table><thead><tr><th>場面</th><th>使うもの</th></tr></thead><tbody>
 <tr><td>ないのがふつうで、理由は1つ</td><td><code>Option</code></td></tr>
 <tr><td>失敗の理由を伝えたい</td><td><code>fails</code></td></tr>
@@ -154,6 +154,6 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>起きたら、呼ぶ側のプログラムの間違い</td><td><code>requires</code>（<a href="blood-contracts.html">requires と ensures</a>）</td></tr>
 </tbody></table></div>
 <p>選び方は、私の目安です。失敗したときの後始末は「<a href="blood-cleanup.html">後片付け</a>」にあります。</p>
-<h2>main まで届いた失敗</h2>
+<h2 id="main">main まで届いた失敗</h2>
 <p>受け止めないまま <code>main</code> を抜けると、<code>blood failure:</code> と表示され、終了コード1で終わります。停止（<code>trap</code>）の場合は101です。どちらも <code>blood guide</code> の説明によります。</p>
 </main></body></html>

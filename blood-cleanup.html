@@ -51,9 +51,9 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>後片付け：defer と線形型</h1>
 <p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>接続を開き、使い、閉じます。途中で失敗しても閉じ、閉じ忘れたら教えてもらうのが目標です。メモリは自動で片付きますが、接続やファイルには「閉じる」という作業が要ります。</p>
-<h2>defer：どこから抜けても、片付ける</h2>
+<h2 id="defer">defer：どこから抜けても、片付ける</h2>
 <p>開いた直後に、閉じる処理を書いておけます。<b>書いた順と逆に</b>動きます。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">work</span>(<span class="hl-k">mut</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;) {
     log.push(<span class="hl-s">"</span><span class="hl-s">Aを開く</span><span class="hl-s">"</span>)
@@ -69,7 +69,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> std.text.join(log, <span class="hl-s">"</span><span class="hl-s">、</span><span class="hl-s">"</span>) == <span class="hl-s">"</span><span class="hl-s">Aを開く、Bを開く、作業、Bを閉じる、Aを閉じる</span><span class="hl-s">"</span>
 }</pre>
 <p>B は A を使っているかもしれないので、後から開いた B を先に閉じます。<code>return</code> や <code>?</code> で途中で抜けても動きます。ただし、<code>assert</code> の失敗などで停止したときは動かない、と資料にあります。</p>
-<h2>errdefer：失敗したときだけ、取り消す</h2>
+<h2 id="errdefer">errdefer：失敗したときだけ、取り消す</h2>
 <pre><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Bad</span> {}
 
 <span class="hl-k">fn</span> <span class="hl-f">save</span>(<span class="hl-k">mut</span> log: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;, ok: <span class="hl-t">bool</span>) <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } {
@@ -88,7 +88,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> std.text.join(b, <span class="hl-s">"</span><span class="hl-s">、</span><span class="hl-s">"</span>) == <span class="hl-s">"</span><span class="hl-s">書きかけ、取り消し</span><span class="hl-s">"</span>
 }</pre>
 <p>書きかけのファイルを消す、といった取り消しに向いています。<code>errdefer</code> に書く処理は、それ自体が失敗するものであってはいけません。</p>
-<h2>線形型：片付け忘れをエラーにする</h2>
+<h2 id="linear">線形型：片付け忘れをエラーにする</h2>
 <p>閉じ忘れを防ぐには、型に <code>linear</code> を付けます。<b>線形型</b>（linear type）といい、ちょうど1回手放さなければなりません。Blood の型は、手放せる回数で3種類に分かれます。</p>
 <div class="scroll"><table><thead><tr><th>宣言</th><th>理論での呼び名</th><th>手放せる回数</th><th>手放さずに終わる</th><th>2回手放す</th></tr></thead><tbody>
 <tr><td><code>@derive(Copy) struct</code></td><td style="white-space:nowrap">制限なし</td><td>何回でも（関数に渡すとき）</td><td><span class="tag ok">通る</span></td><td><span class="tag ok">通る</span></td></tr>
@@ -112,7 +112,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </span>}</pre>
 <p class="gap">Rust のふつうの型はアフィン型で、線形型にあたる言語機能はありません。<code>#[must_use]</code> という印はありますが、既定では警告が出るだけです。自分で線形型を作る例は、次の節にあります。</p>
 
-<h2>入れ子の接続を、逆の順で閉じる</h2>
+<h2 id="nested">入れ子の接続を、逆の順で閉じる</h2>
 <p><code>defer</code> と線形型を組み合わせると、手放し忘れはエラーになり、順番は自動で逆になります。ただし、コンパイラが調べるのは「手放したか」だけで、<b><code>close</code> に渡したかどうかも、中で本当に閉じたかも調べません</b>。付属の資料によると、線形型を組み立てたり分解したりできるのは、同じパッケージの同じ名前空間のコードだけです。フィールドが <code>pub</code> でも変わりません。型を作る側が、手放すための関数を <code>close</code> だけにしておけば、外で使う人は <code>close</code> を通ることになります。</p>
 <figure class="fig" data-fig="defer-nest" style="margin:1.2rem 0"><svg viewBox="0 0 340 206" role="img" aria-label="接続1の中に接続2が入り、2、1の順に閉じる" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><rect x="30" y="4" width="280" height="198" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="170" y="26" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">a = open(1)</text><rect x="66" y="40" width="208" height="126" rx="10" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170" y="62" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">b = open(2)</text><g class="b"><rect x="100" y="76" width="140" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="97.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">2つとも使える</text></g><text x="170" y="134" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">close(b)</text><text x="170" y="153" style="fill:var(--sub);font-size:12px;text-anchor:middle">① 先に閉じる</text><text x="170" y="191" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">close(a)　② 後で閉じる</text></svg></figure>
 <pre><span class="hl-k">linear</span> <span class="hl-k">struct</span> <span class="hl-t">Conn</span> { id: <span class="hl-t">u64</span> }
@@ -135,7 +135,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> log[<span class="hl-n">0</span>] == <span class="hl-n">2</span>
     <span class="hl-k">assert</span> log[<span class="hl-n">1</span>] == <span class="hl-n">1</span>
 }</pre>
-<h2>どれを使うか</h2>
+<h2 id="which">どれを使うか</h2>
 <div class="scroll"><table><thead><tr><th>場面</th><th>使うもの</th></tr></thead><tbody>
 <tr><td>メモリだけ</td><td>何もしない。自動で片付く</td></tr>
 <tr><td>途中で抜けても閉じたい</td><td><code>defer</code></td></tr>

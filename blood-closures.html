@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>クロージャ</h1>
 <p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>値段の一覧から、予算以下のものだけを選びます。「選ぶ」という繰り返しは <code>filter</code> に任せ、<b>選ぶ条件だけをその場で書いて渡します</b>。</p>
 <figure class="fig" data-fig="closure" style="margin:1.2rem 0"><svg viewBox="0 0 340 196" role="img" aria-label="120、80、300、50 のうち、100以下の80と50だけが残る。limit は外の変数" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="6" width="54" height="28" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="31.0" y="24.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">120</text></g><path d="M62 20L98 20" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M98 20L91 16L91 24Z" style="fill:var(--sub)"/><text x="256" y="25" style="fill:var(--ng);font-size:15px;text-anchor:middle">×</text><g class="b"><rect x="4" y="40" width="54" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="31.0" y="58.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">80</text></g><path d="M62 54L98 54" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M98 54L91 50L91 58Z" style="fill:var(--sub)"/><path d="M238 54L274 54" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M274 54L267 50L267 58Z" style="fill:var(--ok)"/><g class="b"><rect x="278" y="40" width="58" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="307.0" y="58.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">80</text></g><g class="b"><rect x="4" y="74" width="54" height="28" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="31.0" y="92.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">300</text></g><path d="M62 88L98 88" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M98 88L91 84L91 92Z" style="fill:var(--sub)"/><text x="256" y="93" style="fill:var(--ng);font-size:15px;text-anchor:middle">×</text><g class="b"><rect x="4" y="108" width="54" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="31.0" y="126.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">50</text></g><path d="M62 122L98 122" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M98 122L91 118L91 126Z" style="fill:var(--sub)"/><path d="M238 122L274 122" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M274 122L267 118L267 126Z" style="fill:var(--ok)"/><g class="b"><rect x="278" y="108" width="58" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="307.0" y="126.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">50</text></g><g class="b"><rect x="102" y="6" width="132" height="130" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="168.0" y="75.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">p =&gt; p &lt;= limit</text></g><g class="b"><rect x="102" y="162" width="132" height="28" rx="6" style="fill:var(--panel);stroke:var(--line);stroke-dasharray:4 3"/><text x="168.0" y="180.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">limit = 100</text></g><path d="M168 160L168 140" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M168 140L172 147L164 147Z" style="fill:var(--sub)"/><text x="244" y="180" style="fill:var(--sub);font-size:11.5px;text-anchor:start">外の変数</text></svg></figure>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">安い品だけ選ぶ</span><span class="hl-s">"</span> {
@@ -60,7 +60,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </span>    <span class="hl-k">assert</span> cheap.len() == <span class="hl-n">2</span>
 }</pre>
 <p><code>{ p =&gt; p &lt;= limit }</code> が、名前のない関数です。Blood では<b>クロージャ</b>（closure）と呼びます。この例のように外の変数（<code>limit</code>）を使うものは、特に capturing closure と呼びます。</p>
-<h2>書き方</h2>
+<h2 id="syntax">書き方</h2>
 <div class="scroll"><table><thead><tr><th>形</th><th>例</th></tr></thead><tbody>
 <tr><td>引数が1つ</td><td><code>v.map { x =&gt; x * 10 }</code></td></tr>
 <tr><td>引数が2つ</td><td><code>v.sort_by { a, b =&gt; b.cmp(a) }</code></td></tr>
@@ -70,7 +70,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p><code>if</code> の条件に使うときは、かっこの中に書きます。<code>if v.any { x =&gt; x &gt; 1 } { … }</code> は、どこまでが条件か分からず、エラーになりました。</p>
 
-<h2>受け取る関数を作る</h2>
+<h2 id="take-closure">受け取る関数を作る</h2>
 <p>引数の型を <code>u64 -&gt; u64</code> と書くと、関数を受け取れます。</p>
 <pre><span class="hl-c">// f は「u64 を受け取り u64 を返す関数」
 </span><span class="hl-k">fn</span> <span class="hl-f">twice</span>(n: <span class="hl-t">u64</span>, f: <span class="hl-t">u64</span> -&gt; <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> { f(f(n)) }
@@ -81,7 +81,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> r == <span class="hl-n">7</span>
 }</pre>
 
-<h2>外の変数を書き換える</h2>
+<h2 id="change-outer">外の変数を書き換える</h2>
 <p>中から外の変数を書き換えられます。特別な印は要りません。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">times</span>(n: <span class="hl-t">u64</span>, f: <span class="hl-t">u64</span> -&gt; ()) {
     <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">0</span>..n { f(i) }
@@ -94,7 +94,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 }</pre>
 <p>ただし、<code>fork</code> のように別のタスクで動くものからは、書き換えられません（「<a href="blood-concurrency.html">並行処理とチャンネル</a>」）。</p>
 
-<h2>中で失敗を伝える</h2>
+<h2 id="failure">中で失敗を伝える</h2>
 <p><code>map</code> に渡した関数の中で <code>?</code> を使うと、外側の関数の失敗として伝わりました。</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Bad</span> {}
 <span class="hl-k">fn</span> <span class="hl-f">check</span>(n: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } {
@@ -115,7 +115,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> (<span class="hl-k">try</span> check_all(v2)).is_err()     <span class="hl-c">// 途中の 101 で失敗
 </span>}</pre>
 
-<h2>しまっておけるのは、外の変数を使わないものだけ</h2>
+<h2 id="storing">しまっておけるのは、外の変数を使わないものだけ</h2>
 <p>もう1つ条件があります。<code>needs</code> や <code>fails</code> が要るクロージャも、<code>fn(u64) -&gt; u64</code> の変数や構造体にはしまえません。次の表は、どちらも要らない場合です。</p>
 <div class="scroll"><table><thead><tr><th>したいこと</th><th>外の変数を使わない</th><th>外の変数を使う</th></tr></thead><tbody>
 <tr><td>その場で渡す</td><td><span class="tag ok">通る</span></td><td><span class="tag ok">通る</span></td></tr>
@@ -130,7 +130,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <span class="hl-k">let</span> add2: <span class="hl-k">fn</span>(<span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> = { x =&gt; x + step } <span class="hl-c">// エラー</span></pre>
 <p>外の変数は、借りて使います。クロージャが長く残ると、借りた変数が先になくなるかもしれません。その場で渡すだけに限れば、その心配がありません。JavaScript や Rust でよくある「設定を覚えた関数を返す」書き方は、Blood ではできません。必要な値を構造体に持たせ、関数に渡します。</p>
 
-<h2>ほかの言語との対応</h2>
+<h2 id="other-languages">ほかの言語との対応</h2>
 <div class="scroll"><table><thead><tr><th>言語</th><th>同じもの</th></tr></thead><tbody>
 <tr><td>JavaScript</td><td><code>x =&gt; x + 1</code></td></tr>
 <tr><td>Rust</td><td><code>|x| x + 1</code></td></tr>

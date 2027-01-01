@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>Closures</h1>
 <p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>From a list of prices, pick only the ones at or under budget. We leave the looping to <code>filter</code>, and <b>pass only the condition for picking, written inline</b>.</p>
 <figure class="fig" data-fig="closure" style="margin:1.2rem 0"><svg viewBox="0 0 340 196" role="img" aria-label="Of 120, 80, 300, and 50, only 80 and 50 pass the limit of 100, which is a variable outside" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="6" width="54" height="28" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="31.0" y="24.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">120</text></g><path d="M62 20L98 20" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M98 20L91 16L91 24Z" style="fill:var(--sub)"/><text x="256" y="25" style="fill:var(--ng);font-size:15px;text-anchor:middle">×</text><g class="b"><rect x="4" y="40" width="54" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="31.0" y="58.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">80</text></g><path d="M62 54L98 54" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M98 54L91 50L91 58Z" style="fill:var(--sub)"/><path d="M238 54L274 54" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M274 54L267 50L267 58Z" style="fill:var(--ok)"/><g class="b"><rect x="278" y="40" width="58" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="307.0" y="58.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">80</text></g><g class="b"><rect x="4" y="74" width="54" height="28" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="31.0" y="92.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">300</text></g><path d="M62 88L98 88" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M98 88L91 84L91 92Z" style="fill:var(--sub)"/><text x="256" y="93" style="fill:var(--ng);font-size:15px;text-anchor:middle">×</text><g class="b"><rect x="4" y="108" width="54" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="31.0" y="126.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">50</text></g><path d="M62 122L98 122" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M98 122L91 118L91 126Z" style="fill:var(--sub)"/><path d="M238 122L274 122" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M274 122L267 118L267 126Z" style="fill:var(--ok)"/><g class="b"><rect x="278" y="108" width="58" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="307.0" y="126.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">50</text></g><g class="b"><rect x="102" y="6" width="132" height="130" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="168.0" y="75.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">p =&gt; p &lt;= limit</text></g><g class="b"><rect x="102" y="162" width="132" height="28" rx="6" style="fill:var(--panel);stroke:var(--line);stroke-dasharray:4 3"/><text x="168.0" y="180.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">limit = 100</text></g><path d="M168 160L168 140" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M168 140L172 147L164 147Z" style="fill:var(--sub)"/><text x="244" y="180" style="fill:var(--sub);font-size:11.5px;text-anchor:start">outside variable</text></svg></figure>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">pick only the cheap ones</span><span class="hl-s">"</span> {
@@ -60,7 +60,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </span>    <span class="hl-k">assert</span> cheap.len() == <span class="hl-n">2</span>
 }</pre>
 <p><code>{ p =&gt; p &lt;= limit }</code> is a function with no name. Blood calls this a <b>closure</b>. One like this example, which uses an outer variable (<code>limit</code>), is specifically called a capturing closure.</p>
-<h2>Syntax</h2>
+<h2 id="syntax">Syntax</h2>
 <div class="scroll"><table><thead><tr><th>Form</th><th>Example</th></tr></thead><tbody>
 <tr><td>One argument</td><td><code>v.map { x =&gt; x * 10 }</code></td></tr>
 <tr><td>Two arguments</td><td><code>v.sort_by { a, b =&gt; b.cmp(a) }</code></td></tr>
@@ -70,7 +70,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p>When used as an <code>if</code> condition, write it inside parentheses. <code>if v.any { x =&gt; x &gt; 1 } { … }</code> was an error, since it wasn't clear where the condition ended.</p>
 
-<h2>Writing a function that takes one</h2>
+<h2 id="take-closure">Writing a function that takes one</h2>
 <p>Writing an argument's type as <code>u64 -&gt; u64</code> lets it accept a function.</p>
 <pre><span class="hl-c">// f is "a function that takes a u64 and returns a u64"
 </span><span class="hl-k">fn</span> <span class="hl-f">twice</span>(n: <span class="hl-t">u64</span>, f: <span class="hl-t">u64</span> -&gt; <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> { f(f(n)) }
@@ -81,7 +81,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> r == <span class="hl-n">7</span>
 }</pre>
 
-<h2>Modifying an outer variable</h2>
+<h2 id="change-outer">Modifying an outer variable</h2>
 <p>You can modify an outer variable from inside. No special marker is needed.</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">times</span>(n: <span class="hl-t">u64</span>, f: <span class="hl-t">u64</span> -&gt; ()) {
     <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">0</span>..n { f(i) }
@@ -94,7 +94,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 }</pre>
 <p>However, you can't modify one from something running on a separate task, like <code>fork</code> (see "<a href="blood-concurrency.html">Concurrency and channels</a>").</p>
 
-<h2>Passing failure out from inside</h2>
+<h2 id="failure">Passing failure out from inside</h2>
 <p>Using <code>?</code> inside a function passed to <code>map</code> passed the failure out as the outer function's own failure.</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Bad</span> {}
 <span class="hl-k">fn</span> <span class="hl-f">check</span>(n: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } {
@@ -115,7 +115,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> (<span class="hl-k">try</span> check_all(v2)).is_err()     <span class="hl-c">// fails partway through, at 101
 </span>}</pre>
 
-<h2>Only closures that don't use outer variables can be stored</h2>
+<h2 id="storing">Only closures that don't use outer variables can be stored</h2>
 <p>There's one more condition. A closure that requires <code>needs</code> or <code>fails</code> also can't be stored in a variable of type <code>fn(u64) -&gt; u64</code>, or in a struct field of that type. The table below covers the case where neither is needed.</p>
 <div class="scroll"><table><thead><tr><th>What you want to do</th><th>Doesn't use an outer variable</th><th>Uses an outer variable</th></tr></thead><tbody>
 <tr><td>Pass it directly as an argument</td><td><span class="tag ok">Works</span></td><td><span class="tag ok">Works</span></td></tr>
@@ -130,7 +130,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <span class="hl-k">let</span> add2: <span class="hl-k">fn</span>(<span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> = { x =&gt; x + step } <span class="hl-c">// error</span></pre>
 <p>Outer variables are used by borrowing them. If a closure sticks around a long time, the borrowed variable might go away first. If closures are only passed directly as arguments, there's no such worry. The pattern common in JavaScript and Rust, of returning a function that remembers its configuration, isn't possible in Blood. Keep the values you need in a struct, and pass that to the function instead.</p>
 
-<h2>How other languages compare</h2>
+<h2 id="other-languages">How other languages compare</h2>
 <div class="scroll"><table><thead><tr><th>Language</th><th>The equivalent</th></tr></thead><tbody>
 <tr><td>JavaScript</td><td><code>x =&gt; x + 1</code></td></tr>
 <tr><td>Rust</td><td><code>|x| x + 1</code></td></tr>

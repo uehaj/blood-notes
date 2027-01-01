@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>関数に付ける言葉の一覧</h1>
 <p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>合計を人数で割る関数があります。使う人が知りたいのは、中身よりも<b>付き合い方</b>です。何を用意すればよいか、失敗するのか、渡してはいけない値はあるか。Blood では、これを関数の宣言に書きます。</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">share</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span>
     <span class="hl-k">needs</span> { <span class="hl-t">Log</span> }                          <span class="hl-c">// 記録係を使う
@@ -70,7 +70,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     }
 }</pre>
 
-<h2>宣言の後ろに付ける言葉</h2>
+<h2 id="after-declaration">宣言の後ろに付ける言葉</h2>
 <div class="scroll"><table><thead><tr><th>言葉</th><th>意味</th><th>呼ぶ側がすること</th><th>守らないと</th></tr></thead><tbody>
 <tr><td><code>needs { Log }</code></td><td>これを使う</td><td><code>provide</code> で渡すか、自分も <code>needs</code> に書く</td><td>コンパイルエラー <code>service_wiring</code></td></tr>
 <tr><td><code>fails { TooMany }</code></td><td>この失敗が起こりうる</td><td><code>?</code> で上に伝えるか、<code>try</code> で受け止める</td><td>コンパイルエラー <code>unhandled_failure</code></td></tr>
@@ -79,7 +79,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p><b>上の2つは動かす前に、下の2つは主に動かしたときに調べます。</b><code>half(0)</code> のように、決まった数を直接渡した単純な違反は、動かす前にも見つかります。詳しくは「<a href="blood-contracts.html">requires と ensures</a>」にあります。<code>requires</code> を破ると呼んだ側、<code>ensures</code> を破ると関数の側の責任だと表示されます。<code>const</code> の計算の中で呼んだときは、<code>requires</code> の違反もコンパイル時に見つかりました（「<a href="blood-const.html">コンパイル時の計算</a>」）。</p>
 
-<h2>書く順番</h2>
+<h2 id="order">書く順番</h2>
 <div class="flow"><span>引数</span>→<span><code>-&gt; 型</code></span>→<span><code>needs</code></span>→<span><code>fails</code></span>→<span><code>requires</code>、<code>ensures</code></span></div>
 <ul>
 <li><code>fails</code> を <code>needs</code> より前に書くと、エラーになります。<code>requires</code> を <code>fails</code> より前に書いてもエラーです。</li>
@@ -87,7 +87,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <li>要らないものは書きません。使っていない <code>needs</code> も <code>check</code> は通りますが、<code>blood lint</code> が <code>unused_needs</code> と教えてくれます。<code>fails</code> も同じで、<code>unused_fails</code> と出ます。</li>
 </ul>
 
-<h2>引数に付ける言葉</h2>
+<h2 id="parameters">引数に付ける言葉</h2>
 <div class="scroll"><table><thead><tr><th>宣言</th><th>意味</th><th>呼び方</th></tr></thead><tbody>
 <tr><td><code>s: str</code></td><td>読むだけ。借りる</td><td><code>f(s)</code></td></tr>
 <tr><td><code>mut s: str</code></td><td>借りて、書き換える</td><td><code>f(mut s)</code></td></tr>
@@ -95,14 +95,14 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p>詳しくは「<a href="blood-vs-rust-args.html">Rust とのちがい</a>」にあります。</p>
 
-<h2>返す型に付ける言葉</h2>
+<h2 id="return-type">返す型に付ける言葉</h2>
 <div class="scroll"><table><thead><tr><th>宣言</th><th>意味</th></tr></thead><tbody>
 <tr><td><code>-&gt; str</code></td><td>新しい持ち主として返す</td></tr>
 <tr><td><code>-&gt; view str</code></td><td>引数の一部などを、借りたまま返す</td></tr>
 <tr><td><code>-&gt; view str from { s }</code></td><td>どの引数から借りたかを書く。違う引数から借りると、<code>view_escapes</code> のエラー</td></tr>
 </tbody></table></div>
 
-<h2>型や宣言の前に付ける言葉</h2>
+<h2 id="before-declaration">型や宣言の前に付ける言葉</h2>
 <div class="scroll"><table><thead><tr><th>言葉</th><th>付ける相手</th><th>意味</th></tr></thead><tbody>
 <tr><td><code>pub</code></td><td>関数、型、フィールド</td><td>外のパッケージからも使える</td></tr>
 <tr><td>何も付けない</td><td>関数、型、フィールド</td><td>0.0.28 でも <code>pub</code> と同じ。隠すには <code>priv</code> が要る</td></tr><tr><td><code>priv</code></td><td>関数、型、フィールド</td><td>隠す。範囲は相手によって違う（下で説明）</td></tr>
@@ -111,7 +111,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td><code>@derive(…)</code> など</td><td>関数、型、テスト</td><td>「<a href="blood-attributes.html">@ の一覧</a>」にまとめています</td></tr>
 </tbody></table></div>
 
-<h2>pub と priv：どこから使えるか</h2>
+<h2 id="visibility">pub と priv：どこから使えるか</h2>
 <p>財布を表す型を作り、別のパッケージからは、金額を直接書き換えず、公開した関数を通して変えてほしいとします。外から使わせるものに <code>pub</code>、隠すものに <code>priv</code> を付けます。</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Purse</span> { <span class="hl-k">pub</span> owner: <span class="hl-t">str</span>, <span class="hl-k">priv</span> yen: <span class="hl-t">u64</span> }
 
@@ -138,7 +138,7 @@ sealed_field_write: yen is sealed to its own package and namespace</pre>
 <p><code>priv</code> の関数や型を同じ名前空間の別ファイルから使うときは、<code>helper()</code> のように、名前だけを書きます。<code>shop.helper()</code> と名前空間を付けると、<code>unbound_name</code> で断られました。また、<code>priv</code> のフィールドは、同じ名前空間のコードからは書き換えられます。変更できる場所を <code>put</code> だけに絞る仕組みではありません。</p>
 <p>Rust では、関数やフィールドは、原則として、何も付けないと非公開です。Blood では、0.0.28 でも、<b>何も付けないと公開されます</b>。ただし、付属の資料には、将来は何も付けないものを非公開にし、<code>priv</code> をなくす予定だとあります。資料は、それまでは <code>pub</code> か <code>priv</code> を必ず書くように勧めています。</p>
 
-<h2>似ていて迷うもの</h2>
+<h2 id="confusing">似ていて迷うもの</h2>
 <p>外の世界に触る道具なら <code>needs</code>、計算の材料なら引数にします。私の目安で、Blood の決まりではありません。</p>
 <p><code>requires</code>、<code>ensures</code> と、<code>fails</code>、<code>where</code>、テストの使い分けは「<a href="blood-contracts.html">requires と ensures</a>」にあります。</p>
 </main></body></html>

@@ -51,7 +51,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>Handling failure</h1>
 <p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>We'll read an age that was entered as input. There are failures like being empty, not being a number, or being too large. <b>We'll write which failures can happen into the type, so none get forgotten</b>.</p>
 <pre>@derive(<span class="hl-t">Eq</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Bad</span> { <span class="hl-t">Empty</span>, <span class="hl-t">TooBig</span>(<span class="hl-t">u64</span>) }
@@ -69,12 +69,12 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 }</pre>
 <p><code>fails { … }</code> lists the failures that can happen. Use <code>fail</code> to raise a failure yourself, and <code>?</code> to pass a failure from a call straight up.</p>
 <figure class="fig" data-fig="fail-up" style="margin:1.2rem 0"><svg viewBox="0 0 340 214" role="img" aria-label="The failure of parse_u64 passes up through ? in parse_age and becomes 0 at ?? 0 in the caller" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="20" y="4" width="300" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170.0" y="23.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">parse_age("abc") ?? 0</text><text x="170.0" y="40.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">handles it and uses 0</text></g><path d="M170 80L170 54" style="fill:none;stroke:var(--ng);stroke-width:1.6"/><path d="M170 54L174 61L166 61Z" style="fill:var(--ng)"/><text x="182" y="71" style="fill:var(--ng);font-size:11.5px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">std.Malformed</text><g class="b"><rect x="20" y="84" width="300" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="103.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">std.num.parse_u64(s)?</text><text x="170.0" y="120.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">? passes the failure up as it is</text></g><path d="M170 160L170 134" style="fill:none;stroke:var(--ng);stroke-width:1.6"/><path d="M170 134L174 141L166 141Z" style="fill:var(--ng)"/><text x="182" y="151" style="fill:var(--ng);font-size:11.5px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">std.Malformed</text><g class="b"><rect x="20" y="164" width="300" height="46" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="170.0" y="183.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">parse_u64("abc")</text><text x="170.0" y="200.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">fails: it is not a number</text></g></svg></figure>
-<h2>Forgetting to declare it is a compile error</h2>
+<h2 id="must-declare">Forgetting to declare it is a compile error</h2>
 <pre><span class="hl-k">fn</span> <span class="hl-f">f</span>() -&gt; <span class="hl-t">u64</span> <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } { <span class="hl-k">fail</span> .<span class="hl-t">Empty</span> }
 <span class="hl-k">fn</span> <span class="hl-f">g</span>() -&gt; <span class="hl-t">u64</span> { f()? }      <span class="hl-c">// g has no fails</span></pre>
 <pre class="err">unhandled_failure: `Bad` is not handled here</pre>
 <p class="gap">This resembles Java's checked exceptions. The difference is that the caller marks it with <code>?</code>, so you can see which line it exits from.</p>
-<h2>Four ways to handle a failure</h2>
+<h2 id="four-ways">Four ways to handle a failure</h2>
 <div class="scroll"><table><thead><tr><th>What you want</th><th>How to write it</th></tr></thead><tbody>
 <tr><td>Pass it up</td><td><code>f()?</code></td></tr>
 <tr><td>Substitute a value</td><td><code>f() ?? 0</code></td></tr>
@@ -96,7 +96,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 }</pre>
 <p>You can pull out the contents with <code>.ok()</code> and <code>.err()</code>; whichever one isn't there comes back as <code>.None</code>.</p>
 <p><code>??</code> throws away the reason. Use <code>catch</code> when you want to show the reason to the user.</p>
-<h2>Does Rust have try/catch?</h2>
+<h2 id="rust-try-catch">Does Rust have try/catch?</h2>
 <p>No. In Rust, a recoverable failure comes back as a <code>Result</code> value, and you handle it with <code>match</code> or similar (an unrecoverable failure is a panic). Passing it up with <code>?</code> is the same as in Blood. I checked this against the official docs rather than running Rust.</p>
 <div class="scroll"><table><thead><tr><th>What you want</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
 <tr><td>Pass it up</td><td><code>f()?</code></td><td><code>f()?</code></td></tr>
@@ -104,7 +104,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>Handle it differently per kind</td><td><code>match f() { Ok(v) =&gt; v, Err(e) =&gt; … }</code></td><td><code>try { f()? } catch { … }</code></td></tr>
 </tbody></table></div>
 <p><b>Note:</b> Rust does have a <code>try { … }</code> block, but it's <b>an experimental feature available only on nightly</b> (as of December 2026; see <a href="https://doc.rust-lang.org/nightly/unstable-book/language-features/try-blocks.html">The Unstable Book</a>). You can use <code>?</code> inside it, and the result becomes a value such as <code>Result</code>. There's no <code>catch</code>. <code>std::panic::catch_unwind</code> is a function that catches panics, and the official docs <a href="https://doc.rust-lang.org/std/panic/fn.catch_unwind.html">advise against</a> using it for ordinary failure handling.</p>
-<h2>Catching only part of it, and passing the rest up</h2>
+<h2 id="partial">Catching only part of it, and passing the rest up</h2>
 <pre>@derive(<span class="hl-t">Eq</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Bad</span> { <span class="hl-t">Empty</span>, <span class="hl-t">TooBig</span>(<span class="hl-t">u64</span>) }
 <span class="hl-k">fn</span> <span class="hl-f">check</span>(n: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> <span class="hl-k">fails</span> { <span class="hl-t">Bad</span> } {
@@ -126,7 +126,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> (<span class="hl-k">try</span> fixed(<span class="hl-n">200</span>)).err() == .<span class="hl-t">Some</span>(.<span class="hl-t">TooBig</span>(<span class="hl-n">200</span>))
 }</pre>
 <p><code>_ =&gt; ?</code> means "pass any other failure straight up."</p>
-<h2>For just "not there," use Option</h2>
+<h2 id="option">For just "not there," use Option</h2>
 <p>A "not found" that doesn't need a reason is represented with <code>Option</code>, which is either <code>.Some(value)</code> or <code>.None</code>.</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">first</span>(v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) -&gt; <span class="hl-t">Option</span>&lt;<span class="hl-t">u64</span>&gt; {
     <span class="hl-k">if</span> v.is_empty() { <span class="hl-k">return</span> .<span class="hl-t">None</span> }
@@ -146,7 +146,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </span>    <span class="hl-k">let</span> y = b?
     .<span class="hl-t">Some</span>(x + y)
 }</pre>
-<h2>Which one to use</h2>
+<h2 id="which">Which one to use</h2>
 <div class="scroll"><table><thead><tr><th>Situation</th><th>What to use</th></tr></thead><tbody>
 <tr><td>Absence is normal, and there's one reason</td><td><code>Option</code></td></tr>
 <tr><td>You want to report the reason for failure</td><td><code>fails</code></td></tr>
@@ -154,6 +154,6 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>If it happens, it's a bug in the caller's program</td><td><code>requires</code> (see "<a href="blood-contracts.html">requires and ensures</a>")</td></tr>
 </tbody></table></div>
 <p>This choice is my own rule of thumb. Cleanup on failure is covered in "<a href="blood-cleanup.html">Cleaning up</a>".</p>
-<h2>A failure that reaches main</h2>
+<h2 id="main">A failure that reaches main</h2>
 <p>If <code>main</code> exits without the failure being caught, it prints <code>blood failure:</code> and ends with exit code 1. For a halt (<code>trap</code>), it's 101. Both are per the <code>blood guide</code> documentation.</p>
 </main></body></html>

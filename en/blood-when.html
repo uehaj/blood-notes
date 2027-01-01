@@ -50,11 +50,11 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>Which command catches what</h1>
 <p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
-<h2>What we want</h2>
+<h2 id="goal">What we want</h2>
 <p>The earlier a mistake is caught, the easier it is to fix. Here we line up which mechanisms catch it <b>before you run</b> the program, and which ones only catch it <b>once you run</b> it.</p>
 <figure class="fig" data-fig="when" style="margin:1.2rem 0"><svg viewBox="0 0 340 210" role="img" aria-label="When mistakes are found: types and ownership before running, property tests and models in tests, requires and assert while running" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><path d="M70 14L270 14" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M270 14L263 10L263 18Z" style="fill:var(--sub)"/><text x="4" y="18" style="fill:var(--sub);font-size:12px;text-anchor:start">early</text><text x="336" y="18" style="fill:var(--sub);font-size:12px;text-anchor:end">late</text><text x="56" y="40" style="fill:var(--ok);font-size:12.5px;text-anchor:middle;font-weight:700">Before running</text><g class="b"><rect x="2" y="50" width="108" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="68.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">types, match</text></g><g class="b"><rect x="2" y="84" width="108" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="102.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">ownership, linear</text></g><g class="b"><rect x="2" y="118" width="108" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="136.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">needs, fails</text></g><g class="b"><rect x="2" y="152" width="108" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="170.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">const</text></g><text x="170" y="40" style="fill:var(--run);font-size:12.5px;text-anchor:middle;font-weight:700">In tests</text><g class="b"><rect x="116" y="50" width="108" height="28" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="170.0" y="68.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">verify.property</text></g><g class="b"><rect x="116" y="84" width="108" height="28" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="170.0" y="102.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">model checking</text></g><g class="b"><rect x="116" y="118" width="108" height="28" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="170.0" y="136.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">conform</text></g><text x="284" y="40" style="fill:var(--ng);font-size:12.5px;text-anchor:middle;font-weight:700">While running</text><g class="b"><rect x="230" y="50" width="108" height="28" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="284.0" y="68.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">requires</text></g><g class="b"><rect x="230" y="84" width="108" height="28" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="284.0" y="102.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">ensures</text></g><g class="b"><rect x="230" y="118" width="108" height="28" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="284.0" y="136.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">assert</text></g><g class="b"><rect x="230" y="152" width="108" height="28" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="284.0" y="170.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">where</text></g><text x="170" y="204" style="fill:var(--sub);font-size:11px;text-anchor:middle">Usual time; where and requires may be caught earlier.</text></svg></figure>
 
-<h2>Mechanisms, and when they catch it</h2>
+<h2 id="mechanisms">Mechanisms, and when they catch it</h2>
 <div class="scroll"><table><thead><tr><th>What you write</th><th>Mistake it catches</th><th>When</th><th>Condition</th></tr></thead><tbody>
 <tr><td>Types, <code>match</code></td><td>A type mismatch, a case you forgot to handle</td><td><span class="tag ok">Before running</span></td><td></td></tr>
 <tr><td>Ownership, <code>linear</code></td><td>Using something after giving it away, forgetting to clean up</td><td><span class="tag ok">Before running</span></td><td>The check has gaps ("<a href="blood-borrow.html">Borrowing and moving</a>")</td></tr>
@@ -69,7 +69,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p>The last two are covered in "<a href="blood-testing.html">Writing tests and testing techniques</a>" and "<a href="lock-statechart.html">Model checking</a>."</p>
 
-<h2>Commands</h2>
+<h2 id="commands">Commands</h2>
 <div class="scroll"><table><thead><tr><th>Command</th><th>What it does</th><th>When to use it</th></tr></thead><tbody>
 <tr><td><code>blood test</code></td><td>Checks and runs only the tests and what they use</td><td>Often, while writing</td></tr>
 <tr><td><code>blood check</code></td><td>Checks types and ownership across the whole program. Does not run it</td><td>At a milestone</td></tr>
@@ -82,7 +82,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td><code>blood new &lt;name&gt;</code></td><td>Creates a new project</td><td>At the start</td></tr>
 </tbody></table></div>
 
-<h2>What test alone misses</h2>
+<h2 id="test-misses">What test alone misses</h2>
 <p><code>blood test</code> does not check functions that no test uses. The following code has the wrong type, and <code>test</code> still passed.</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">broken</span>() -&gt; <span class="hl-t">u64</span> { <span class="hl-s">"</span><span class="hl-s">a</span><span class="hl-s">"</span> }          <span class="hl-c">// should return a number, returns a string
 </span>

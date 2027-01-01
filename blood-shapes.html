@@ -55,7 +55,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
 <h1>struct・enum・match：3種類の図形の面積を求める</h1>
 <p class="lead">この章では、「図形なし」「正方形」「長方形」の3種類を、どれも<b>図形という1つの型の値</b>として扱います。その値を関数に渡すと、種類に合った計算で面積が返るようにします。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>面積の求め方も、計算に要る数も、種類ごとに違います。</p>
 <div class="three">
   <div class="card e"><h3 class="tag">図形なし</h3><div data-draw="0,0"></div><p>要る数はない。面積は 0。</p><p>値：<code>.Empty</code></p></div>
@@ -91,12 +91,12 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
 <p style="margin-top:14px">左の <code>Rect { size: Size }</code> は、「長方形は、<code>Size</code> の値を <code>size</code> という名前で1つ持つ」という意味です。大文字の <code>Size</code> が型の名前、小文字の <code>size</code> が中身の名前です。</p>
 <p style="margin-top:14px">これで、渡す側はどの図形でも <code>area(図形)</code> と書くだけで済みます。</p>
 
-<h2>動かして確かめる</h2>
+<h2 id="try">動かして確かめる</h2>
 <p>種類を選んで長さを変えると、渡す値と、使われる計算が変わります。面積は塗られたマスの数と一致します。</p>
 <iframe class="demo" src="https://uehaj.github.io/blood-notes/demo/shapes/" title="図形を選び、長さを変えて面積を見る" loading="lazy"></iframe>
 <p class="lead">この図も Blood で書き、wasm にしてブラウザで動かしています。「=」の右の面積は、上に載せた <code>area</code> が計算した値です（<a href="https://github.com/uehaj/blood-notes/blob/main/demo/shapes/main.blood">全コード</a>）。通信が要り、約1.1MB（圧縮して送られる場合は約0.4MB）を読み込みます。画面読み上げでは結果が読まれません。同じ内容は、下の「match は、種類を見分けて中身を取り出す」の表にあります。作り方は「<a href="blood-ui-public.html">pkg/ui の解説</a>」にあります。</p>
 
-<h2>enum は「どれか1つ」、struct は「全部まとめて」</h2>
+<h2 id="enum-vs-struct">enum は「どれか1つ」、struct は「全部まとめて」</h2>
 <p><code>Shape</code> の値は、いつでも3つのうちの1つです（enum）。<b>Blood の enum は ADT（代数的データ型）</b>です。その中の「どれか1つ」の側（直和型）で、選択肢ごとに違う値を持てます。一方、長方形に要る幅と高さは、いつも両方そろっている必要があります（struct）。最初のコードの <code>Size</code> が、その struct です。</p>
 <div class="two">
 <pre>@derive(<span class="hl-t">Copy</span>)
@@ -112,7 +112,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
 </div>
 </div>
 
-<aside class="col"><h3>コラム：Blood の enum と struct は ADT（代数的データ型）</h3>
+<aside class="col" id="adt"><h3>コラム：Blood の enum と struct は ADT（代数的データ型）</h3>
 <p><b>ADT</b>（algebraic data type、代数的データ型）は、「どれか1つ」と「全部まとめて」を組み合わせて作る型のことです。</p>
 <div class="scroll"><table><tr><th>Blood</th><th>理論での呼び名</th><th>値の種類の数</th></tr>
 <tr><td><code>enum</code></td><td>直和型（sum type）</td><td>足し算。2通りか3通りなら、2 + 3 で5通り</td></tr>
@@ -161,7 +161,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
         <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">3</span>)))));</pre>
 <p>違いは、枝をどう置くかを、型に書くかどうかです。Blood では書かずに済みますが、ヒープを使わないわけではなく、使うことがコードからは見えません。0.0.28 で、式を作って計算するまでが通る <code>@budget</code> の上限を調べると、ヒープの確保は、<code>Add</code> が1つの式で1回、2つの式で2回でした。長いリストのように深く重なる型では、「<a href="blood-box.html">Box</a>」の章の「いつ使うか」も見てください。</p></aside>
 
-<h2>match は、種類を見分けて中身を取り出す</h2>
+<h2 id="match">match は、種類を見分けて中身を取り出す</h2>
 <p><code>.Square(side)</code> と書くと、「Square なら、中の数を <code>side</code> と呼ぶ」という意味になります。取り出した名前は <code>=&gt;</code> の右側で使えます。</p>
 <div class="scroll"><table>
 <tr><th>渡した値</th><th>一致する行</th><th>取り出した中身</th><th>結果</th></tr>
@@ -176,7 +176,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
     <span class="hl-k">assert</span> area(.<span class="hl-t">Rect</span>(<span class="hl-t">Size</span> { w: <span class="hl-n">2</span>, h: <span class="hl-n">3</span> })) == <span class="hl-n">6</span>
 }</pre>
 
-<h2>選択肢を書き忘れると、コンパイラが止める</h2>
+<h2 id="exhaustive">選択肢を書き忘れると、コンパイラが止める</h2>
 <div class="two">
 <pre><span class="hl-k">match</span> s {
     .<span class="hl-t">Empty</span> =&gt; <span class="hl-n">0</span>,
@@ -189,7 +189,7 @@ add an arm for each, or a &#96;_ =&gt;&#96; arm</pre>
 </div>
 <p style="margin-top:14px">図形の種類を後から増やしたときも、対応していない <code>match</code> がこのエラーで見つかります。ただし <code>_ =&gt;</code> でまとめて受けている所は対象外です。</p>
 
-<h2>見慣れない書き方</h2>
+<h2 id="syntax">見慣れない書き方</h2>
 <div class="two">
 <div class="panel"><h3>先頭の「.」は、型名の省略</h3><p>期待される型が <code>Shape</code> と分かる場所で使えます。</p><div class="swap"><pre>.<span class="hl-t">Square</span>(<span class="hl-n">4</span>)</pre><span>同じ</span><pre><span class="hl-t">Shape</span>.<span class="hl-t">Square</span>(<span class="hl-n">4</span>)</pre></div></div>
 <div class="panel"><h3>型名を付けた関数は、メソッドになる</h3><p><code>Size.area</code> は、第一引数が <code>Size</code> なので2通りに呼べます。</p><div class="swap"><pre>size.area()</pre><span>同じ</span><pre><span class="hl-t">Size</span>.area(size)</pre></div></div>

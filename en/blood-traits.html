@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>Traits: making different types keep the same promise</h1>
 <p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>We'll compute the price of painting a square and a rectangle. The price is "area × 100." How you work out the area differs by shape, but <b>the price is computed with a single function</b>. So we set "being able to report its area" as a promise. That promise is a <b>trait</b>.</p>
 <figure class="fig" data-fig="trait" style="margin:1.2rem 0"><svg viewBox="0 0 340 212" role="img" aria-label="Square and Rect each keep the promise of Area, and cost only looks at Area" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="4" width="160" height="48" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="84.0" y="24.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Square</text><text x="84.0" y="40.6" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">side * side</text></g><g class="b"><rect x="176" y="4" width="160" height="48" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="256.0" y="24.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Rect</text><text x="256.0" y="40.6" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">w * h</text></g><path d="M84 56L84 82" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M84 82L80 75L88 75Z" style="fill:var(--sub)"/><path d="M256 56L256 82" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M256 82L252 75L260 75Z" style="fill:var(--sub)"/><text x="170" y="73" style="fill:var(--sub);font-size:12px;text-anchor:middle">keeps it (impl)</text><g class="b"><rect x="4" y="86" width="332" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="170.0" y="105.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">trait Area</text><text x="170.0" y="122.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">the promise: it can tell its area</text></g><path d="M170 136L170 158" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M170 158L166 151L174 151Z" style="fill:var(--ok)"/><text x="180" y="152" style="fill:var(--sub);font-size:12px;text-anchor:start">only looks at the promise</text><g class="b"><rect x="4" y="162" width="332" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170.0" y="181.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">cost(x) = x.area() * 100</text><text x="170.0" y="198.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">one function for every shape</text></g></svg></figure>
 <pre><span class="hl-k">pub</span> <span class="hl-k">trait</span> <span class="hl-t">Area</span> {
@@ -77,7 +77,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p><code>&lt;T: Area&gt;</code> means "accept any type that keeps the <code>Area</code> promise" (the docs say linear types also need a separate <code>?Discard</code>). Passing a type that doesn't keep the promise gives the compile error <code>trait_impl</code>.</p>
 <p>The argument name is up to you. Rust's <code>self</code> is a reserved word in Blood, so you can't use it as an argument name.</p>
 
-<h2>You can write shared logic directly in the trait</h2>
+<h2 id="shared-logic">You can write shared logic directly in the trait</h2>
 <pre><span class="hl-k">pub</span> <span class="hl-k">trait</span> <span class="hl-t">Named</span> {
     <span class="hl-k">fn</span> <span class="hl-f">name</span>(x: <span class="hl-t">Self</span>) -&gt; <span class="hl-t">str</span>
     <span class="hl-k">fn</span> hello(x: <span class="hl-t">Self</span>) -&gt; <span class="hl-t">str</span> { <span class="hl-s">"</span><span class="hl-s">Hello, ${x.name()}</span><span class="hl-s">"</span> }
@@ -93,7 +93,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> c.hello() == <span class="hl-s">"</span><span class="hl-s">Hello, Tama</span><span class="hl-s">"</span>
 }</pre>
 
-<h2>With just one type, you don't need a trait</h2>
+<h2 id="one-type">With just one type, you don't need a trait</h2>
 <p>If all you want is to call it with a dot, as in <code>s.area()</code>, a function prefixed with the type name is enough.</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Square</span> { <span class="hl-k">pub</span> side: <span class="hl-t">u64</span> }
 <span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-t">Square</span>.area(s: <span class="hl-t">Square</span>) -&gt; <span class="hl-t">u64</span> { s.side * s.side }
@@ -103,7 +103,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> s.area() == <span class="hl-n">9</span>
 }</pre>
 
-<h2>When you want to mix different types in one Vec</h2>
+<h2 id="mixed-types">When you want to mix different types in one Vec</h2>
 <p>There's <b>no equivalent yet</b> of Rust's <code>dyn Trait</code> or a Java interface-typed variable. Writing <code>dyn Area</code> makes the error tell you an alternative.</p>
 <div class="scroll"><table><thead><tr><th>Situation</th><th>What to use</th></tr></thead><tbody>
 <tr><td>The kinds are fixed, and you handle them mixed together</td><td><code>enum</code></td></tr>
@@ -127,7 +127,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> sum == <span class="hl-n">19</span>
 }</pre>
 
-<h2>Commonly used built-in traits</h2>
+<h2 id="built-in">Commonly used built-in traits</h2>
 <div class="scroll"><table><thead><tr><th>Name</th><th>What it enables</th><th>How to add it</th></tr></thead><tbody>
 <tr><td><code>Eq</code></td><td>Compare with <code>==</code></td><td><code>@derive(Eq)</code></td></tr>
 <tr><td><code>Ord</code></td><td>Compare with <code>&lt;</code>, sort</td><td><code>@derive(Ord)</code></td></tr>
@@ -138,7 +138,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p>You can also write your own <code>impl</code>. The only operators you can use on your own types are <code>==</code>, <code>!=</code>, and the ordering comparisons. You can't add operators like <code>+</code>.</p>
 
-<h2>How Blood differs from Rust</h2>
+<h2 id="vs-rust">How Blood differs from Rust</h2>
 <p><code>trait</code> and <code>impl Trait for Type</code> stay in almost the same form. What's gone is <code>impl Square { … }</code> without a trait.</p>
 <div class="scroll"><table><thead><tr><th></th><th>Rust</th><th>Blood</th></tr></thead><tbody>
 <tr><td>Implementing a trait</td><td><code>impl Area for Square</code></td><td><code>impl Area for Square</code></td></tr>

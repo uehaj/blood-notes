@@ -1,0 +1,320 @@
+{
+ "tutorial": [
+  "goal",
+  "create",
+  "split-line",
+  "sum-by-category",
+  "read-file",
+  "run",
+  "exercises",
+  "pitfalls",
+  "next"
+ ],
+ "shapes": [
+  "goal",
+  "try",
+  "enum-vs-struct",
+  "adt",
+  "syntax-tree",
+  "match",
+  "exhaustive",
+  "syntax"
+ ],
+ "text": [
+  "goal",
+  "byte-length",
+  "grapheme",
+  "cut-char",
+  "join-split-find",
+  "str-and-number",
+  "number-conversion"
+ ],
+ "containers": [
+  "goal",
+  "vec",
+  "map",
+  "set",
+  "bulk",
+  "slice-args",
+  "no-change-in-loop",
+  "others"
+ ],
+ "box": [
+  "goal",
+  "smart-pointer",
+  "move-pointer",
+  "operations",
+  "single-element",
+  "linear",
+  "option",
+  "when-to-use",
+  "vs-rust"
+ ],
+ "closures": [
+  "goal",
+  "syntax",
+  "take-closure",
+  "change-outer",
+  "failure",
+  "storing",
+  "other-languages"
+ ],
+ "traits": [
+  "goal",
+  "shared-logic",
+  "one-type",
+  "mixed-types",
+  "built-in",
+  "vs-rust"
+ ],
+ "const": [
+  "goal",
+  "caught-early",
+  "own-functions",
+  "allowed",
+  "not-in-function",
+  "untested"
+ ],
+ "codegen": [
+  "goal",
+  "see-derive",
+  "not-at-runtime",
+  "own-derive",
+  "typos"
+ ],
+ "borrow": [
+  "goal",
+  "one-owner",
+  "three-ways",
+  "no-change-while-borrowed",
+  "why-ownership",
+  "lifetime",
+  "fix-errors",
+  "return-borrowed",
+  "take-contents",
+  "before-clone"
+ ],
+ "cleanup": [
+  "goal",
+  "defer",
+  "errdefer",
+  "linear",
+  "nested",
+  "which"
+ ],
+ "failures": [
+  "goal",
+  "must-declare",
+  "four-ways",
+  "rust-try-catch",
+  "partial",
+  "option",
+  "which",
+  "main"
+ ],
+ "effects": [
+  "goal",
+  "needs",
+  "provide",
+  "by-call-path",
+  "as-map",
+  "wrap",
+  "no-self-grant",
+  "caps",
+  "word-effect",
+  "ts-effect",
+  "not-declared"
+ ],
+ "files": [
+  "goal",
+  "read-in-order",
+  "missing-fields",
+  "real-file"
+ ],
+ "packages": [
+  "goal",
+  "add-and-use",
+  "sources",
+  "versions",
+  "reproduce",
+  "new-capability",
+  "publish",
+  "vs-rust-npm"
+ ],
+ "concurrency": [
+  "goal",
+  "all",
+  "scope-fork",
+  "pool-tasks",
+  "fork-join-pool",
+  "race-timeout",
+  "channels",
+  "go-channels",
+  "atomic-mutex",
+  "why-safe",
+  "par-map",
+  "limit-cancel",
+  "which",
+  "vs-rust",
+  "untested"
+ ],
+ "refinement": [
+  "goal",
+  "two-times",
+  "conditions",
+  "ranges",
+  "japanese-only",
+  "limits",
+  "good-uses",
+  "similar"
+ ],
+ "contracts": [
+  "goal",
+  "violation",
+  "when-caught",
+  "conditions",
+  "loop-invariant",
+  "which"
+ ],
+ "testing": [
+  "goal",
+  "basic",
+  "table",
+  "setup",
+  "property",
+  "oracle",
+  "mutation",
+  "fake",
+  "snapshot",
+  "states",
+  "which",
+  "run"
+ ],
+ "chart": [
+  "goal",
+  "one-model",
+  "setup",
+  "write-model",
+  "temporal-logic",
+  "using-diagram",
+  "enum-arrows",
+  "real-program",
+  "many-states"
+ ],
+ "statechart": [
+  "goal",
+  "model-code",
+  "to-diagram",
+  "reading",
+  "simple",
+  "broken",
+  "temporal-logic",
+  "conform"
+ ],
+ "ui": [
+  "goal",
+  "who-does-what",
+  "smallest-app",
+  "button",
+  "drawing",
+  "test-headless",
+  "wasm",
+  "similar-to",
+  "other-approaches",
+  "four-ways",
+  "measurements",
+  "what-to-build",
+  "run",
+  "sources"
+ ],
+ "cui": [
+  "goal",
+  "setup",
+  "cli",
+  "tui",
+  "main",
+  "testing",
+  "vs-ui",
+  "notes"
+ ],
+ "args": [
+  "relationship",
+  "passing",
+  "free-vs-shared",
+  "reassign",
+  "assign",
+  "string-type",
+  "return-borrowed",
+  "failure",
+  "effects",
+  "ranges",
+  "cleanup",
+  "overflow",
+  "methods-traits",
+  "summary",
+  "fewer-symbols",
+  "same",
+  "which"
+ ],
+ "missing": [
+  "goal",
+  "syntax",
+  "types-traits",
+  "mechanisms"
+ ],
+ "attributes": [
+  "goal",
+  "derive-common",
+  "derive-special",
+  "functions",
+  "tests",
+  "types-fields",
+  "interop-std",
+  "pitfalls"
+ ],
+ "clauses": [
+  "goal",
+  "after-declaration",
+  "order",
+  "parameters",
+  "return-type",
+  "before-declaration",
+  "visibility",
+  "confusing"
+ ],
+ "symbols": [
+  "goal",
+  "symbols",
+  "branching",
+  "ownership",
+  "concurrency"
+ ],
+ "errors": [
+  "goal",
+  "ownership",
+  "types-names",
+  "failures-effects",
+  "runtime"
+ ],
+ "when": [
+  "goal",
+  "mechanisms",
+  "commands",
+  "test-misses"
+ ],
+ "library": [
+  "goal",
+  "std",
+  "packages",
+  "add",
+  "unverified"
+ ],
+ "changes": [
+  "goal",
+  "new-features",
+  "by-version",
+  "rewrites",
+  "upgrade",
+  "unverified"
+ ]
+}

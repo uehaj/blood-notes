@@ -51,7 +51,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>ファイルと JSON</h1>
 <p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>商品の一覧が JSON のファイルにあります。全部を10円値上げして、同じファイルに書き戻します。</p>
 <figure class="fig" data-fig="json-trip" style="margin:1.2rem 0"><svg viewBox="0 0 340 150" role="img" aria-label="ファイルを文字列、値の順に変え、値を直してから、文字列、ファイルの順に戻す" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="2" y="34" width="70" height="56" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="37.0" y="58.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">ファイル</text><text x="37.0" y="74.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">a.json</text></g><g class="b"><rect x="135" y="34" width="70" height="56" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="66.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">文字列</text></g><g class="b"><rect x="268" y="34" width="70" height="56" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="303.0" y="66.0" style="fill:var(--ink);font-size:11px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Vec&lt;Item&gt;</text></g><path d="M75 48L131 48" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M131 48L124 44L124 52Z" style="fill:var(--sub)"/><path d="M208 48L264 48" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M264 48L257 44L257 52Z" style="fill:var(--sub)"/><text x="104" y="24" style="fill:var(--ink);font-size:11px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">read_text</text><text x="236" y="24" style="fill:var(--ink);font-size:11px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">decode</text><path d="M132 78L76 78" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M76 78L83 82L83 74Z" style="fill:var(--sub)"/><path d="M265 78L209 78" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M209 78L216 82L216 74Z" style="fill:var(--sub)"/><text x="104" y="106" style="fill:var(--ink);font-size:11px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">write_text</text><text x="236" y="106" style="fill:var(--ink);font-size:11px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">encode</text><path d="M303 116L303 94" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M303 94L307 101L299 101Z" style="fill:var(--ok)"/><text x="336" y="134" style="fill:var(--ok);font-size:12px;text-anchor:end">ここで price を10増やす</text></svg></figure>
 <pre>@derive(std.<span class="hl-t">Json</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
@@ -71,7 +71,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     }
 }</pre>
 <p>テストでは、メモリの中の偽物のファイル（<code>MemFs</code>）を使っています。本物のディスクには触りません。差し替えの仕組みは「<a href="blood-effects.html">型付きエフェクト</a>」にあります。</p>
-<h2>順番に読む</h2>
+<h2 id="read-in-order">順番に読む</h2>
 <div class="scroll"><table><thead><tr><th>書いてあること</th><th>意味</th></tr></thead><tbody>
 <tr><td><code>@derive(std.Json)</code></td><td>JSON にする処理と、戻す処理を、コンパイル時に自動で作る（作られるコードは「<a href="blood-codegen.html">コンパイル時のコード生成</a>」）</td></tr>
 <tr><td><code>std.json.decode(…)?</code></td><td>文字列から値に。形が合わないと失敗する</td></tr>
@@ -79,7 +79,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td><code>std.json.encode(items)</code></td><td>値から文字列に</td></tr>
 <tr><td><code>needs { std.sys.Fs }</code></td><td>この関数はファイルに触る</td></tr>
 </tbody></table></div>
-<h2>フィールドが足りないとき、多いとき</h2>
+<h2 id="missing-fields">フィールドが足りないとき、多いとき</h2>
 <div class="scroll"><table><thead><tr><th>JSON</th><th>結果</th></tr></thead><tbody>
 <tr><td>フィールドが足りない</td><td><span class="tag ng">エラー</span> <code>std.json.Bad</code></td></tr>
 <tr><td>フィールドが足りないが、構造体に <code>= 5</code> と初期値がある</td><td><span class="tag ok">通る</span> 5 になる</td></tr>
@@ -87,6 +87,6 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>知らないフィールドが多い</td><td><span class="tag ok">通る</span> 無視される</td></tr>
 </tbody></table></div>
 <p>知らないフィールドは、読み込んで書き戻すと消えます。ほかのプログラムと同じファイルを使うときは、注意が要ります。</p>
-<h2>本物のファイルで動かす</h2>
+<h2 id="real-file">本物のファイルで動かす</h2>
 <p><code>provide { std.sys.MemFs }</code> の代わりに <code>provide { std.sys.Host }</code> を使うと、本物のファイルに触ります。引数を受け取り、失敗を表示する形は「<a href="blood-tutorial.md">チュートリアル</a>」の4にあります。</p>
 </main></body></html>

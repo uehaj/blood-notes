@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p class="sub">Based on Blood 0.0.28's bundled docs.</p>
 
 <p>How to add one, and the permission mechanism, are in "<a href="blood-packages.html">External packages</a>."</p>
-<h2>What we want</h2>
+<h2 id="goal">What we want</h2>
 <p>Before writing something yourself, check whether it already exists. Blood comes with two kinds of libraries.</p>
 <div class="scroll"><table><thead><tr><th></th><th>Standard library</th><th>Official packages</th></tr></thead><tbody>
 <tr><td>Name</td><td><code>std.…</code></td><td><code>csv</code>, <code>http</code>, etc.</td></tr>
@@ -58,7 +58,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>Looking inside</td><td><code>blood map --sig 'std.text.*'</code></td><td><code>blood map 'csv.*' --docs</code></td></tr>
 </tbody></table></div>
 
-<h2>Standard library</h2>
+<h2 id="std">Standard library</h2>
 <div class="scroll"><table><thead><tr><th>What you want to do</th><th>Where</th></tr></thead><tbody>
 <tr><td>Hold a bunch of things</td><td><code>Vec</code>, <code>Map</code>, <code>Set</code> ("<a href="blood-containers.html">Vec, Map, and Set</a>")</td></tr>
 <tr><td>Strings</td><td><code>str</code>, <code>std.text</code></td></tr>
@@ -75,7 +75,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>Testing tools</td><td><code>std.test</code>, <code>std.sys.MemFs</code> ("<a href="blood-testing.html">Writing tests and testing techniques</a>")</td></tr>
 </tbody></table></div>
 
-<h2>Official packages</h2>
+<h2 id="packages">Official packages</h2>
 <div class="scroll"><table><thead><tr><th>Area</th><th>Main ones</th></tr></thead><tbody>
 <tr><td>Data formats</td><td><code>csv</code>, <code>toml</code>, <code>yaml</code>*, <code>xml</code>, <code>md</code> (Markdown), <code>pdf</code>, <code>proto</code>, <code>parquet</code>*</td></tr>
 <tr><td>Compression, archives</td><td><code>zip</code>, <code>tar</code>, <code>brotli</code>, <code>xz</code>*</td></tr>
@@ -91,12 +91,12 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p>* marks ones the docs call early (not tested much yet). This list is a selection; see the full one with <code>blood guide packages</code>.</p>
 <p><b>The docs say not to use the crypto and TLS packages in production.</b> This covers <code>std.crypto</code>, <code>tls</code>, <code>jwt</code>, and similar packages. <code>http.tls</code> is built on top of <code>tls</code> too.</p>
 
-<h2>How to add one</h2>
+<h2 id="add">How to add one</h2>
 <pre>$ blood pkg add csv                         # an official package
 $ blood pkg add github:owner/repo@v1.0.0    # something on GitHub</pre>
 <p>There is no central registry like Rust's crates.io or npm. To publish, you put it in Git and tag it.</p>
 <p>For packages that use the network or files, you write what you allow them to do in <code>caps</code> ("<a href="blood-effects.html">Typed effects</a>").</p>
 
-<h2>What I haven't checked</h2>
+<h2 id="unverified">What I haven't checked</h2>
 <p>I haven't used every package listed here. The descriptions are based on the docs; I haven't compared quality or speed.</p>
 </main></body></html>

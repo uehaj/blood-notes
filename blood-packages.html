@@ -50,9 +50,9 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>外部パッケージを使う</h1>
 <p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>CSV を読みます。<code>"りんご,青森",120</code> のように値の中にもカンマがあるので、自分で <code>split</code> すると壊れます。すでにあるパッケージを使います。</p>
-<h2>足して、使う</h2>
+<h2 id="add-and-use">足して、使う</h2>
 <pre>$ blood pkg add csv
 pkg: added csv
   Dep { name: "csv", source: .Blood }</pre>
@@ -76,7 +76,7 @@ pkg: added csv
 }</pre>
 <p>足すときに、中身を GitHub からダウンロードします。csv は 424KB でした。取ってきたものは <code>~/.cache/blood/v1/pkgs</code> に残り、別のプロジェクトでも使われます。2つ目のプロジェクトでは、通信を禁じる <code>--offline</code> を付けても足せました。まだ取ってきていない <code>toml</code> は、<code>--offline</code> では失敗しました。</p>
 <p>何が入っているかは <code>blood map --sig 'csv.*'</code>、1つの説明は <code>blood show --docs csv.Cursor.next_record</code> で見られます。0.0.28 では、<code>blood pkg search csv</code> で公式パッケージを探せます。どんな公式パッケージがあるかは「<a href="blood-library.html">ライブラリ</a>」にあります。</p>
-<h2>どこから取ってくるか</h2>
+<h2 id="sources">どこから取ってくるか</h2>
 <p>npm や crates.io のような、中央の置き場はありません。Git のリポジトリを直接指定します。</p>
 <div class="scroll"><table><thead><tr><th>取ってくる所</th><th>足し方</th><th><code>package.blood</code> の書き方</th></tr></thead><tbody>
 <tr><td>公式パッケージ</td><td><code>blood pkg add csv</code></td><td><code>source: .Blood</code></td></tr>
@@ -89,7 +89,7 @@ pkg: added csv
 <pre><span class="hl-t">Workspace</span> {
     members: [<span class="hl-s">"</span><span class="hl-s">app</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">price</span><span class="hl-s">"</span>]
 }</pre>
-<h2>バージョンの決まり方</h2>
+<h2 id="versions">バージョンの決まり方</h2>
 <div class="scroll"><table><thead><tr><th></th><th>決まり方</th></tr></thead><tbody>
 <tr><td>公式パッケージ</td><td>使っているコンパイラと同じ版。自分では選べない</td></tr>
 <tr><td>Git のもの</td><td>タグ、ブランチ、コミットのどれか1つを指定する</td></tr>
@@ -100,7 +100,7 @@ pkg: added csv
 <p>同じパッケージの違う版を、2か所から求めることはできません。使っているライブラリが <code>greet</code> の v0.1.0 を、自分が v0.2.0 を指定すると、次のエラーで足せませんでした。どちらかにそろえます。</p>
 <pre class="err">pkg: `greet 0.1.0` is pinned twice with different hash</pre>
 <p>先頭の <code>0.1.0</code> は、<code>greet</code> の <code>package.blood</code> に書かれた番号です。取ってくる版を決めるのは、この番号ではなく Git のタグです。</p>
-<h2>同じものを、ほかの人の環境でも使う</h2>
+<h2 id="reproduce">同じものを、ほかの人の環境でも使う</h2>
 <p><code>package.lock</code> には、取ってきたコミットの番号と、中身から計算した値（ハッシュ）が入ります。これを Git に入れておくと、ほかの人も同じ中身を使えます。npm の <code>package-lock.json</code> や Rust の <code>Cargo.lock</code> と同じ役目です。</p>
 <div class="scroll"><table><thead><tr><th>したいこと</th><th>コマンド</th></tr></thead><tbody>
 <tr><td>ロックに書かれたものを取ってくる</td><td><code>blood pkg fetch</code></td></tr>
@@ -110,7 +110,7 @@ pkg: added csv
 <tr><td>なぜ入っているかを調べる</td><td><code>blood pkg why csv</code></td></tr>
 </tbody></table></div>
 <p><code>tag</code> を指定したパッケージは、<code>update</code> しても変わりませんでした。新しい版にするには、<code>tag</code> を書き換えて <code>blood pkg lock</code> を動かします。</p>
-<h2>更新で、許可していない機能を使い始めたら止まる</h2>
+<h2 id="new-capability">更新で、許可していない機能を使い始めたら止まる</h2>
 <p>他人のコードを入れるときに怖いのは、更新で急にファイルを読んだり、通信したりすることです。挨拶を返すだけのパッケージ <code>greet</code> を作って、試しました。</p>
 <div class="scroll"><table><thead><tr><th>版</th><th>中身</th><th><code>blood check</code></th></tr></thead><tbody>
 <tr><td>v0.1.0</td><td>決まった文字列を返す</td><td>通る</td></tr>
@@ -130,10 +130,10 @@ which its external package was not granted</pre>
       source: .<span class="hl-t">Blood</span>, caps: [.<span class="hl-t">Fs</span>] }</pre>
 <p><code>http</code> が中で使う <code>tls</code> のような、間接のパッケージには <code>grants</code> で許可します。表示された行を <code>package.blood</code> に写します。0.0.27 からは、<code>Grant</code> にも <code>source</code> が要ります。ワークスペースなら <code>workspace.blood</code> です（出力は一部を省いています）。</p>
 <p>ただし、安全を保証するものではありません。許した範囲で何をするかは止められず、C のコードの中身も見えません。<code>blood guide packages</code> によると、<code>caps</code> は、呼び出し側が <code>needs</code> を通して渡した機能までは制限しません。取ってきたパッケージには、これとは別に、関数が必要とする機能の検査もあり、許可していない機能が要る関数があると <code>blood check</code> が断ります。自分のワークスペースの中のパッケージは、<code>caps</code> を書かない限り制限されません。C を使うパッケージには、別に <code>allow_ffi</code> の許可が要ります。詳しくは「<a href="blood-effects.html">型付きエフェクト</a>」の <code>caps</code> にあります。</p>
-<h2>自分のパッケージを配る</h2>
+<h2 id="publish">自分のパッケージを配る</h2>
 <ol><li><code>blood new greet --lib</code> で作る。</li><li>ほかから使う関数に <code>pub</code> を付ける。</li><li>Git に入れて、<code>v0.1.0</code> のようなタグを付ける。</li></ol>
 <p>登録の手続きはありません。使う人は、リポジトリの場所とタグを指定します。</p>
-<h2>Rust や npm とのちがい</h2>
+<h2 id="vs-rust-npm">Rust や npm とのちがい</h2>
 <div class="scroll"><table><thead><tr><th></th><th>Blood</th><th>Rust（Cargo）</th><th>npm</th></tr></thead><tbody>
 <tr><td>設定ファイル</td><td><code>package.blood</code></td><td><code>Cargo.toml</code></td><td><code>package.json</code></td></tr>
 <tr><td>固定するファイル</td><td><code>package.lock</code></td><td><code>Cargo.lock</code></td><td><code>package-lock.json</code></td></tr>

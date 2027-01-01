@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p class="sub">Blood 0.0.28 の付属資料をもとにしています。</p>
 
 <p>足し方と、許可のしくみは「<a href="blood-packages.html">外部パッケージ</a>」にあります。</p>
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>何かを作るとき、自分で書く前に「もうあるか」を確かめます。Blood に付いてくるライブラリは2種類あります。</p>
 <div class="scroll"><table><thead><tr><th></th><th>標準ライブラリ</th><th>公式パッケージ</th></tr></thead><tbody>
 <tr><td>名前</td><td><code>std.…</code></td><td><code>csv</code>、<code>http</code> など</td></tr>
@@ -58,7 +58,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>中身を見る</td><td><code>blood map --sig 'std.text.*'</code></td><td><code>blood map 'csv.*' --docs</code></td></tr>
 </tbody></table></div>
 
-<h2>標準ライブラリ</h2>
+<h2 id="std">標準ライブラリ</h2>
 <div class="scroll"><table><thead><tr><th>したいこと</th><th>場所</th></tr></thead><tbody>
 <tr><td>まとめて入れる</td><td><code>Vec</code>、<code>Map</code>、<code>Set</code>（「<a href="blood-containers.html">Vec・Map・Set</a>」）</td></tr>
 <tr><td>文字列</td><td><code>str</code>、<code>std.text</code></td></tr>
@@ -75,7 +75,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>テストの道具</td><td><code>std.test</code>、<code>std.sys.MemFs</code>（「<a href="blood-testing.html">テストの書き方と技法</a>」）</td></tr>
 </tbody></table></div>
 
-<h2>公式パッケージ</h2>
+<h2 id="packages">公式パッケージ</h2>
 <div class="scroll"><table><thead><tr><th>分野</th><th>主なもの</th></tr></thead><tbody>
 <tr><td>データの形式</td><td><code>csv</code>、<code>toml</code>、<code>yaml</code>*、<code>xml</code>、<code>md</code>（Markdown）、<code>pdf</code>、<code>proto</code>、<code>parquet</code>*</td></tr>
 <tr><td>圧縮、書庫</td><td><code>zip</code>、<code>tar</code>、<code>brotli</code>、<code>xz</code>*</td></tr>
@@ -91,12 +91,12 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p>* は、資料に early（試された量が少ない）とあるものです。一覧は抜粋で、全部は <code>blood guide packages</code> で見られます。</p>
 <p><b>暗号と TLS は、本番で使わないように書かれています。</b><code>std.crypto</code>、<code>tls</code>、<code>jwt</code> などが対象です。<code>http.tls</code> も <code>tls</code> の上に作られています。</p>
 
-<h2>足し方</h2>
+<h2 id="add">足し方</h2>
 <pre>$ blood pkg add csv                         # 公式パッケージ
 $ blood pkg add github:owner/repo@v1.0.0    # GitHub にあるもの</pre>
 <p>Rust の crates.io や npm のような、中央の登録所はありません。公開するときは、Git に置いてタグを付けます。</p>
 <p>通信やファイルを使うパッケージには、<code>caps</code> で許す範囲を書きます（「<a href="blood-effects.html">型付きエフェクト</a>」）。</p>
 
-<h2>確かめていないこと</h2>
+<h2 id="unverified">確かめていないこと</h2>
 <p>一覧には、このノートで使っていないパッケージもあります。説明は資料をもとにしたもので、出来や速さは比べていません。</p>
 </main></body></html>

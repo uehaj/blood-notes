@@ -47,7 +47,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <h1>Refinement types: what they can do</h1>
 <p class="sub">A summary based on running Blood 0.0.23 and 0.0.28, and the official docs.</p>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>We want to compute a discounted price. The discount rate should be 0-100%, but if we take it as a plain integer, nothing stops someone from passing 150.</p>
 <div class="two">
 <div class="card ng"><h3>Taking a plain integer</h3><pre><span class="hl-k">fn</span> <span class="hl-f">discount</span>(price: <span class="hl-t">u64</span>, percent: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> {
@@ -61,7 +61,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </div>
 <p style="margin-top:14px">A type like <code>Percent</code>, restricted to "only values that satisfy this condition," is a refinement type. In Japanese this is also called 篩型 (furui-gata, "sieve type"). It removes the need to re-check the range inside the function; mistakes are caught on the caller's side instead.</p>
 
-<h2>Checking happens at one of two times</h2>
+<h2 id="two-times">Checking happens at one of two times</h2>
 <div class="two">
 <div class="card ok"><h3>Proved before running</h3><p>A contiguous range on an integer, when the compiler can prove it. You can pass it without writing a conversion. In 0.0.28, signed integers can be proved too.</p><pre><span class="hl-k">if</span> n &lt;= <span class="hl-n">100</span> {
     discount(<span class="hl-n">1000</span>, n)
@@ -71,7 +71,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </div>
 <p style="margin-top:14px">Either way, <b>passing an unchecked value is a compile error</b>. Forgetting the check is caught before running. The exception, covered below, is writing a number literal directly into a <code>let</code> with a type annotation.</p>
 
-<h2>What conditions you can write</h2>
+<h2 id="conditions">What conditions you can write</h2>
 <div class="scroll"><table>
 <thead><tr><th>Underlying type</th><th>Example condition</th><th>Checking a variable's value</th></tr></thead>
 <tbody>
@@ -84,7 +84,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </tbody></table></div>
 <p class="sub" style="margin-top:12px">For an even-number type like <code>Even</code>, passing a number literal directly, as in <code>f(4)</code>, is still an error. Putting it in a <code>let</code> with a type annotation, as in <code>let e: Even = 4</code>, does work, but the check happens at runtime: <code>let e: Even = 3</code> stops when it runs. <code>.check</code> isn't supported for strings.</p>
 
-<h2>Ranges are tracked through arithmetic</h2>
+<h2 id="ranges">Ranges are tracked through arithmetic</h2>
 <p>You can pass something to <code>Percent</code> when its band stays inside the dashed line (100).</p>
 <div class="bars">
 <div class="row scale"><span>Value passed</span><div class="track"><b style="left:0">0</b><b style="left:50%">100</b><b style="left:100%">200</b></div><span>Result</span></div>
@@ -98,7 +98,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </div>
 <p class="sub" style="margin-top:12px"><code>p + 1</code> can reach 101 at most, one over the limit.</p>
 
-<aside class="col"><h3>Aside: Can "a Japanese-only string" be proved?</h3>
+<aside class="col" id="japanese-only"><h3>Aside: Can "a Japanese-only string" be proved?</h3>
 <p>I wanted a function that takes a name to accept only Japanese strings. Since conditions can be attached to strings too, <b>I did get as far as making the type</b>.</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">type</span> <span class="hl-t">Ja</span> = <span class="hl-t">str</span> <span class="hl-k">where</span> is_ja(self)     <span class="hl-c">// is_ja is a function we wrote that checks whether every character is Japanese
 </span>
@@ -137,7 +137,7 @@ greet(to_ja(<span class="hl-s">"</span><span class="hl-s">花子</span><span cla
 <p>On the other hand, if you handle characters one at a time as numbers (unsigned integers), you can write <code style="white-space:normal">type JaChar = u32 where self &gt;= 0x3041 &amp;&amp; self &lt;= 0x9FFF</code>, and after checking it with <code>if</code> you can pass it straight through. Whether the proof works turned out to depend not on what the condition means, but mainly on <b>whether it's a contiguous range of integers</b>. Even so, a range can still fail to be proved depending on how it's written or the path the computation takes. With <code>const</code>, this limitation doesn't apply.</p>
 </aside>
 
-<h2>Where it can be used, and what it can't do</h2>
+<h2 id="limits">Where it can be used, and what it can't do</h2>
 <div class="two">
 <div class="card ok"><h3>Where it can be used</h3><ul>
 <li>Arguments and return values</li><li>Struct fields</li><li><code>Vec</code> elements</li><li>Used directly in arithmetic, as the underlying type (<code>u64</code>, etc.)</li><li>Passed to another refinement type whose range it fits inside</li></ul></div>
@@ -150,13 +150,13 @@ greet(to_ja(<span class="hl-s">"</span><span class="hl-s">花子</span><span cla
 <li>A loop inside the condition that can't be confirmed to always terminate</li></ul></div>
 </div>
 
-<h2>Where it fits well</h2>
+<h2 id="good-uses">Where it fits well</h2>
 <p>Values like percentages, months, or counts: <b>integers with an upper or lower bound</b>. In 0.0.23, every refinement type we found in the standard library and official packages was an unsigned integer. That said, some are written in a form, like <code>self != 0</code>, where proving it with <code>if</code> doesn't work.</p>
 <pre><span class="hl-k">type</span> std.<span class="hl-t">NonZeroU64</span> = <span class="hl-t">u64</span> <span class="hl-k">where</span> self != <span class="hl-n">0</span>
 <span class="hl-k">type</span> std.time.<span class="hl-t">Month</span> = <span class="hl-t">u8</span>  <span class="hl-k">where</span> self &gt;= <span class="hl-n">1</span> &amp;&amp; self &lt;= <span class="hl-n">12</span>
 <span class="hl-k">type</span> std.time.<span class="hl-t">Hour</span>  = <span class="hl-t">u8</span>  <span class="hl-k">where</span> self &lt; <span class="hl-n">24</span></pre>
 
-<h2>How it differs from similar features</h2>
+<h2 id="similar">How it differs from similar features</h2>
 <div class="scroll"><table>
 <thead><tr><th>Feature</th><th>What the condition attaches to</th><th>When it's checked</th></tr></thead>
 <tbody>

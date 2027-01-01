@@ -49,10 +49,10 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>Symbols and keywords quick reference</h1>
 <p class="sub">Tested with Blood 0.0.23.</p>
 
-<h2>What I wanted to do</h2>
+<h2 id="goal">What I wanted to do</h2>
 <p>You can't look up a symbol if you don't know its name. This lets you find it by how it looks.</p>
 
-<h2>Symbols</h2>
+<h2 id="symbols">Symbols</h2>
 <div class="scroll"><table><thead><tr><th>Symbol</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
 <tr><td><code>.Some</code> (starts with a dot)</td><td>A variant with the type name left out. Used when the type is clear from context.</td><td><code>let o: Option&lt;u64&gt; = .Some(3)</code></td></tr>
 <tr><td><code>?</code></td><td>On failure, stop here and pass it up</td><td><code>g()? + 1</code></td></tr>
@@ -68,7 +68,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td><code>//</code>, <code>///</code></td><td>A comment, and a doc comment</td><td><code>/// returns the total</code></td></tr>
 </tbody></table></div>
 
-<h2>Branching and failure</h2>
+<h2 id="branching">Branching and failure</h2>
 <div class="scroll"><table><thead><tr><th>Word</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
 <tr><td><code>match</code></td><td>Branch by variant</td><td><code>match c { .A =&gt; 1, _ =&gt; 0 }</code></td></tr>
 <tr><td><code>is</code></td><td>Check whether it's that variant, and unpack it too</td><td><code>if o is .Some(n) { … }</code></td></tr>
@@ -79,7 +79,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td><code>defer</code></td><td>Runs no matter how you leave. Doesn't run if the program traps.</td><td><code>defer close(move c)</code></td></tr>
 </tbody></table></div>
 
-<h2>Ownership and borrowing</h2>
+<h2 id="ownership">Ownership and borrowing</h2>
 <div class="scroll"><table><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>mut</code></td><td>Borrow it, and change it</td></tr>
 <tr><td><code>move</code></td><td>Give it away. The side that passed it can no longer use it (a <code>Copy</code> value passed to a function stays usable).</td></tr>
@@ -88,7 +88,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p><code>needs</code>, <code>fails</code>, <code>requires</code>, and others are in <a href="blood-clauses.html">Function clauses</a>.</p>
 
-<h2>Doing things at once</h2>
+<h2 id="concurrency">Doing things at once</h2>
 <div class="scroll"><table><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>all { }</code></td><td>Wait until all finish. If one fails, ask the rest to cancel.</td></tr>
 <tr><td><code>race { }</code></td><td>Take whichever finishes first, and ask the rest to cancel. The first result counts even if it is a failure.</td></tr>

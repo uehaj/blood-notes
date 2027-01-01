@@ -71,6 +71,7 @@ HIT = """<script>(function(){
 """.replace("LANG", LANG).replace("SITES", SITES)
 
 subs = {}
+ids = {}  # 章ごとの、節とコラムの id
 titles = {}
 
 
@@ -91,12 +92,16 @@ def each(m):
 
         def head(h):
             i = re.search(r'\bid="([^"]+)"', h[1])
-            sid = i[1] if i else f"s{len(found) + 1}"
-            found.append((sid, re.sub(r"<[^>]+>", "", h[2])))
-            return h[0] if i else f'<h2 id="{sid}"{h[1]}>{h[2]}</h2>'
+            assert i, f"節に id が無い: {pid}「{h[2]}」"  # 共有したリンクが、節を足してもずれないように、名前を付ける
+            found.append((i[1], re.sub(r"<[^>]+>", "", h[2])))
+            return h[0]
 
         d = re.sub(r"<h2([^>]*)>(.*?)</h2>", head, d, flags=re.S)
         subs[pid] = found
+        assert '<aside class="col">' not in d, f"コラムに id が無い: {pid}"
+        names = re.findall(r'<(?:h2|aside)\b[^>]*? id="([^"]+)"', d)
+        assert all(d.count(f' id="{x}"') == 1 for x in names), f"id が重なっている: {pid}"
+        ids[pid] = names
     d = d.replace("</head>", (HOME if pid == "home" else PAGE) + "</head>", 1)
     assert d.count("</main>") == 1, pid
     d = d.replace("</main>", (share(mani["title"], "", LANG) if pid == "home" else share(f'{name}{" | " if EN else "｜"}{mani["title"]}', pid, LANG)) + "</main>")
@@ -105,6 +110,12 @@ def each(m):
 
 t = re.sub(r'(<iframe id="pg-([\w-]+)")([^>]*? srcdoc=")([^"]*)"', each, t)
 assert len(subs) == len(pages), sorted(subs)
+IDS = HERE / "ids.json"  # 日英で同じ id かを見るためのもの。日本語版が書き、英語版が比べる
+if EN:
+    other = json.loads(IDS.read_text(encoding="utf-8"))
+    assert ids == other, f"日英で id が違う: {[p for p in ids if ids[p] != other.get(p)]}"
+else:
+    IDS.write_text(json.dumps(ids, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 group = None
 PARTS = parts(pages)

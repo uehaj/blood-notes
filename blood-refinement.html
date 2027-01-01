@@ -47,7 +47,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <h1>refinement 型でできること</h1>
 <p class="sub">Blood 0.0.23 と 0.0.28 で動かした結果と、公式資料をもとにしたまとめです。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>値引き後の値段を計算します。割引率は0〜100%のはずですが、ただの整数で受け取ると、150 も渡せてしまいます。</p>
 <div class="two">
 <div class="card ng"><h3>ただの整数で受け取る</h3><pre><span class="hl-k">fn</span> <span class="hl-f">discount</span>(price: <span class="hl-t">u64</span>, percent: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">u64</span> {
@@ -61,7 +61,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </div>
 <p style="margin-top:14px">この <code>Percent</code> のように、型に「この条件を満たす値だけ」という制限を付けたものが refinement 型です。日本語では篩型（ふるいがた）とも呼びます。関数の中で範囲を調べ直す必要がなくなり、間違いは渡す側で見つかります。</p>
 
-<h2>検査される時期は2つに分かれる</h2>
+<h2 id="two-times">検査される時期は2つに分かれる</h2>
 <div class="two">
 <div class="card ok"><h3>実行前に証明される</h3><p>整数の、ひと続きの範囲で、コンパイラが証明できたもの。変換を書かずに渡せます。0.0.28 では、符号付き整数も証明できます。</p><pre><span class="hl-k">if</span> n &lt;= <span class="hl-n">100</span> {
     discount(<span class="hl-n">1000</span>, n)
@@ -71,7 +71,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </div>
 <p style="margin-top:14px">どちらの場合も、<b>確かめていない値を渡すとコンパイルエラー</b>になります。検査の書き忘れは、実行前に見つかります。例外は、この後で触れる、型を書いた <code>let</code> に数値を直接書く場合です。</p>
 
-<h2>書ける条件</h2>
+<h2 id="conditions">書ける条件</h2>
 <div class="scroll"><table>
 <thead><tr><th>元の型</th><th>条件の例</th><th>変数の値の検査</th></tr></thead>
 <tbody>
@@ -84,7 +84,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </tbody></table></div>
 <p class="sub" style="margin-top:12px">偶数の型 <code>Even</code> では、<code>f(4)</code> と数値を直接渡してもエラーです。<code>let e: Even = 4</code> と型を書いた <code>let</code> に入れると通りますが、検査は実行時で、<code>let e: Even = 3</code> は動かしたときに停止します。文字列では <code>.check</code> が未対応です。</p>
 
-<h2>範囲は、計算の後まで追ってくれる</h2>
+<h2 id="ranges">範囲は、計算の後まで追ってくれる</h2>
 <p><code>Percent</code> に渡せるのは、帯が点線（100）の内側に収まるときです。</p>
 <div class="bars">
 <div class="row scale"><span>渡す値</span><div class="track"><b style="left:0">0</b><b style="left:50%">100</b><b style="left:100%">200</b></div><span>結果</span></div>
@@ -98,7 +98,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </div>
 <p class="sub" style="margin-top:12px"><code>p + 1</code> は最大で101になり、1だけはみ出します。</p>
 
-<aside class="col"><h3>コラム：「日本語だけの文字列」は証明できるか</h3>
+<aside class="col" id="japanese-only"><h3>コラム：「日本語だけの文字列」は証明できるか</h3>
 <p>名前を受け取る関数に、日本語の文字列だけを渡せるようにしたいと考えました。文字列にも条件は付けられるので、<b>型を作るところまではできました</b>。</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">type</span> <span class="hl-t">Ja</span> = <span class="hl-t">str</span> <span class="hl-k">where</span> is_ja(self)     <span class="hl-c">// is_ja は、全部の文字が日本語かを調べる自作の関数
 </span>
@@ -137,7 +137,7 @@ greet(to_ja(<span class="hl-s">"</span><span class="hl-s">花子</span><span cla
 <p>一方、文字を番号（符号なし整数）で1つずつ扱うなら、<code style="white-space:normal">type JaChar = u32 where self &gt;= 0x3041 &amp;&amp; self &lt;= 0x9FFF</code> と書けて、<code>if</code> で確かめた後はそのまま渡せました。証明が効くかどうかは、条件の意味ではなく、主に<b>ひと続きの整数の範囲かどうか</b>で決まりました。ただし、範囲でも、書き方や計算の経路によって証明できないことがあります。<code>const</code> にすれば、この制限はありません。</p>
 </aside>
 
-<h2>使える場所と、できないこと</h2>
+<h2 id="limits">使える場所と、できないこと</h2>
 <div class="two">
 <div class="card ok"><h3>使える場所</h3><ul>
 <li>引数と戻り値</li><li>構造体のフィールド</li><li><code>Vec</code> の要素</li><li>元の型（<code>u64</code> など）として、そのまま計算に使う</li><li>範囲が収まる、別の refinement 型へ渡す</li></ul></div>
@@ -150,13 +150,13 @@ greet(to_ja(<span class="hl-s">"</span><span class="hl-s">花子</span><span cla
 <li>条件の中で、必ず終わると確認できないループ</li></ul></div>
 </div>
 
-<h2>向いている使い道</h2>
+<h2 id="good-uses">向いている使い道</h2>
 <p>割合、月、個数のように、<b>整数で上限か下限がある値</b>です。標準ライブラリと公式パッケージで見つけた refinement 型は、0.0.23 ではすべて符号なし整数でした。ただし、<code>self != 0</code> のように、<code>if</code> での証明が効かない書き方のものもあります。</p>
 <pre><span class="hl-k">type</span> std.<span class="hl-t">NonZeroU64</span> = <span class="hl-t">u64</span> <span class="hl-k">where</span> self != <span class="hl-n">0</span>
 <span class="hl-k">type</span> std.time.<span class="hl-t">Month</span> = <span class="hl-t">u8</span>  <span class="hl-k">where</span> self &gt;= <span class="hl-n">1</span> &amp;&amp; self &lt;= <span class="hl-n">12</span>
 <span class="hl-k">type</span> std.time.<span class="hl-t">Hour</span>  = <span class="hl-t">u8</span>  <span class="hl-k">where</span> self &lt; <span class="hl-n">24</span></pre>
 
-<h2>似た機能との違い</h2>
+<h2 id="similar">似た機能との違い</h2>
 <div class="scroll"><table>
 <thead><tr><th>機能</th><th>条件を付ける相手</th><th>検査の時期</th></tr></thead>
 <tbody>

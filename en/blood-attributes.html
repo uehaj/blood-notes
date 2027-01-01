@@ -48,7 +48,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <h1>The @ list: markers for types and functions</h1>
 <p class="sub">A collection of markers starting with <code>@</code> that appear in Blood 0.0.23's bundled docs.</p>
 
-<h2>What I wanted to do</h2>
+<h2 id="goal">What I wanted to do</h2>
 <p>Say you make a type for a point, and want to compare two points for equality and display them. The way to compare and the way to display are both boilerplate, and you don't want to write them yourself. So you write <code>@derive(…)</code> before the type, and have the compiler generate them.</p>
 <pre>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
 <span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Point</span> { x: <span class="hl-t">u64</span>, y: <span class="hl-t">u64</span> }
@@ -65,7 +65,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 <p class="gap"><code>@</code> markers come in two broad kinds: <b><code>@derive(…)</code> adds a feature to a type or similar, and the rest are instructions to the compiler or to tests</b>. What code <code>@derive</code> makes, and how to write your own, is explained in <a href="blood-codegen.html">Compile-time code generation</a>.</p>
 <p>The right column of the table shows how far I checked it. <span class="tag ok">Ran it</span> means confirmed working with a test, <span class="tag run">Checked only</span> means only confirmed that <code>blood check</code> passes, <span class="tag doc">Docs only</span> means I only read it in the docs.</p>
 
-<h2>@derive: common ones</h2>
+<h2 id="derive-common">@derive: common ones</h2>
 <div class="scroll"><table><thead><tr><th>Name</th><th>What it gives you</th><th>Checked</th></tr></thead><tbody>
 <tr><td><code>Copy</code></td><td>The original stays after you pass it (it's duplicated)</td><td><span class="tag ok">Ran it</span></td></tr>
 <tr><td><code>Eq</code></td><td>Compare with <code>==</code> and <code>!=</code></td><td><span class="tag ok">Ran it</span></td></tr>
@@ -76,7 +76,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 <tr><td><code>std.Json</code></td><td>Write to JSON, read from JSON</td><td><span class="tag ok">Ran it</span></td></tr>
 </tbody></table></div>
 
-<h2>@derive: for specific purposes</h2>
+<h2 id="derive-special">@derive: for specific purposes</h2>
 <div class="scroll"><table><thead><tr><th>Name</th><th>What it gives you</th><th>Checked</th></tr></thead><tbody>
 <tr><td><code>cli.Command</code></td><td>Build command-line argument parsing from a struct or function</td><td><span class="tag ok">Ran it</span></td></tr>
 <tr><td><code>bind.Pack</code></td><td>Pack into bytes, and unpack</td><td><span class="tag run">Checked only</span></td></tr>
@@ -85,7 +85,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 <tr><td><code>abi.C</code>, <code>abi.Metal</code></td><td>Generate declarations for C or Metal (Apple's GPU language). Needs <code>abi</code> in <code>package.blood</code>'s <code>deps</code></td><td><span class="tag run">Checked only</span></td></tr>
 </tbody></table></div>
 
-<h2>Markers for functions</h2>
+<h2 id="functions">Markers for functions</h2>
 <div class="scroll"><table><thead><tr><th>Marker</th><th>Meaning</th><th>Checked</th></tr></thead><tbody>
 <tr><td><code>@inline</code>, <code>@inline(always)</code>, <code>@inline(never)</code></td><td>Whether to inline the body at the call site. In order: suggest it, always, never.</td><td><span class="tag ok">Ran it</span></td></tr>
 <tr><td><code>@cold</code></td><td>Tell the compiler this function is rarely called</td><td><span class="tag ok">Ran it</span></td></tr>
@@ -95,7 +95,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 
 <p class="sub gap">For <code>@inline</code> and <code>@cold</code>, I only confirmed that the function they're attached to still works correctly. I didn't measure their effect on speed.</p>
 
-<h2>Markers for tests</h2>
+<h2 id="tests">Markers for tests</h2>
 <div class="scroll"><table><thead><tr><th>Marker</th><th>Meaning</th><th>Checked</th></tr></thead><tbody>
 <tr><td><code>@tag("slow")</code></td><td>Attach a classification label. I haven't tried filtering by label.</td><td><span class="tag ok">Ran it</span></td></tr>
 <tr><td><code>@skip("reason")</code></td><td>Skip it, and display the reason</td><td><span class="tag ok">Ran it</span></td></tr>
@@ -104,7 +104,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 </tbody></table></div>
 <p class="sub gap"><code>@timeout(ms: 500)</code> timed out once even for a test that was just <code>assert true</code>, when run alongside other work. It's safest to avoid too short a value.</p>
 
-<h2>Markers for types and fields</h2>
+<h2 id="types-fields">Markers for types and fields</h2>
 <div class="scroll"><table><thead><tr><th>Marker</th><th>Meaning</th><th>Checked</th></tr></thead><tbody>
 <tr><td><code>@align(128)</code></td><td>Set the type's memory alignment</td><td><span class="tag run">Checked only</span></td></tr>
 <tr><td><code>@repr(C)</code>, <code>@repr(transparent)</code></td><td>Match the memory layout to C, or to the inner type</td><td><span class="tag run">Checked only</span></td></tr>
@@ -112,7 +112,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 <tr><td><code>@cli.Command(short: "w")</code></td><td>Give the command-line argument a short name</td><td><span class="tag ok">Ran it</span></td></tr>
 </tbody></table></div>
 
-<h2>Markers for connecting to other languages, and standard library markers</h2>
+<h2 id="interop-std">Markers for connecting to other languages, and standard library markers</h2>
 <div class="scroll"><table><thead><tr><th>Marker</th><th>Meaning</th><th>Checked</th></tr></thead><tbody>
 <tr><td><code>@export("f")</code></td><td>Make it a function callable from C or JavaScript (wasm)</td><td>Used in the wasm example in <a href="blood-ui-public.html">A guide to pkg/ui</a></td></tr><tr><td><code>@c_fn("f")</code></td><td>Make it a function C calls back into</td><td><span class="tag doc">Docs only</span></td></tr>
 <tr><td><code>@ptr</code></td><td>Pass an array to C as a pointer with no length</td><td><span class="tag doc">Docs only</span></td></tr>
@@ -121,7 +121,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 <tr><td><code>@interior_mut</code></td><td>A special marker used on some <code>std</code> types</td><td><span class="tag doc">Docs only</span></td></tr>
 </tbody></table></div>
 
-<h2>Places that trip people up</h2>
+<h2 id="pitfalls">Places that trip people up</h2>
 <div class="scroll"><table><thead><tr><th>What you wrote</th><th>Result</th></tr></thead><tbody>
 <tr><td><code>@derive(std.Clone)</code></td><td><span class="tag ng">derive_attr</span> <code>.clone()</code> already works, so don't write this</td></tr>
 <tr><td><code>@derive(Copy)</code> on a type with <code>str</code></td><td><span class="tag ng">invalid_copy</span> <code>str</code> and <code>Vec</code> aren't <code>Copy</code> types, so you can't add this</td></tr>

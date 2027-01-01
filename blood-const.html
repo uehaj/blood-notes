@@ -50,7 +50,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>コンパイル時の計算：動かす前に、値を決める</h1>
 <p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>ログインの期限を「1週間後」にします。時刻は秒で数えるので、1週間の秒数が要ります。<code>604800</code> と書くと、読む人には何の数か分かりません。そこで、<b>計算式のまま書き、計算はコンパイル中に済ませます</b>。</p>
 <pre><span class="hl-k">const</span> <span class="hl-t">WEEK</span>: <span class="hl-t">u64</span> = <span class="hl-n">60</span> * <span class="hl-n">60</span> * <span class="hl-n">24</span> * <span class="hl-n">7</span>
 
@@ -61,7 +61,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 }</pre>
 <p><code>const</code> は、コンパイル中に値が決まる名前です。動かすときには、もう計算が終わっています。</p>
 
-<h2>間違いが、動かす前に見つかる</h2>
+<h2 id="caught-early">間違いが、動かす前に見つかる</h2>
 <p>秒数の型を、うっかり <code>u16</code>（65535まで）にしたとします。604800 は入りません。同じ間違いでも、<code>const</code> と <code>let</code> では見つかる時期が違います。</p>
 <div class="two">
 <div class="card ok"><h3>const：コンパイル時に分かる</h3><pre><span class="hl-k">const</span> <span class="hl-t">WEEK</span>: <span class="hl-t">u16</span> = <span class="hl-n">60</span> * <span class="hl-n">60</span> * <span class="hl-n">24</span> * <span class="hl-n">7</span></pre><p class="gap"><code>blood check</code> がエラーにします。</p></div>
@@ -79,7 +79,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p>表のエラー名は、関数を通して計算した場合です。<code>1 / 0</code> や <code>half(0)</code> を直接書くと、<code>invalid_operator</code>、<code>contract_violation_static</code> という別の名前になりました。どちらも、動かす前に止まります。</p>
 <p><b>使っていない <code>const</code> の間違いは、<code>blood test</code>、<code>blood run</code>、<code>blood build</code> では見つかりませんでした。</b><code>blood check</code> なら見つかります。</p>
 
-<h2>自作の関数も、コンパイル中に動く</h2>
+<h2 id="own-functions">自作の関数も、コンパイル中に動く</h2>
 <p>計算式だけでなく、関数も呼べます。次の例は、繰り返しで作った表を <code>const</code> にしています。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">squares</span>() -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
     <span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = []
@@ -97,7 +97,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 }</pre>
 <p>関数の側に、特別な印は要りません。Rust では、コンパイル中に動かす関数に <code>const fn</code> と書きます。</p>
 
-<h2>const に書けるもの</h2>
+<h2 id="allowed">const に書けるもの</h2>
 <div class="scroll"><table><thead><tr><th>書いたもの</th><th>結果</th><th>補足</th></tr></thead><tbody>
 <tr><td>数、文字列、計算式、ほかの <code>const</code></td><td><span class="tag ok">通る</span></td><td></td></tr>
 <tr><td>構造体、<code>enum</code>、<code>[u64; 3]</code></td><td><span class="tag ok">通る</span></td><td></td></tr>
@@ -108,12 +108,12 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </tbody></table></div>
 <p>最後の行は、「<a href="blood-effects.html">型付きエフェクト</a>」のしくみがそのまま効いています。外の世界に触る関数は、型を見れば分かるので断れます。</p>
 
-<h2>関数の中では使えない</h2>
+<h2 id="not-in-function">関数の中では使えない</h2>
 <p><code>const</code> を書けるのは、関数の外だけです。中に書くと、<code>let</code> で書くように、というエラーになります。</p>
 <pre class="err">syntax_error: inside a function a constant is a `let`: `let x = 1`</pre>
 <p>その <code>let</code> は書き換えられます。決まった値なら、関数の外に出して <code>const</code> にします。引数や入力で変わる値は、<code>const</code> にはできません。</p>
 
-<h2>試していないこと</h2>
+<h2 id="untested">試していないこと</h2>
 <ul>
 <li>重い計算を <code>const</code> に書いたときの、コンパイルの時間と、計算量の上限。</li>
 <li>大きな表を <code>const</code> にしたときの、実行ファイルの大きさ。</li>

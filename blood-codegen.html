@@ -48,10 +48,10 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 <h1>コンパイル時のコード生成：@derive と @deriver</h1>
 <p class="sub">Blood 0.0.23 で確かめ、主なコード例は 0.0.28 でも確かめました。</p>
 
-<h2>やりたいこと</h2>
+<h2 id="goal">やりたいこと</h2>
 <p>値を JSON に書き出す処理は、標準ライブラリに用意されています。たとえば、この章で使う点の型なら、型の前に <code>@derive(std.Json)</code> と書くだけで使えます。フィールドの名前や数は型ごとに違いますが、<b>その型に合わせたコードを、コンパイラが作ってくれる</b>ので、自分で書く必要はありません。この章では、まず、どんなコードが作られるのかを見ます。次に、標準ライブラリに無いものを、同じ仕組みで自分でも作ってみます。</p>
 
-<h2>@derive が作るコードを見る</h2>
+<h2 id="see-derive">@derive が作るコードを見る</h2>
 <p><code>@derive(…)</code> の多くは、型の定義をもとに、<b>コンパイル時にコードを作ります</b>（<code>Copy</code> は、複製してよい型だと示す印です）。作られたコードは <code>blood show --expanded</code> で読めます。JSON の読み書きを付けた型で見てみます。この章の例の <code>app</code> は、名前空間の名前です。</p>
 <figure class="fig" data-fig="derive" style="margin:1.2rem 0"><svg viewBox="0 0 340 224" role="img" aria-label="コンパイル時に、Point の定義から to_json のコードが作られ、動かしたときに JSON を書き出す" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><rect x="2" y="2" width="336" height="150" rx="10" style="fill:none;stroke:var(--line);stroke-dasharray:4 3"/><text x="12" y="20" style="fill:var(--sub);font-size:12px;text-anchor:start">コンパイル時</text><g class="b"><rect x="14" y="30" width="312" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="51.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">struct Point { x: u64, y: u64 }</text></g><path d="M170 68L170 92" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M170 92L166 85L174 85Z" style="fill:var(--ok)"/><text x="182" y="85" style="fill:var(--ok);font-size:11.5px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">@derive(std.Json)</text><g class="b"><rect x="14" y="96" width="312" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170.0" y="115.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">to_json</text><text x="170.0" y="132.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">x を書く、y を書く（自動で作られる）</text></g><path d="M170 156L170 180" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 180L166 173L174 173Z" style="fill:var(--sub)"/><text x="182" y="173" style="fill:var(--sub);font-size:12px;text-anchor:start">動かしたとき</text><g class="b"><rect x="14" y="184" width="312" height="34" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="205.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">{"x":1,"y":2}</text></g></svg></figure>
 <pre>@derive(std.<span class="hl-t">Json</span>)
@@ -98,10 +98,10 @@ impl std.Eq for Point {
 </ul>
 <p><code>Copy</code> は、どの型にも付けられるわけではありません。<code>str</code> のフィールドがある型に付けると、<code>invalid_copy</code> で断られます。</p>
 
-<h2>動かしている最中には作らない</h2>
+<h2 id="not-at-runtime">動かしている最中には作らない</h2>
 <p>コードが作られるのは、プログラムを動かす前です。Java などには、動かしている最中に型のフィールドを調べて（リフレクション）、JSON にするライブラリもあります。Blood の <code>@derive</code> では、その調べる作業がコンパイル時に終わります。作られたコードは、手で書いたコードと同じように検査される、と<a href="https://github.com/anomalyco/blood/blob/v0.0.23/std/meta.blood#L1-L6">標準ライブラリの説明</a>にあります。</p>
 
-<h2>自分で @derive を作る</h2>
+<h2 id="own-derive">自分で @derive を作る</h2>
 <p>自分で作ったトレイトを、そのまま <code>@derive</code> に書くと、自動生成の処理が無い（<code>schema trait without deriver</code>）として断られます。<b>トレイトに <code>@deriver</code> で、コードを作る関数を結び付けると</b>、使えるようになります。フィールドの表示名を並べる <code>Describe</code> を作ってみます。</p>
 <figure class="fig" data-fig="deriver" style="margin:1.2rem 0"><svg viewBox="0 0 340 270" role="img" aria-label="Item の定義が Schema として derive_describe に渡り、返した DerivePlan から describe のコードが作られる。すべてコンパイル時" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><rect x="2" y="2" width="336" height="266" rx="10" style="fill:none;stroke:var(--line);stroke-dasharray:4 3"/><text x="12" y="20" style="fill:var(--sub);font-size:12px;text-anchor:start">コンパイル時</text><g class="b"><rect x="14" y="30" width="312" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="49.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">struct Item</text><text x="170.0" y="66.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">フィールドは name と price</text></g><path d="M170 80L170 108" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 108L166 101L174 101Z" style="fill:var(--sub)"/><text x="182" y="98" style="fill:var(--sub);font-size:12px;text-anchor:start">Schema（型の情報）</text><g class="b"><rect x="14" y="112" width="312" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="170.0" y="131.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">derive_describe</text><text x="170.0" y="148.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">自分で書く、コードを作る関数</text></g><path d="M170 162L170 190" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 190L166 183L174 183Z" style="fill:var(--sub)"/><text x="182" y="180" style="fill:var(--sub);font-size:12px;text-anchor:start">DerivePlan（作る計画）</text><g class="b"><rect x="14" y="194" width="312" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170.0" y="213.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">impl Describe for Item</text><text x="170.0" y="230.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">作られたコード</text></g><text x="170" y="258" style="fill:var(--sub);font-size:12px;text-anchor:middle">検査は、手で書いたコードと同じ</text></svg></figure>
 <p>まず、トレイトと、フィールドに付ける属性の形を決めます。<code>attrs</code> に渡した構造体のフィールド（ここでは <code>label</code>）が、属性に書ける項目になります。</p>
@@ -149,7 +149,7 @@ impl std.Eq for Point {
 
 <p>型が1つだけなら、<code>describe</code> を手で書くほうが短く済みます。同じ決まりで多くの型に付けたいときに、作る側を一度書いておく利点が出てきます。</p>
 
-<h2>属性の書き間違いも、動かす前に分かる</h2>
+<h2 id="typos">属性の書き間違いも、動かす前に分かる</h2>
 <p><code>label</code> を <code>title</code> と書き間違えると、<code>blood check</code> が止めてくれました。</p>
 <pre class="err">derive_attr: unknown attribute key title (Describe_for_Item)</pre>
 <p class="gap"><code>@deriver</code> で作る属性は、このようにトレイトと結び付きます。<code>@route("/hello")</code> のような、どのトレイトとも関係のない印を作る方法は、試した範囲では見つかりませんでした。</p>

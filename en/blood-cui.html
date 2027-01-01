@@ -51,7 +51,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <h1>Terminal apps (CUI)</h1>
 <p class="sub">Tested with Blood 0.0.28 on macOS, inside tmux (written with 0.0.23, then updated for 0.0.28).</p>
 
-<h2>What we want to do</h2>
+<h2 id="goal">What we want to do</h2>
 <p>We run the counter from "<a href="blood-ui-public.html">A guide to pkg/ui</a>" inside a terminal instead of a window. A command-line argument sets the starting count, Tab and Enter operate it, and <code>q</code> quits.</p>
 <pre class="term">$ ./cui --start 5
 
@@ -62,7 +62,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
  Tab moves, Enter presses, q quits</pre>
 <p>Two parts do the work: <code>cli</code> (bundled with the standard library) reads the arguments, and the official package <code>tui</code> draws the screen.</p>
 
-<h2>Setup: adding tui</h2>
+<h2 id="setup">Setup: adding tui</h2>
 <p><code>tui</code> and <code>terminal</code>, which it uses, read environment variables and call C functions of the OS, so <code>package.blood</code> has to grant that. After writing it, run <code>blood pkg lock</code>.</p>
 <pre><span class="hl-t">Package</span> {
     name: <span class="hl-s">"</span><span class="hl-s">cui</span><span class="hl-s">"</span>
@@ -83,7 +83,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p>Under <code>deps</code>, list the packages your code uses directly. This example also uses <code>terminal.…</code> and <code>ui.tokens.…</code>, so there are three. If you forget one, it is rejected with <code>undeclared_dep</code>. In 0.0.23 it was enough to list only <code>tui</code> in <code>deps</code> and allow <code>terminal</code> in <code>grants</code>. <code>ffi: Ffi {}</code> is needed because <code>main</code> provides <code>std.os.Libc</code>. "<a href="blood-packages.html">External packages</a>" explains how these permissions work.</p>
 <figure class="fig" data-fig="tui-grant" style="margin:1.2rem 0"><svg viewBox="0 0 340 156" role="img" aria-label="The app cui uses tui, terminal and ui.tokens directly, so all three are listed in deps" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="115" y="4" width="110" height="40" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="28.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">cui</text></g><text x="170" y="62" style="fill:var(--ok);font-size:12px;text-anchor:middle;font-weight:700">list the three it uses directly in deps</text><path d="M170 70V82" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 82L56 82L56 100" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M56 100L52 93L60 93Z" style="fill:var(--sub)"/><g class="b"><rect x="2" y="104" width="108" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="123.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">tui</text><text x="56.0" y="139.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">draws</text></g><path d="M170 82L170 100" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 100L166 93L174 93Z" style="fill:var(--sub)"/><g class="b"><rect x="116" y="104" width="108" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170.0" y="123.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">terminal</text><text x="170.0" y="139.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">terminal I/O</text></g><path d="M170 82L284 82L284 100" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M284 100L280 93L288 93Z" style="fill:var(--sub)"/><g class="b"><rect x="230" y="104" width="108" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="284.0" y="123.1" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">ui.tokens</text><text x="284.0" y="139.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">color themes</text></g></svg></figure>
 
-<h2>Reading arguments: cli</h2>
+<h2 id="cli">Reading arguments: cli</h2>
 <p>Write the arguments you want as a struct and add <code>@derive(cli.Command)</code>. The definition of the arguments and the code that turns them into a <code>Counter</code> are generated at compile time. When the program runs, <code>cli.parse</code> reads the arguments, and <code>cli.report</code> prints the help or an error.</p>
 <pre>@derive(cli.<span class="hl-t">Command</span>, <span class="hl-t">Copy</span>)
 <span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">Counter</span> {
@@ -110,7 +110,7 @@ Usage: counter [OPTIONS]
 
 For more information, try '--help'.</pre>
 
-<h2>Building the screen: tui</h2>
+<h2 id="tui">Building the screen: tui</h2>
 <p>The shape is the same as in <code>pkg/ui</code>. You define the state (<code>State</code>) and the operations (<code>Msg</code>), <code>draw</code> declares what is on the screen, and <code>update</code> changes the state.</p>
 <figure class="fig" data-fig="tui-loop" style="margin:1.2rem 0"><svg viewBox="0 0 340 206" role="img" aria-label="draw turns State into the screen, pressing Enter on Add sends a Msg, and update changes State" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="6" width="126" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="67.0" y="25.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">State</text><text x="67.0" y="42.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">count: 5</text></g><path d="M134 29L206 29" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M206 29L199 25L199 33Z" style="fill:var(--sub)"/><text x="170" y="20" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">draw</text><g class="b"><rect x="210" y="6" width="126" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="273.0" y="25.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">screen</text><text x="273.0" y="42.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">Count: 5</text></g><path d="M273 56L273 144" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M273 144L269 137L277 137Z" style="fill:var(--sub)"/><text x="265" y="96" style="fill:var(--sub);font-size:12px;text-anchor:end">Enter on Add</text><g class="b"><rect x="210" y="148" width="126" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="273.0" y="167.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">Msg</text><text x="273.0" y="184.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Add</text></g><path d="M206 171L134 171" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M134 171L141 175L141 167Z" style="fill:var(--sub)"/><text x="170" y="162" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">update</text><g class="b"><rect x="4" y="148" width="126" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="67.0" y="167.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">count += 1</text><text x="67.0" y="184.0" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">.Redraw</text></g><path d="M67 144L67 56" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M67 56L71 63L63 63Z" style="fill:var(--ok)"/><text x="75" y="118" style="fill:var(--sub);font-size:12px;text-anchor:start">draw again</text></svg></figure>
 <pre>@derive(<span class="hl-t">Copy</span>)
@@ -149,7 +149,7 @@ For more information, try '--help'.</pre>
 <tr><td><code>on_key</code></td><td>Events, such as keys, that did not send a message arrive here</td></tr>
 </tbody></table></div>
 
-<h2>Starting it: main</h2>
+<h2 id="main">Starting it: main</h2>
 <pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">main</span>() -&gt; <span class="hl-t">u8</span> {
     <span class="hl-k">provide</span> { std.sys.<span class="hl-t">Host</span>, std.os.<span class="hl-t">Libc</span>, std.os.<span class="hl-t">ExitCleanup</span>, terminal.<span class="hl-t">HostSys</span>, terminal.<span class="hl-t">TermWakeCtlSys</span> } {
         <span class="hl-k">let</span> args = <span class="hl-k">try</span> { cli.parse&lt;<span class="hl-t">Counter</span>&gt;(std.os.args())? } <span class="hl-k">catch</span> { u =&gt; <span class="hl-k">return</span> cli.report(u) }
@@ -174,7 +174,7 @@ For more information, try '--help'.</pre>
 <p>It looks long, but for a small app like this, what you change is mostly the line that reads the arguments, the line that makes <code>State</code>, and the three functions passed to <code>tui.run</code>. The rest borrows the terminal and gives it back. <code>inbox</code> receives messages from other tasks, and <code>wake</code> wakes the screen while it is waiting. <code>tui.run</code> needs both, but in this example no other task sends anything. <code>80, 24</code> is a placeholder size; once started, it follows the real size.</p>
 <p>When I moved <code>provide</code> into a separate function, <code>blood check</code> refused it (<code>service_wiring</code>), because only the body of <code>main</code> or a <code>test</code> can provide <code>std.sys.Host</code>.</p>
 
-<h2>Testing without a terminal</h2>
+<h2 id="testing">Testing without a terminal</h2>
 <p><code>tui.TestApp</code> draws the screen in memory. You can pretend that Enter was pressed and check whether the display changes.</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">pressing Add adds one</span><span class="hl-s">"</span> {
     <span class="hl-k">let</span> state = <span class="hl-t">State</span> { count: <span class="hl-n">5</span> }
@@ -186,7 +186,7 @@ For more information, try '--help'.</pre>
     <span class="hl-k">assert</span> app.contains(<span class="hl-s">"</span><span class="hl-s">Count: 6</span><span class="hl-s">"</span>)
 }</pre>
 
-<h2>How it differs from pkg/ui</h2>
+<h2 id="vs-ui">How it differs from pkg/ui</h2>
 <div class="scroll"><table><thead><tr><th></th><th><code>pkg/ui</code></th><th><code>tui</code></th></tr></thead><tbody>
 <tr><td>Where it runs</td><td>A window, a browser, and so on</td><td>A terminal</td></tr>
 <tr><td>Padding and gaps</td><td>Decimals (<code>12.0</code>)</td><td>Whole numbers, counted in character cells</td></tr>
@@ -196,7 +196,7 @@ For more information, try '--help'.</pre>
 </tbody></table></div>
 <p><code>tui</code> does not depend on <code>pkg/ui</code>, so it needs no window and no GPU. But <code>draw</code> is written slightly differently in each, so you cannot use the <code>draw</code> shown here as it is for both.</p>
 
-<h2>Things to watch for, and what I have not tried</h2>
+<h2 id="notes">Things to watch for, and what I have not tried</h2>
 <ul>
 <li>With input from a pipe and output to a file instead of a terminal, it ended with exit code 1 without showing a screen.</li>
 <li>For strings that come from outside, such as files or the network, there is a separate function, <code>v.text_untrusted</code>, because they can contain special characters that control the terminal. I have only read about this one.</li>

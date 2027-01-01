@@ -37,11 +37,12 @@ python3 -m venv .venv
 1. `blood-*.html`、`blood-tutorial.md`、`lock-statechart.html` を直す。`blood-all.html` は毎回作り直されるので、直接は直さない。
 2. HTML にコードを足したら、`python tools/highlight.py ファイル名` で色を付ける。
 3. ページを増やしたら、`tools/bundle.json` に登録し、`tools/home.py` の `ART` に目次用の絵を足す。
-4. 各章の冒頭の概要文は、`tools/bundle.json` の `about` に HTML として書く。まとめた版にだけ入り、章ごとの HTML には出ない。
-5. 英語版も直す。`en/` の同じ名前のファイルと、`tools/bundle.en.json` の `label`・`desc`・`about` が対応する。目次と外枠の文言は `tools/en.py`、図の文言は `demo/en.sed` にある。
-6. コードを直したときと、Blood の版を上げたときは、`python3 tools/check_code.py` で掲載コードを確かめる（約1分）。`test` のあるコードは動かし、`main` だけのコードは型などの検査だけをして、前回の結果（`tools/check_code.json`。いまは 0.0.28 のもの）と違うものだけを出す。どちらも無い断片は対象外。版を指定するときは `BLOOD_TOOLCHAIN=local python3 tools/check_code.py ~/.blood/toolchains/v0.0.28/blood` とする。違いが正しければ `--update` で書き直す。
+4. 節（`h2`）とコラム（`<aside class="col">`）には、中身を表す英語の `id` を付ける。Markdown では `## 見出し {#id}` と書く。`#章/id` がそのままリンクになるので、共有した後は変えない。`id` が無いときや、日英で違うときは、ビルドが止まる。
+5. 各章の冒頭の概要文は、`tools/bundle.json` の `about` に HTML として書く。まとめた版にだけ入り、章ごとの HTML には出ない。
+6. 英語版も直す。`en/` の同じ名前のファイルと、`tools/bundle.en.json` の `label`・`desc`・`about` が対応する。目次と外枠の文言は `tools/en.py`、図の文言は `demo/en.sed` にある。
+7. コードを直したときと、Blood の版を上げたときは、`python3 tools/check_code.py` で掲載コードを確かめる（約1分）。`test` のあるコードは動かし、`main` だけのコードは型などの検査だけをして、前回の結果（`tools/check_code.json`。いまは 0.0.28 のもの）と違うものだけを出す。どちらも無い断片は対象外。版を指定するときは `BLOOD_TOOLCHAIN=local python3 tools/check_code.py ~/.blood/toolchains/v0.0.28/blood` とする。違いが正しければ `--update` で書き直す。
    - `check_code.json` にあるのは、わざとエラーにした例と、そのエラーの名前。`pkg/ui` と `pkg/tui` の例は、記事に載せた `package.blood` をそのまま使って確かめる。記事で省いた定義は、`check_code.py` の `EXTRA` に補ってある。
-7. ビルドする。
+8. ビルドする。
 
 ## 中身
 
