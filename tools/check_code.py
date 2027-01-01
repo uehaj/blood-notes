@@ -48,7 +48,8 @@ def run(code, manifests):
     name = m[1] if m else re.search(r'name: "(\w+)"', ours[0])[1] if ours else "app" if "@derive(app." in code else "hello"
     deps = sorted(set(PKG.findall(code)))
     dep = "".join(f'Dep {{ name: "{p}", source: .Blood }}, ' for p in deps)
-    (d / "package.blood").write_text(ours[0] if ours else f'Package {{\n    name: "{name}"\n    deps: [{dep}]\n}}\n', encoding="utf-8")
+    ffi = "    ffi: Ffi {}\n" if "std.Unsafe" in code else ""
+    (d / "package.blood").write_text(ours[0] if ours else f'Package {{\n    name: "{name}"\n    deps: [{dep}]\n{ffi}}}\n', encoding="utf-8")
     (d / "main.blood").write_text(code if m else f"namespace {name}\n\n{code}", encoding="utf-8")
     try:
         if deps or ours:

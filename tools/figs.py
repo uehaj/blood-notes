@@ -100,6 +100,20 @@ def sealed():
     return fig(208, ("外のコードは、入口の関数 issue を呼ぶことと、公開フィールドを使うことはできるが、Ticket を直接作ることはできない", "Code outside can call the issue function and use public fields, but can't build a Ticket directly"), *out)
 
 
+def unsafe_reach():
+    out = []
+    for i, (name, rows) in enumerate((("Rust", (("main", ""), ("show", ""), ("first", "unsafe { … }"))), ("Blood", (("main", "provide { Unsafe }"), ("show", "needs { Unsafe }"), ("first", "needs { Unsafe }"))))):
+        x = 2 + i * 174
+        out.append(text(x + 80, 14, name, 12.5, "ink", bold=True))
+        for j, (f, mark) in enumerate(rows):
+            y = 26 + j * 68
+            out.append(box(x, y, 160, 46, [f, mark] if mark else f, "run" if mark else "", mono=True, size=11.5))
+            if j < 2:
+                out.append(arrow([(x + 80, y + 50), (x + 80, y + 64)]))
+    out += [text(82, 228, ("安全な関数で包んだ場合", "wrapped in a safe function"), 11.5, "sub"), text(256, 228, ("main まで表に出る", "it shows all the way to main"), 11.5, "sub")]
+    return fig(236, ("main が show を呼び、show が first を呼ぶ。Rust では first の中だけに unsafe があり、呼ぶ側には出ない。Blood では first と show に needs、main に provide が要る", "main calls show and show calls first. In Rust, unsafe appears only inside first and callers don't show it. In Blood, first and show need needs, and main needs provide"), *out)
+
+
 def fork_tree():
     out = [box(110, 22, 120, 32, "36", "", size=13)]
     for i, (s, ps) in enumerate((("10", ("1+2", "3+4")), ("26", ("5+6", "7+8")))):
@@ -394,7 +408,7 @@ def effect_slots():
     return fig(158, ("Blood の戻り値、fails、needs が、Effect 型の Success、Error、Requirements にそれぞれ対応する", "Blood's return type, fails and needs line up with Success, Error and Requirements in the Effect type"), *out)
 
 
-FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, shared_mut, releases, fork_tree, sealed, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, enum_rec, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
+FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, shared_mut, releases, fork_tree, sealed, unsafe_reach, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, enum_rec, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
 
 
 def line(name):

@@ -251,6 +251,7 @@
   "cleanup",
   "overflow",
   "methods-traits",
+  "unsafe",
   "summary",
   "fewer-symbols",
   "same",

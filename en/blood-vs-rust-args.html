@@ -59,7 +59,8 @@ pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--panel);border:1p
 .pair .bd{border-color:#a3213a}.pair .bd b{background:#a3213a;color:#fff}
 @media(prefers-color-scheme:dark){.pair .bd{border-color:#ff93a6}.pair .bd b{background:#ff93a6;color:#2a1018}}
 .col{margin:22px 0;padding:14px 18px 6px;background:var(--take-b);border-left:6px solid var(--take);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col p,.col li{color:var(--ink)}.col .scroll{margin:0 0 14px}
-</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+:root{--run:#96590a;--run-b:#fbefd9}@media(prefers-color-scheme:dark){:root{--run:#f0b860;--run-b:#3d2e14}}
+pre.err{border-left:5px solid #b3261e;margin:0 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style>
 </head>
 <body><main>
@@ -335,8 +336,48 @@ n += <span class="hl-n">1</span></pre></div></div>
 }</pre></div></div>
 <p>Both are samples of the two styles. Since there's no <code>&amp;self</code>, you give the argument any name you like. For a list of what's missing, see <a href="blood-missing.html">What Blood doesn't have</a>; for detailed examples of the syntax, see <a href="blood-traits.html">Traits</a>.</p>
 
+<h2 id="unsafe">12. Touching raw memory: what stands in for <code>unsafe</code></h2>
+<p>Blood has no <code>unsafe</code> keyword. It has <code>std.Unsafe</code> instead, which goes in <code>needs</code> just like files and the network. The big difference from Rust is <b class="in">how far its use shows</b>.</p>
+<figure class="fig" data-fig="unsafe-reach" style="margin:1.2rem 0"><svg viewBox="0 0 340 236" role="img" aria-label="main calls show and show calls first. In Rust, unsafe appears only inside first and callers don&#x27;t show it. In Blood, first and show need needs, and main needs provide" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="82" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-weight:700">Rust</text><g class="b"><rect x="2" y="26" width="160" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="82.0" y="53.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">main</text></g><path d="M82 76L82 90" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M82 90L78 83L86 83Z" style="fill:var(--sub)"/><g class="b"><rect x="2" y="94" width="160" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="82.0" y="121.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">show</text></g><path d="M82 144L82 158" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M82 158L78 151L86 151Z" style="fill:var(--sub)"/><g class="b"><rect x="2" y="162" width="160" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="82.0" y="181.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">first</text><text x="82.0" y="197.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">unsafe { … }</text></g><text x="256" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-weight:700">Blood</text><g class="b"><rect x="176" y="26" width="160" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="256.0" y="45.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">main</text><text x="256.0" y="61.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">provide { Unsafe }</text></g><path d="M256 76L256 90" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M256 90L252 83L260 83Z" style="fill:var(--sub)"/><g class="b"><rect x="176" y="94" width="160" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="256.0" y="113.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">show</text><text x="256.0" y="129.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">needs { Unsafe }</text></g><path d="M256 144L256 158" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M256 158L252 151L260 151Z" style="fill:var(--sub)"/><g class="b"><rect x="176" y="162" width="160" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="256.0" y="181.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">first</text><text x="256.0" y="197.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">needs { Unsafe }</text></g><text x="82" y="228" style="fill:var(--sub);font-size:11.5px;text-anchor:middle">wrapped in a safe function</text><text x="256" y="228" style="fill:var(--sub);font-size:11.5px;text-anchor:middle">it shows all the way to main</text></svg></figure>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">fn</span> <span class="hl-f">first</span>(s: <span class="hl-k">&amp;</span><span class="hl-t">CStr</span>) -&gt; <span class="hl-t">u8</span> {
+    <span class="hl-k">unsafe</span> {
+        *s.as_ptr().cast::&lt;<span class="hl-t">u8</span>&gt;()
+    }
+}
+
+<span class="hl-c">// the caller writes nothing
+</span><span class="hl-k">fn</span> <span class="hl-f">show</span>(s: <span class="hl-k">&amp;</span><span class="hl-t">CStr</span>) -&gt; <span class="hl-t">u8</span> { first(s) }</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">fn</span> <span class="hl-f">first</span>(s: std.ffi.<span class="hl-t">CStr</span>) -&gt; <span class="hl-t">u8</span>
+<span class="hl-k">needs</span> { std.<span class="hl-t">Unsafe</span> }
+{
+    <span class="hl-k">let</span> p = std.ffi.<span class="hl-t">Ptr</span>.from_raw&lt;<span class="hl-t">u8</span>&gt;(s.as_ptr())
+    p.read()
+}
+
+<span class="hl-c">// the caller needs it too
+</span><span class="hl-k">fn</span> <span class="hl-f">show</span>(s: std.ffi.<span class="hl-t">CStr</span>) -&gt; <span class="hl-t">u8</span>
+<span class="hl-k">needs</span> { std.<span class="hl-t">Unsafe</span> }
+{ first(s) }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">first byte</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.<span class="hl-t">Unsafe</span> } {
+        <span class="hl-k">assert</span> show(c<span class="hl-s">"</span><span class="hl-s">A</span><span class="hl-s">"</span>) == <span class="hl-n">65</span>
+    }
+}</pre></div></div>
+<p>This example reads the first byte of a C string from its address. In Rust I wrapped the <code>unsafe</code> in a safe function. Looking at <code>show</code>, you can't tell that it is used inside. Remove <code>needs</code> from <code>show</code> in Blood and it is rejected.</p>
+<pre class="err">service_wiring: this call needs `std.Unsafe`, which the enclosing definition
+does not hold</pre>
+<p>Hiding it by writing <code>provide { std.Unsafe }</code> inside my own function didn't work either. According to the error's explanation, only <code>main</code>, a test, and functions called from C (<code>@export</code> and <code>@c_fn</code>) can open it without <code>needs</code>.</p>
+<div class="scroll"><table style="min-width:640px"><thead><tr><th>Point</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>Where you write it</td><td>Wrap the code in <code>unsafe { … }</code>; use <code>unsafe fn</code> when callers must meet conditions too</td><td>Put <code>needs { std.Unsafe }</code> on the function</td></tr>
+<tr><td>Hiding it inside a safe function</td><td>Possible</td><td>Not in an ordinary function; the standard library can (according to the error's explanation)</td></tr>
+<tr><td>Declaring it first</td><td>Not needed; <code>#![forbid(unsafe_code)]</code> can ban it within that crate</td><td><code>package.blood</code> needs <code>ffi: Ffi {}</code></td></tr>
+<tr><td>Packages you download</td><td>Can use it</td><td>Can't use it (according to the docs)</td></tr>
+</tbody></table></div>
+<p class="gap">Which is better depends on the situation. A safe function in Rust is designed so that its author vouches for its safety. Callers needn't care, but the declaration doesn't tell you whether it is used inside. When the author can't vouch for it, <code>unsafe fn</code> makes callers write <code>unsafe</code> too. In Blood, <code>needs</code> doesn't say whether something is safe; it says the function <b class="in">asks for permission to touch raw memory</b>. The declaration tells you, but every function along the way carries it.</p>
+<p>No <code>std.Unsafe</code> doesn't by itself mean safe. The official document says safety also depends on the compiler, the standard library, any C code you link, and more (<a href="https://github.com/anomalyco/blood/blob/v0.0.30/.github/SECURITY.md#what-blood-does-and-doesnt-protect">SECURITY.md</a>). I checked the examples in this section with Rust 1.99.1 and Blood 0.0.30.</p>
+
 <h2 id="summary">Summary: differences by situation</h2>
-<p>Lines up 1 through 11 above in a single table.</p>
+<p>Lines up 1 through 12 above in a single table.</p>
 <div class="scroll"><table><thead><tr><th>Situation</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
 <tr><td>1. Passing arguments</td><td>Add <code>&amp;</code> when borrowing</td><td>Add <code>move</code> when giving away</td></tr>
 <tr><td>2. Changing a variable</td><td><code>let mut</code> needed</td><td><code>let</code> alone is enough</td></tr>
@@ -349,6 +390,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 <tr><td>9. Preventing forgotten cleanup</td><td>Cleans up automatically (<code>Drop</code>)</td><td>Automatic, plus <code>linear</code> can force it to be explicit</td></tr>
 <tr><td>10. Overflow</td><td>Wraps around in release builds by default</td><td>Traps even in release builds</td></tr>
 <tr><td>11. Methods and traits</td><td><code>impl Square { … }</code> and <code>impl Area for Square</code></td><td><code>fn Square.area(…)</code> and <code>impl Area for Square</code></td></tr>
+<tr><td>12. Touching raw memory</td><td>Wrap it in <code>unsafe { … }</code>; a safe function can contain it</td><td>Write it in <code>needs { std.Unsafe }</code>; callers show it too</td></tr>
 </tbody></table></div>
 
 <aside class="col" id="fewer-symbols"><h3>Aside: where symbols were cut, and why</h3>

@@ -59,7 +59,8 @@ pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--panel);border:1p
 .pair .bd{border-color:#a3213a}.pair .bd b{background:#a3213a;color:#fff}
 @media(prefers-color-scheme:dark){.pair .bd{border-color:#ff93a6}.pair .bd b{background:#ff93a6;color:#2a1018}}
 .col{margin:22px 0;padding:14px 18px 6px;background:var(--take-b);border-left:6px solid var(--take);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col p,.col li{color:var(--ink)}.col .scroll{margin:0 0 14px}
-</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+:root{--run:#96590a;--run-b:#fbefd9}@media(prefers-color-scheme:dark){:root{--run:#f0b860;--run-b:#3d2e14}}
+pre.err{border-left:5px solid #b3261e;margin:0 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style>
 </head>
 <body><main>
@@ -335,8 +336,48 @@ n += <span class="hl-n">1</span></pre></div></div>
 }</pre></div></div>
 <p>どちらも、2つの書き方の見本です。<code>&amp;self</code> がないので、引数には好きな名前を付けます。ないものの一覧は「<a href="blood-missing.html">まだないもの</a>」、書き方の詳しい例は「<a href="blood-traits.html">トレイト</a>」にあります。</p>
 
+<h2 id="unsafe">12. 生のメモリに触る：<code>unsafe</code> に当たるもの</h2>
+<p>Blood に <code>unsafe</code> というキーワードはありません。代わりに <code>std.Unsafe</code> があり、ファイルや通信と同じように <code>needs</code> に書きます。Rust と大きく違うのは、<b class="in">使っていることが、どこまで表に出るか</b>です。</p>
+<figure class="fig" data-fig="unsafe-reach" style="margin:1.2rem 0"><svg viewBox="0 0 340 236" role="img" aria-label="main が show を呼び、show が first を呼ぶ。Rust では first の中だけに unsafe があり、呼ぶ側には出ない。Blood では first と show に needs、main に provide が要る" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="82" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-weight:700">Rust</text><g class="b"><rect x="2" y="26" width="160" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="82.0" y="53.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">main</text></g><path d="M82 76L82 90" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M82 90L78 83L86 83Z" style="fill:var(--sub)"/><g class="b"><rect x="2" y="94" width="160" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="82.0" y="121.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">show</text></g><path d="M82 144L82 158" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M82 158L78 151L86 151Z" style="fill:var(--sub)"/><g class="b"><rect x="2" y="162" width="160" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="82.0" y="181.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">first</text><text x="82.0" y="197.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">unsafe { … }</text></g><text x="256" y="14" style="fill:var(--ink);font-size:12.5px;text-anchor:middle;font-weight:700">Blood</text><g class="b"><rect x="176" y="26" width="160" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="256.0" y="45.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">main</text><text x="256.0" y="61.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">provide { Unsafe }</text></g><path d="M256 76L256 90" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M256 90L252 83L260 83Z" style="fill:var(--sub)"/><g class="b"><rect x="176" y="94" width="160" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="256.0" y="113.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">show</text><text x="256.0" y="129.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">needs { Unsafe }</text></g><path d="M256 144L256 158" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M256 158L252 151L260 151Z" style="fill:var(--sub)"/><g class="b"><rect x="176" y="162" width="160" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="256.0" y="181.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">first</text><text x="256.0" y="197.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">needs { Unsafe }</text></g><text x="82" y="228" style="fill:var(--sub);font-size:11.5px;text-anchor:middle">安全な関数で包んだ場合</text><text x="256" y="228" style="fill:var(--sub);font-size:11.5px;text-anchor:middle">main まで表に出る</text></svg></figure>
+<div class="pair"><div class="rs"><b>Rust</b><pre><span class="hl-k">fn</span> <span class="hl-f">first</span>(s: <span class="hl-k">&amp;</span><span class="hl-t">CStr</span>) -&gt; <span class="hl-t">u8</span> {
+    <span class="hl-k">unsafe</span> {
+        *s.as_ptr().cast::&lt;<span class="hl-t">u8</span>&gt;()
+    }
+}
+
+<span class="hl-c">// 呼ぶ側には、何も書かない
+</span><span class="hl-k">fn</span> <span class="hl-f">show</span>(s: <span class="hl-k">&amp;</span><span class="hl-t">CStr</span>) -&gt; <span class="hl-t">u8</span> { first(s) }</pre></div><div class="bd"><b>Blood</b><pre><span class="hl-k">fn</span> <span class="hl-f">first</span>(s: std.ffi.<span class="hl-t">CStr</span>) -&gt; <span class="hl-t">u8</span>
+<span class="hl-k">needs</span> { std.<span class="hl-t">Unsafe</span> }
+{
+    <span class="hl-k">let</span> p = std.ffi.<span class="hl-t">Ptr</span>.from_raw&lt;<span class="hl-t">u8</span>&gt;(s.as_ptr())
+    p.read()
+}
+
+<span class="hl-c">// 呼ぶ側にも、needs が要る
+</span><span class="hl-k">fn</span> <span class="hl-f">show</span>(s: std.ffi.<span class="hl-t">CStr</span>) -&gt; <span class="hl-t">u8</span>
+<span class="hl-k">needs</span> { std.<span class="hl-t">Unsafe</span> }
+{ first(s) }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">先頭の1バイト</span><span class="hl-s">"</span> {
+    <span class="hl-k">provide</span> { std.<span class="hl-t">Unsafe</span> } {
+        <span class="hl-k">assert</span> show(c<span class="hl-s">"</span><span class="hl-s">A</span><span class="hl-s">"</span>) == <span class="hl-n">65</span>
+    }
+}</pre></div></div>
+<p>C の文字列の先頭の1バイトを、アドレスから読む例です。Rust では、<code>unsafe</code> を安全な関数で包みました。<code>show</code> を見ても、中で使っていることは分かりません。Blood の <code>show</code> から <code>needs</code> を外すと、断られます。</p>
+<pre class="err">service_wiring: this call needs `std.Unsafe`, which the enclosing definition
+does not hold</pre>
+<p>自分の関数の中で <code>provide { std.Unsafe }</code> と書いて隠すことも、できませんでした。エラーの説明によると、<code>needs</code> なしで開けるのは、<code>main</code>、テスト、C から呼ばれる関数（<code>@export</code> と <code>@c_fn</code>）だけです。</p>
+<div class="scroll"><table style="min-width:640px"><thead><tr><th>比べる点</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
+<tr><td>書く場所</td><td><code>unsafe { … }</code> で囲む。呼ぶ側にも条件を守ってもらうなら <code>unsafe fn</code></td><td><code>needs { std.Unsafe }</code> を関数に付ける</td></tr>
+<tr><td>安全な関数の中に隠す</td><td>できる</td><td>ふつうの関数ではできない。標準ライブラリはできる（エラーの説明による）</td></tr>
+<tr><td>使う前の宣言</td><td>要らない。<code>#![forbid(unsafe_code)]</code> で、そのクレートの中だけ禁止できる</td><td><code>package.blood</code> に <code>ffi: Ffi {}</code> が要る</td></tr>
+<tr><td>外から取ってきたパッケージ</td><td>使える</td><td>使えない（資料による）</td></tr>
+</tbody></table></div>
+<p class="gap">どちらがよいかは、場面によります。Rust の安全な関数は、作った人が安全を請け合う、という設計です。呼ぶ側は気にせずに済みますが、中で使っているかは、宣言からは分かりません。請け合えないときは <code>unsafe fn</code> にして、呼ぶ側にも <code>unsafe</code> を書かせます。Blood の <code>needs</code> は、安全かどうかではなく、<b class="in">生のメモリに触る許可を求めていること</b>を示します。宣言で分かる代わりに、途中の関数すべてに付きます。</p>
+<p><code>std.Unsafe</code> が無ければ安全、とまでは言えません。公式の資料は、安全がコンパイラ、標準ライブラリ、つないだ C のコードなどにもかかっていると書いています（<a href="https://github.com/anomalyco/blood/blob/v0.0.30/.github/SECURITY.md#what-blood-does-and-doesnt-protect">SECURITY.md</a>）。この節の例は、Rust 1.99.1 と Blood 0.0.30 で確かめました。</p>
+
 <h2 id="summary">まとめ：場面ごとの違い</h2>
-<p>ここまでの1〜11を、1つの表に並べます。</p>
+<p>ここまでの1〜12を、1つの表に並べます。</p>
 <div class="scroll"><table><thead><tr><th>場面</th><th>Rust</th><th>Blood</th></tr></thead><tbody>
 <tr><td>1. 引数を渡す</td><td>借りるときに <code>&amp;</code> を付ける</td><td>あげるときに <code>move</code> を付ける</td></tr>
 <tr><td>2. 変数を書き換える</td><td><code>let mut</code> が必要</td><td><code>let</code> だけでよい</td></tr>
@@ -349,6 +390,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 <tr><td>9. 片付け忘れを防ぐ</td><td>自動で片付く（<code>Drop</code>）</td><td>自動に加え、<code>linear</code> で明示を強制できる</td></tr>
 <tr><td>10. 桁あふれ</td><td>標準の設定では、リリース版は一周する</td><td>リリース版でも止まる</td></tr>
 <tr><td>11. メソッドとトレイト</td><td><code>impl Square { … }</code> と <code>impl Area for Square</code></td><td><code>fn Square.area(…)</code> と <code>impl Area for Square</code></td></tr>
+<tr><td>12. 生のメモリに触る</td><td><code>unsafe { … }</code> で囲む。安全な関数で包める</td><td><code>needs { std.Unsafe }</code> に書く。呼ぶ側にも出る</td></tr>
 </tbody></table></div>
 
 <aside class="col" id="fewer-symbols"><h3>コラム：記号が減った所と、その理由</h3>
