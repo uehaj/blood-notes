@@ -1,5 +1,5 @@
 The JavaScript, WGSL and HTML here, the Blood standard library, runtime, pkg/abi, pkg/ui (with its dependencies pkg/color, pkg/gpu and pkg/motion) code compiled into surface.wasm,
-and demo/shapes/frame.blood in the source repository come from Blood v0.0.28 (https://github.com/anomalyco/blood).
+and demo/shapes/frame.blood in the source repository come from Blood v0.0.30 (https://github.com/anomalyco/blood).
 They are distributed under the following license. Third-party portions are listed in THIRD-PARTY-NOTICES.md and UNICODE-LICENSE.txt.
 THIRD-PARTY-NOTICES.md is copied unmodified; where it says LICENSE, read this file.
 

@@ -45,7 +45,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 </head>
 <body><main>
 <h1>refinement 型でできること</h1>
-<p class="sub">Blood 0.0.23 と 0.0.28 で動かした結果と、公式資料をもとにしたまとめです。</p>
+<p class="sub">Blood 0.0.23 と 0.0.30 で動かした結果と、公式資料をもとにしたまとめです。</p>
 
 <h2 id="goal">やりたいこと</h2>
 <p>値引き後の値段を計算します。割引率は0〜100%のはずですが、ただの整数で受け取ると、150 も渡せてしまいます。</p>
@@ -63,7 +63,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 
 <h2 id="two-times">検査される時期は2つに分かれる</h2>
 <div class="two">
-<div class="card ok"><h3>実行前に証明される</h3><p>整数の、ひと続きの範囲で、コンパイラが証明できたもの。変換を書かずに渡せます。0.0.28 では、符号付き整数も証明できます。</p><pre><span class="hl-k">if</span> n &lt;= <span class="hl-n">100</span> {
+<div class="card ok"><h3>実行前に証明される</h3><p>整数の、ひと続きの範囲で、コンパイラが証明できたもの。変換を書かずに渡せます。0.0.30 では、符号付き整数も証明できます。</p><pre><span class="hl-k">if</span> n &lt;= <span class="hl-n">100</span> {
     discount(<span class="hl-n">1000</span>, n)
 }</pre></div>
 <div class="card run"><h3>実行時に検査される</h3><p>それ以外の条件と、証明できなかった範囲。検査を通して、型の値を作ります。<code>const</code> の中なら、この検査もコンパイル中に動きます。</p><pre><span class="hl-t">Percent</span>(n)          <span class="hl-c">// 違反なら停止

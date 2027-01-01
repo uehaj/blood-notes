@@ -60,7 +60,7 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}
 </head>
 <body><main>
 <h1>A guide to pkg/ui</h1>
-<p class="sub">Checked with Blood 0.0.23 (pre-alpha), macOS 27.0.1, and an Apple M4 Pro. The build in the wasm section, the interactive figures and the measurements use 0.0.28. Later on we compare it with Flutter, SwiftUI, and Electron.</p>
+<p class="sub">Checked with Blood 0.0.23 (pre-alpha), macOS 27.0.1, and an Apple M4 Pro. The build in the wasm section and the interactive figures use 0.0.30; the measurements use 0.0.28. Later on we compare it with Flutter, SwiftUI, and Electron.</p>
 
 <h2 id="goal">What we want to build</h2>
 <p>We'll build a small app with a window where a count goes up when you press a button. We need three things.</p>
@@ -178,18 +178,18 @@ ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0</code></pr
 </tbody></table></div>
 <p>The JavaScript part lives in the official package <code>ui.web</code>. You write just these three things yourself.</p>
 <h3>1. Configuration</h3>
-<p>Add <code>ui.web</code> to <code>package.blood</code>, and write the name of the function you want to expose.</p>
+<p>Add <code>ui.web</code> to <code>package.blood</code>, and write the name of the function you want to expose. In 0.0.30, <code>ui.web</code> needs <code>allow_ffi: true</code> too (0.0.28 did not ask for it).</p>
 <pre><span class="hl-t">Package</span> {
     name: <span class="hl-s">"</span><span class="hl-s">webc</span><span class="hl-s">"</span>
     version: <span class="hl-s">"</span><span class="hl-s">0.1.0</span><span class="hl-s">"</span>
     deps: [
         <span class="hl-t">Dep</span> { name: <span class="hl-s">"</span><span class="hl-s">ui</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span>, allow_ffi: true, allow_callbacks: [<span class="hl-s">"</span><span class="hl-s">blood_ui_live_relayout_cb</span><span class="hl-s">"</span>] }
-        <span class="hl-t">Dep</span> { name: <span class="hl-s">"</span><span class="hl-s">ui.web</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span> }
+        <span class="hl-t">Dep</span> { name: <span class="hl-s">"</span><span class="hl-s">ui.web</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span>, allow_ffi: true }
     ]
     ffi: <span class="hl-t">Ffi</span> { symbols: [<span class="hl-s">"</span><span class="hl-s">open_surface</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">close_surface</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">step_surface</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">edit_surface</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">read_surface_*</span><span class="hl-s">"</span>] }
 }</pre>
 <h3>2. A function called from JavaScript</h3>
-<p>I copied the official <a href="https://github.com/anomalyco/blood/blob/v0.0.28/tools/ui-preview/frame.blood">frame.blood</a> (MIT license) and only renamed the types to my own. There are 16 functions, but every one is a short bridge. The core of it is this function, which advances one frame.</p>
+<p>I copied the official <a href="https://github.com/anomalyco/blood/blob/v0.0.30/tools/ui-preview/frame.blood">frame.blood</a> (MIT license) and only renamed the <code>namespace</code> and the types to my own. There are 16 functions, but every one is a short bridge. The core of it is this function, which advances one frame.</p>
 <pre>@export(<span class="hl-s">"</span><span class="hl-s">step_surface</span><span class="hl-s">"</span>)
 <span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">step_surface</span>(
     handle: <span class="hl-t">u64</span>, now_ns: <span class="hl-t">u64</span>, kind: <span class="hl-t">u32</span>, mods: <span class="hl-t">u32</span>, a: <span class="hl-t">i32</span>, b: <span class="hl-t">i32</span>, <span class="hl-k">mut</span> header: [<span class="hl-t">u32</span>],
@@ -201,7 +201,7 @@ ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0</code></pr
 }</pre>
 <p><code>@export</code> marks something as callable from outside. <code>Held</code> is a struct I wrote myself that bundles the app's state and surface together.</p>
 <h3>3. HTML</h3>
-<p>Prepare a place to draw into and load <code>host.js</code>. The <code>id</code> names are fixed. I left out the look-and-feel CSS. You need a setting that overlaps the canvas and the buttons, so see the official <a href="https://github.com/anomalyco/blood/blob/v0.0.28/tools/ui-preview/index.html">index.html</a> for that.</p>
+<p>Prepare a place to draw into and load <code>host.js</code>. The <code>id</code> names are fixed. I left out the look-and-feel CSS. You need a setting that overlaps the canvas and the buttons, so see the official <a href="https://github.com/anomalyco/blood/blob/v0.0.30/tools/ui-preview/index.html">index.html</a> for that.</p>
 <pre><code>&lt;div id=<span class="hl-s">"</span><span class="hl-s">surface</span><span class="hl-s">"</span> data-height=<span class="hl-s">"</span><span class="hl-s">180</span><span class="hl-s">"</span>&gt;
   &lt;canvas id=<span class="hl-s">"</span><span class="hl-s">back</span><span class="hl-s">"</span> aria-hidden=<span class="hl-s">"</span><span class="hl-s">true</span><span class="hl-s">"</span>&gt;&lt;/canvas&gt;
   &lt;canvas id=<span class="hl-s">"</span><span class="hl-s">labels</span><span class="hl-s">"</span> aria-hidden=<span class="hl-s">"</span><span class="hl-s">true</span><span class="hl-s">"</span>&gt;&lt;/canvas&gt;
@@ -225,7 +225,7 @@ ok: built webc -&gt; surface.wasm</code></pre>
 <li><b>In the figures I tried, the button was the only thing that reached screen readers in an accessible form.</b> Text is drawn to the canvas, and only the buttons became HTML (I checked this by inspecting the HTML; I did not try it with a screen reader). A slider also comes out as a button. The official sample says a text field becomes an HTML input.</li>
 <li><b>It also ran in a browser without WebGPU.</b> Turning off WebGPU in Chrome made it fall back to Canvas 2D automatically. A note in the source says some of the look becomes an approximation. I did not try it in Safari or Firefox.</li>
 <li><b>Other examples:</b> the interactive figure in "<a href="blood-shapes.html">struct, enum, and match</a>", the interactive counter above, and the lock app were all built this way. For the counter and the lock app, I gave text and buttons extra width so the Japanese would not get clipped.</li>
-<li><b>A release build worked with 0.0.28.</b> The tool that links wasm (<code>wasm-ld</code>) was the LLVM 20 version. With 0.0.23, that version could only make a dev build with <code>--dev</code>. Built with 0.0.28, the counter's wasm is about 3.1 MB as a dev build and about 0.85 MB as a release build. The interactive figures above are release builds.</li>
+<li><b>A release build worked with 0.0.28 and 0.0.30.</b> The tool that links wasm (<code>wasm-ld</code>) was the LLVM 20 version. With 0.0.23, that version could only make a dev build with <code>--dev</code>. Built with 0.0.30, the counter's wasm is about 3.6 MB as a dev build and about 0.96 MB as a release build (about 3.1 MB and 0.85 MB with 0.0.28). The interactive figures above are release builds.</li>
 </ul>
 
 <aside class="col" id="similar-to"><h3>Aside: what it resembles</h3>
@@ -475,7 +475,7 @@ document.querySelector(<span class="hl-s">"#reset"</span>).onclick = () =&gt; { 
 </ul>
 <p class="sub">The measurements are the author's own; "When to reach for it" is the author's opinion.</p>
 <details><summary>License for the Blood code</summary>
-<p style="margin-top:10px">The Blood code for the counter and its test adapts the example in Blood v0.0.23's <code>pkg/ui</code> README; the wasm functions and HTML adapt v0.0.28's <code>tools/ui-preview</code> <code>frame.blood</code> and <code>index.html</code>, respectively.</p>
+<p style="margin-top:10px">The Blood code for the counter and its test adapts the example in Blood v0.0.23's <code>pkg/ui</code> README; the wasm functions and HTML adapt v0.0.30's <code>tools/ui-preview</code> <code>frame.blood</code> and <code>index.html</code>, respectively.</p>
 <pre><code>MIT License
 
 Copyright (c) 2026 Anomaly

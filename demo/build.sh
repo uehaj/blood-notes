@@ -1,6 +1,6 @@
 #!/bin/sh
 # demo/ の図を wasm にして docs/demo/ に置く。使い方: sh demo/build.sh
-# 要るもの: Blood 0.0.28、wasm-ld（BLOOD_WASM_LD で場所を指定）
+# 要るもの: Blood 0.0.30、wasm-ld（BLOOD_WASM_LD で場所を指定）
 set -eu
 cd "$(dirname "$0")"
 sed 's/^namespace shapes$/namespace lock_ui/' shapes/frame.blood > lock/frame.blood   # 橋渡しの関数は共通

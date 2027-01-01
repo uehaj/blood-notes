@@ -106,6 +106,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 
 <h2 id="types-fields">型とフィールドに付ける印</h2>
 <div class="scroll"><table><thead><tr><th>印</th><th>意味</th><th>確認</th></tr></thead><tbody>
+<tr><td><code>@sealed</code></td><td><code>struct</code>、<code>trait</code>、<code>service</code> に付ける。別の <code>namespace</code> やパッケージから、作ることや実装することを断る（0.0.29 から。「<a href="blood-changes.html">0.0.30 までに変わったこと</a>」）</td><td><span class="tag ok">動かした</span></td></tr>
 <tr><td><code>@align(128)</code></td><td>メモリ上の置き場所をそろえる</td><td><span class="tag run">検査だけ</span></td></tr>
 <tr><td><code>@repr(C)</code>、<code>@repr(transparent)</code></td><td>メモリ上の並びを、C や中身の型に合わせる</td><td><span class="tag run">検査だけ</span></td></tr>
 <tr><td><code>@std.Json(omit_empty)</code></td><td>JSON に書くとき、空のフィールドを省く</td><td><span class="tag ok">動かした</span></td></tr>

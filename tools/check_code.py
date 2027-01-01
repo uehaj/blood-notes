@@ -2,7 +2,7 @@
 """記事に載せたコードを、まとめて動かす。使い方: python3 tools/check_code.py [blood の場所] [--update]
 test のあるコードは blood test に、main だけのコードは blood check に1つずつかけ、前回の結果（check_code.json）と違うものだけを出す。違いがあれば終了コード1。
 記事を直したときと、Blood の版を上げたときに使う。結果が正しければ --update で書き直す。
-例: BLOOD_TOOLCHAIN=local python3 tools/check_code.py ~/.blood/toolchains/v0.0.28/blood"""
+例: BLOOD_TOOLCHAIN=local python3 tools/check_code.py ~/.blood/toolchains/v0.0.30/blood"""
 import hashlib, html, json, pathlib, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 

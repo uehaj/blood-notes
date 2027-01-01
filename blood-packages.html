@@ -48,7 +48,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>外部パッケージを使う</h1>
-<p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
+<p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.30 でも確かめました。</p>
 
 <h2 id="goal">やりたいこと</h2>
 <p>CSV を読みます。<code>"りんご,青森",120</code> のように値の中にもカンマがあるので、自分で <code>split</code> すると壊れます。すでにあるパッケージを使います。</p>
@@ -75,7 +75,7 @@ pkg: added csv
     <span class="hl-k">assert</span> total(<span class="hl-s">"</span><span class="hl-s">\"</span><span class="hl-s">りんご,青森</span><span class="hl-s">\"</span><span class="hl-s">,120</span><span class="hl-s">\n</span><span class="hl-s">みかん,80</span><span class="hl-s">\n</span><span class="hl-s">"</span>)? == <span class="hl-n">200</span>
 }</pre>
 <p>足すときに、中身を GitHub からダウンロードします。csv は 424KB でした。取ってきたものは <code>~/.cache/blood/v1/pkgs</code> に残り、別のプロジェクトでも使われます。2つ目のプロジェクトでは、通信を禁じる <code>--offline</code> を付けても足せました。まだ取ってきていない <code>toml</code> は、<code>--offline</code> では失敗しました。</p>
-<p>何が入っているかは <code>blood map --sig 'csv.*'</code>、1つの説明は <code>blood show --docs csv.Cursor.next_record</code> で見られます。0.0.28 では、<code>blood pkg search csv</code> で公式パッケージを探せます。どんな公式パッケージがあるかは「<a href="blood-library.html">ライブラリ</a>」にあります。</p>
+<p>何が入っているかは <code>blood map --sig 'csv.*'</code>、1つの説明は <code>blood show --docs csv.Cursor.next_record</code> で見られます。<code>blood pkg search csv</code> で公式パッケージを探せます。どんな公式パッケージがあるかは「<a href="blood-library.html">ライブラリ</a>」にあります。</p>
 <h2 id="sources">どこから取ってくるか</h2>
 <p>npm や crates.io のような、中央の置き場はありません。Git のリポジトリを直接指定します。</p>
 <div class="scroll"><table><thead><tr><th>取ってくる所</th><th>足し方</th><th><code>package.blood</code> の書き方</th></tr></thead><tbody>
@@ -93,7 +93,7 @@ pkg: added csv
 <div class="scroll"><table><thead><tr><th></th><th>決まり方</th></tr></thead><tbody>
 <tr><td>公式パッケージ</td><td>使っているコンパイラと同じ版。自分では選べない</td></tr>
 <tr><td>Git のもの</td><td>タグ、ブランチ、コミットのどれか1つを指定する</td></tr>
-<tr><td>Blood そのもの</td><td><code>toolchain: "0.0.28"</code> と書くと固定できる。ワークスペースがあれば <code>workspace.blood</code>、なければ <code>package.blood</code> に書く（資料による）。0.0.28 のコンパイラは、0.0.26 より古い版の指定を断った</td></tr>
+<tr><td>Blood そのもの</td><td><code>toolchain: "0.0.30"</code> と書くと固定できる。ワークスペースがあれば <code>workspace.blood</code>、なければ <code>package.blood</code> に書く（資料による）。0.0.30 のコンパイラは、0.0.30 より古い版の指定を断った</td></tr>
 </tbody></table></div>
 <p><code>blood pkg add csv@v0.0.22</code> のように公式の版を指定すると、「コンパイラの版に固定されている」と断られました。コンパイラを新しくしたら、<code>blood pkg update</code> で公式パッケージもそろえます。</p>
 <p>npm や Cargo の <code>^0.1</code> のような、範囲の指定はありません。公式パッケージに <code>csv@^0.1</code> と書くと、版を選んだときと同じように断られました。</p>

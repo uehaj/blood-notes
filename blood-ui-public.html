@@ -60,7 +60,7 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}
 </head>
 <body><main>
 <h1>pkg/ui の解説</h1>
-<p class="sub">Blood 0.0.23（pre-alpha）、macOS 27.0.1、Apple M4 Pro で確認しました。wasm の節のビルド、触れる図、実測は、0.0.28 です。後半で Flutter、SwiftUI、Electron と比べます。</p>
+<p class="sub">Blood 0.0.23（pre-alpha）、macOS 27.0.1、Apple M4 Pro で確認しました。wasm の節のビルドと触れる図は 0.0.30、実測は 0.0.28 です。後半で Flutter、SwiftUI、Electron と比べます。</p>
 
 <h2 id="goal">やりたいこと</h2>
 <p>ボタンを押すと数が増える、小さな窓アプリを作ります。要るものは3つです。</p>
@@ -178,18 +178,18 @@ ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0</code></pr
 </tbody></table></div>
 <p>JavaScript の部分は、公式パッケージ <code>ui.web</code> に入っています。自分で書くのは、次の3つです。</p>
 <h3>1. 設定</h3>
-<p><code>package.blood</code> に <code>ui.web</code> を足し、外に見せる関数の名前を書きます。</p>
+<p><code>package.blood</code> に <code>ui.web</code> を足し、外に見せる関数の名前を書きます。0.0.30 では、<code>ui.web</code> にも <code>allow_ffi: true</code> が要ります（0.0.28 では要りませんでした）。</p>
 <pre><span class="hl-t">Package</span> {
     name: <span class="hl-s">"</span><span class="hl-s">webc</span><span class="hl-s">"</span>
     version: <span class="hl-s">"</span><span class="hl-s">0.1.0</span><span class="hl-s">"</span>
     deps: [
         <span class="hl-t">Dep</span> { name: <span class="hl-s">"</span><span class="hl-s">ui</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span>, allow_ffi: true, allow_callbacks: [<span class="hl-s">"</span><span class="hl-s">blood_ui_live_relayout_cb</span><span class="hl-s">"</span>] }
-        <span class="hl-t">Dep</span> { name: <span class="hl-s">"</span><span class="hl-s">ui.web</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span> }
+        <span class="hl-t">Dep</span> { name: <span class="hl-s">"</span><span class="hl-s">ui.web</span><span class="hl-s">"</span>, source: .<span class="hl-t">Blood</span>, allow_ffi: true }
     ]
     ffi: <span class="hl-t">Ffi</span> { symbols: [<span class="hl-s">"</span><span class="hl-s">open_surface</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">close_surface</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">step_surface</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">edit_surface</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">read_surface_*</span><span class="hl-s">"</span>] }
 }</pre>
 <h3>2. JavaScript から呼ばれる関数</h3>
-<p>公式の <a href="https://github.com/anomalyco/blood/blob/v0.0.28/tools/ui-preview/frame.blood">frame.blood</a>（MIT ライセンス）を写し、型の名前だけ自分のものに直しました。関数は16個ありますが、どれも短い橋渡しです。中心は、1こま進めるこの関数です。</p>
+<p>公式の <a href="https://github.com/anomalyco/blood/blob/v0.0.30/tools/ui-preview/frame.blood">frame.blood</a>（MIT ライセンス）を写し、<code>namespace</code> と型の名前を自分のものに直しました。関数は16個ありますが、どれも短い橋渡しです。中心は、1こま進めるこの関数です。</p>
 <pre>@export(<span class="hl-s">"</span><span class="hl-s">step_surface</span><span class="hl-s">"</span>)
 <span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">step_surface</span>(
     handle: <span class="hl-t">u64</span>, now_ns: <span class="hl-t">u64</span>, kind: <span class="hl-t">u32</span>, mods: <span class="hl-t">u32</span>, a: <span class="hl-t">i32</span>, b: <span class="hl-t">i32</span>, <span class="hl-k">mut</span> header: [<span class="hl-t">u32</span>],
@@ -201,7 +201,7 @@ ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0</code></pr
 }</pre>
 <p><code>@export</code> は、外から呼べるようにする印です。<code>Held</code> は、アプリの状態と画面をまとめた自作の struct です。</p>
 <h3>3. HTML</h3>
-<p>描く場所を用意し、<code>host.js</code> を読み込みます。<code>id</code> の名前は決まっています。見た目の CSS は省きました。canvas とボタンを重ねる指定が要るので、公式の <a href="https://github.com/anomalyco/blood/blob/v0.0.28/tools/ui-preview/index.html">index.html</a> を参考にしてください。</p>
+<p>描く場所を用意し、<code>host.js</code> を読み込みます。<code>id</code> の名前は決まっています。見た目の CSS は省きました。canvas とボタンを重ねる指定が要るので、公式の <a href="https://github.com/anomalyco/blood/blob/v0.0.30/tools/ui-preview/index.html">index.html</a> を参考にしてください。</p>
 <pre><code>&lt;div id=<span class="hl-s">"</span><span class="hl-s">surface</span><span class="hl-s">"</span> data-height=<span class="hl-s">"</span><span class="hl-s">180</span><span class="hl-s">"</span>&gt;
   &lt;canvas id=<span class="hl-s">"</span><span class="hl-s">back</span><span class="hl-s">"</span> aria-hidden=<span class="hl-s">"</span><span class="hl-s">true</span><span class="hl-s">"</span>&gt;&lt;/canvas&gt;
   &lt;canvas id=<span class="hl-s">"</span><span class="hl-s">labels</span><span class="hl-s">"</span> aria-hidden=<span class="hl-s">"</span><span class="hl-s">true</span><span class="hl-s">"</span>&gt;&lt;/canvas&gt;
@@ -225,7 +225,7 @@ ok: built webc -&gt; surface.wasm</code></pre>
 <li><b>試した図では、画面読み上げに伝わる形になっていたのはボタンだけでした。</b>文字は canvas に描かれ、HTML になったのはボタンだけです（HTML の中身を見て確かめました。読み上げソフトでは試していません）。スライダーも button として出ます。入力欄は HTML の input になると、公式の見本にあります。</li>
 <li><b>WebGPU がないブラウザでも動きました。</b>Chrome で WebGPU を使えなくすると、自動で Canvas 2D に切り替わりました。見た目の一部は近似になると、ソースの注記にあります。Safari と Firefox では試していません。</li>
 <li><b>ほかの例：</b>「<a href="blood-shapes.html">struct・enum・match</a>」の触れる図と、上の触れるカウンター、鍵のアプリも、この方法で作りました。カウンターと鍵のアプリでは、文字とボタンの幅を広めに決めて、日本語が切れないようにしました。</li>
-<li><b>配布用のビルドは、0.0.28 でできました。</b>wasm をまとめる道具（<code>wasm-ld</code>）は、LLVM 20 の版です。0.0.23 では、この版だと <code>--dev</code> を付けた開発用しか作れませんでした。0.0.28 で作ったカウンターの wasm は、開発用が約3.1MB、配布用が約0.85MBです。上の触れる図は、配布用で作っています。</li>
+<li><b>配布用のビルドは、0.0.28 と 0.0.30 でできました。</b>wasm をまとめる道具（<code>wasm-ld</code>）は、LLVM 20 の版です。0.0.23 では、この版だと <code>--dev</code> を付けた開発用しか作れませんでした。0.0.30 で作ったカウンターの wasm は、開発用が約3.6MB、配布用が約0.96MBです（0.0.28 では約3.1MB と約0.85MB）。上の触れる図は、配布用で作っています。</li>
 </ul>
 
 <aside class="col" id="similar-to"><h3>コラム：何に似ているか</h3>
@@ -475,7 +475,7 @@ document.querySelector(<span class="hl-s">"#reset"</span>).onclick = () =&gt; { 
 </ul>
 <p class="sub">実測値は筆者の測定、「どんなときに試すか」は筆者の意見です。</p>
 <details><summary>Blood のコードのライセンス</summary>
-<p style="margin-top:10px">カウンターとテストの Blood のコードは、Blood v0.0.23 の <code>pkg/ui</code> の README にある例を、wasm の関数と HTML は v0.0.28 の <code>tools/ui-preview</code> の <code>frame.blood</code> と <code>index.html</code> を、それぞれ改変したものです。</p>
+<p style="margin-top:10px">カウンターとテストの Blood のコードは、Blood v0.0.23 の <code>pkg/ui</code> の README にある例を、wasm の関数と HTML は v0.0.30 の <code>tools/ui-preview</code> の <code>frame.blood</code> と <code>index.html</code> を、それぞれ改変したものです。</p>
 <pre><code>MIT License
 
 Copyright (c) 2026 Anomaly

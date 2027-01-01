@@ -1,6 +1,6 @@
 {
   "title": "Blood Notes",
-  "subtitle": "Notes from trying out Blood 0.0.23 and 0.0.28.",
+  "subtitle": "Notes from trying out Blood 0.0.23 and 0.0.30.",
   "lang": "en",
   "initial": "home",
   "pages": [
@@ -82,7 +82,7 @@
       "label": "Borrowing and moving",
       "desc": "Owners and lifetimes, and how to fix live_view",
       "file": "../en/blood-borrow.html",
-      "about": "In Blood, every value gets one owner, and lending it to a function (borrowing) is kept distinct from giving it away (move). This rule is called ownership. It's a mechanism that cleans up values automatically once you're done with them, and catches the mistake of using a value after it's been cleaned up, before the program ever runs. That said, the check in 0.0.28 still has gaps."
+      "about": "In Blood, every value gets one owner, and lending it to a function (borrowing) is kept distinct from giving it away (move). This rule is called ownership. It's a mechanism that cleans up values automatically once you're done with them, and catches the mistake of using a value after it's been cleaned up, before the program ever runs. That said, the check in 0.0.30 still has gaps."
     },
     {
       "id": "cleanup",
@@ -202,7 +202,7 @@
       "label": "What Blood doesn't have",
       "desc": "import, dyn, as, and other things, and what to write instead",
       "file": "../en/blood-missing.html",
-      "about": "A list of familiar idioms from other languages that Blood 0.0.28 doesn't have, or that don't work quite the same way. Alternatives are listed alongside them so you don't have to keep hunting."
+      "about": "A list of familiar idioms from other languages that Blood 0.0.30 doesn't have, or that don't work quite the same way. Alternatives are listed alongside them so you don't have to keep hunting."
     },
     {
       "id": "attributes",
@@ -255,10 +255,10 @@
     {
       "id": "changes", "new": true,
       "group": "Quick reference",
-      "label": "What changed by 0.0.28",
+      "label": "What changed by 0.0.30",
       "desc": "What you can do now, and what you have to rewrite",
       "file": "../en/blood-changes.html",
-      "about": "New versions of Blood come out at short intervals. I ran examples picked from these notes on both 0.0.23 and 0.0.28, and collected what you can do now and what you have to rewrite. The steps for upgrading are here too."
+      "about": "New versions of Blood come out at short intervals. I ran examples picked from these notes on both 0.0.23 and 0.0.30, and collected what you can do now and what you have to rewrite. The steps for upgrading are here too."
     }
   ],
   "quick": [

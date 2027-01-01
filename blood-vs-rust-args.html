@@ -65,7 +65,7 @@ pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--panel);border:1p
 <body><main>
 <h1>Rust とのちがい</h1>
 <h2 id="relationship">Rust と Blood の関係</h2>
-<p>Rust と Blood は、目指すものが似ています。どちらも、使い終わったメモリをまとめて片付ける仕組み（GC）を使わず、所有権と借用をコンパイラが調べます。ただし、同じ強さではありません。Blood 0.0.28 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.28/.github/SECURITY.md">開発元が書いています</a>。</p>
+<p>Rust と Blood は、目指すものが似ています。どちらも、使い終わったメモリをまとめて片付ける仕組み（GC）を使わず、所有権と借用をコンパイラが調べます。ただし、同じ強さではありません。Blood 0.0.30 の所有権の検査には漏れがあり、安全でないプログラムを通すことがあると、<a href="https://github.com/anomalyco/blood/blob/v0.0.30/.github/SECURITY.md">開発元が書いています</a>。</p>
 <p>この章では、<b class="in">同じことを書いたときの違い</b>を、1つずつ見ます。最後に一覧の表があります。Rust を知らなくても、右の Blood の列だけで読めます。</p>
 <h2 id="passing">1. 引数を渡す</h2>
 <p>変数に入れた文字列を、関数に渡すことを題材にしてみます。渡し方は3通りあります。関数がその文字列に何をしてよいかと、呼んだ後も自分の変数を使えるかが違います。</p>
@@ -173,7 +173,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 </span><span class="hl-k">assert</span> p + q == <span class="hl-n">2</span>      <span class="hl-c">// 通る
 </span><span class="hl-k">let</span> r = <span class="hl-k">move</span> p         <span class="hl-c">// p を手放す
 </span><span class="hl-k">assert</span> p == <span class="hl-n">1</span>          <span class="hl-c">// エラー</span></pre></div></div>
-<p>エラーの名前は <code>use_after_move</code> で、0.0.23 と 0.0.28 で同じ結果でした。仕様として決まっているかは、確かめていません。関数に <code>move</code> で渡したときは、<code>Copy</code> の型なら元の値が残りました。Rust では <code>let r = move p</code> とは書けず、<code>Copy</code> の型かどうかで、複製か移動かが決まります。</p>
+<p>エラーの名前は <code>use_after_move</code> で、0.0.23 と 0.0.30 で同じ結果でした。仕様として決まっているかは、確かめていません。関数に <code>move</code> で渡したときは、<code>Copy</code> の型なら元の値が残りました。Rust では <code>let r = move p</code> とは書けず、<code>Copy</code> の型かどうかで、複製か移動かが決まります。</p>
 
 <h2 id="string-type">4. 文字列の型：String がない理由</h2>
 <p>Rust では、持ち主の <code>String</code> と、借りて見る <code>&amp;str</code> を書き分けます。Blood では、どちらも <code>str</code> と書きます。持ち主かどうかは、型の名前ではなく、<code>move</code> や <code>view</code> と、変数の使い方で決まります。</p>
@@ -379,7 +379,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 
 <h2 id="which">どちらを選ぶか</h2>
 <p>実際の仕事に使うなら、今は Rust です。安定版があり、ライブラリも資料もそろっています。Blood は正式版より前の段階で、書き方が変わることがあります。Blood は、書く印が少なく、触るものや失敗が型に出る設計を試したい人に向いています。</p>
-<p>Rust 1.99.1 と Blood 0.0.23 で、掲載したコードを確かめました。Blood の主な例は 0.0.28 でも確かめました。並行処理は「<a href="blood-concurrency.html">並行処理とチャンネル</a>」で少し比べています。マクロ、トレイトの細かな違い、速度は比べていません。</p>
+<p>Rust 1.99.1 と Blood 0.0.23 で、掲載したコードを確かめました。Blood の主な例は 0.0.30 でも確かめました。並行処理は「<a href="blood-concurrency.html">並行処理とチャンネル</a>」で少し比べています。マクロ、トレイトの細かな違い、速度は比べていません。</p>
 </main>
 <script>
 document.getElementById('cells').innerHTML=Array.from('hello world').map(function(c,i){return '<rect'+(i<5?' class="in"':'')+' x="'+(34+i*30)+'" y="44" width="30" height="36"/><text class="ch" text-anchor="middle" x="'+(49+i*30)+'" y="67">'+c+'</text>'}).join('');

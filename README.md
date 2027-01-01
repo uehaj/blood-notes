@@ -2,7 +2,7 @@
 
 English version: https://uehaj.github.io/blood-notes/en/
 
-プログラミング言語 Blood 0.0.23 と 0.0.28 を試しながら書いた学習ノートです。日本語が原本で、英語版は AI による翻訳です。
+プログラミング言語 Blood 0.0.23 と 0.0.30 を試しながら書いた学習ノートです。日本語が原本で、英語版は AI による翻訳です。
 個人の試用メモなので、網羅性と正確さの保証はありません。
 
 ## ビルド
@@ -25,7 +25,7 @@ python3 -m venv .venv
 
 ## 触れる図（wasm）
 
-「struct・enum・match」の図は `demo/shapes/`、「pkg/ui の解説」のカウンターは `demo/counter/`、「pkg/ui の解説」と「モデル検査」の鍵の図は `demo/lock/` の Blood のコードを wasm にしたものです。直したら `sh demo/build.sh` で `docs/demo/` を作り直します。wasm をビルドし（デバッグ用の関数名が残っていれば取り除き）、`demo/shapes/web/` のファイル（Blood v0.0.28 の JavaScript と WGSL、`index.html`、ライセンス表示）を写します。カウンターと鍵の図は、JavaScript を図形の図と共有しています。英語版の図（`docs/demo/en/` と `docs/demo/shapes/en.html`）は、画面の文字を `demo/en.sed` で置き換えて、同じコマンドで作ります。Blood 0.0.28 と `wasm-ld`（`BLOOD_WASM_LD` で場所を指定。LLVM 20 のもので確かめました）が要ります。
+「struct・enum・match」の図は `demo/shapes/`、「pkg/ui の解説」のカウンターは `demo/counter/`、「pkg/ui の解説」と「モデル検査」の鍵の図は `demo/lock/` の Blood のコードを wasm にしたものです。直したら `sh demo/build.sh` で `docs/demo/` を作り直します。wasm をビルドし（デバッグ用の関数名が残っていれば取り除き）、`demo/shapes/web/` のファイル（Blood v0.0.30 の JavaScript と WGSL、`index.html`、ライセンス表示）を写します。カウンターと鍵の図は、JavaScript を図形の図と共有しています。英語版の図（`docs/demo/en/` と `docs/demo/shapes/en.html`）は、画面の文字を `demo/en.sed` で置き換えて、同じコマンドで作ります。Blood 0.0.30 と `wasm-ld`（`BLOOD_WASM_LD` で場所を指定。LLVM 20 のもので確かめました）が要ります。
 記事は公開先の図を読み込むので、手元の変更は公開するまで記事に出ません。
 
 ## ライセンス
@@ -40,7 +40,7 @@ python3 -m venv .venv
 4. 節（`h2`）とコラム（`<aside class="col">`）には、中身を表す英語の `id` を付ける。Markdown では `## 見出し {#id}` と書く。`#章/id` がそのままリンクになるので、共有した後は変えない。`id` が無いときや、日英で違うときは、ビルドが止まる。
 5. 各章の冒頭の概要文は、`tools/bundle.json` の `about` に HTML として書く。まとめた版にだけ入り、章ごとの HTML には出ない。
 6. 英語版も直す。`en/` の同じ名前のファイルと、`tools/bundle.en.json` の `label`・`desc`・`about` が対応する。目次と外枠の文言は `tools/en.py`、図の文言は `demo/en.sed` にある。
-7. コードを直したときと、Blood の版を上げたときは、`python3 tools/check_code.py` で掲載コードを確かめる（約1分）。`test` のあるコードは動かし、`main` だけのコードは型などの検査だけをして、前回の結果（`tools/check_code.json`。いまは 0.0.28 のもの）と違うものだけを出す。どちらも無い断片は対象外。版を指定するときは `BLOOD_TOOLCHAIN=local python3 tools/check_code.py ~/.blood/toolchains/v0.0.28/blood` とする。違いが正しければ `--update` で書き直す。
+7. コードを直したときと、Blood の版を上げたときは、`python3 tools/check_code.py` で掲載コードを確かめる（約1分）。`test` のあるコードは動かし、`main` だけのコードは型などの検査だけをして、前回の結果（`tools/check_code.json`。いまは 0.0.30 のもの）と違うものだけを出す。どちらも無い断片は対象外。版を指定するときは `BLOOD_TOOLCHAIN=local python3 tools/check_code.py ~/.blood/toolchains/v0.0.30/blood` とする。違いが正しければ `--update` で書き直す。
    - `check_code.json` にあるのは、わざとエラーにした例と、そのエラーの名前。`pkg/ui` と `pkg/tui` の例は、記事に載せた `package.blood` をそのまま使って確かめる。記事で省いた定義は、`check_code.py` の `EXTRA` に補ってある。
 8. ビルドする。
 

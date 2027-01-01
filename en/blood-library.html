@@ -47,7 +47,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </style></head>
 <body><main>
 <h1>The library: quick reference</h1>
-<p class="sub">Based on Blood 0.0.28's bundled docs.</p>
+<p class="sub">Based on Blood 0.0.30's bundled docs.</p>
 
 <p>How to add one, and the permission mechanism, are in "<a href="blood-packages.html">External packages</a>."</p>
 <h2 id="goal">What we want</h2>
@@ -89,7 +89,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>File management</td><td><code>walk</code> (walk directories), <code>watch</code> (watch for changes), <code>git</code>*</td></tr>
 </tbody></table></div>
 <p>* marks ones the docs call early (not tested much yet). This list is a selection; see the full one with <code>blood guide packages</code>.</p>
-<p><b>The docs say not to use the crypto and TLS packages in production.</b> This covers <code>std.crypto</code>, <code>tls</code>, <code>jwt</code>, and similar packages. <code>http.tls</code> is built on top of <code>tls</code> too.</p>
+<p><b>The release notes say not to use the crypto and TLS packages in production.</b> This covers <code>std.crypto</code>, <code>tls</code>, <code>jwt</code>, and similar packages. The 0.0.30 <a href="https://github.com/anomalyco/blood/blob/v0.0.30/README.md#cryptography-and-tls">README</a>, on the other hand, recommends <code>crypto.awslc</code> and <code>tls.awslc</code> for real apps. They wrap AWS-LC, which is audited, but the README says the wrapper itself has not been audited separately.</p>
 
 <h2 id="add">How to add one</h2>
 <pre>$ blood pkg add csv                         # an official package

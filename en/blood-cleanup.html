@@ -49,7 +49,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
 <body><main>
 <h1>Cleaning up: defer and linear types</h1>
-<p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
+<p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.30.</p>
 
 <h2 id="goal">What we want to do</h2>
 <p>We'll open a connection, use it, and close it. The goal is to close it even if something fails partway through, and to be told if we forget. Memory is cleaned up automatically, but connections and files need an explicit "close" step.</p>
@@ -96,7 +96,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td><code>linear struct</code></td><td><b>Linear type</b></td><td style="white-space:nowrap">Exactly 1 time</td><td><span class="tag ng">Error</span></td><td><span class="tag ng">Error</span></td></tr>
 </tbody></table></div>
 <p>"Consuming" means one of: passing it to another variable or function with <code>move</code>, returning it to the caller, or destructuring it like <code>let Conn { id } = move c</code>. Borrowing to read doesn't count toward that number. The count is kept separately for each variable or parameter. For a <code>Copy</code> type, the original stays after you pass it to a function. But if you write <code>let q = move p</code>, you can no longer use <code>p</code>, even for a <code>Copy</code> type. <b>The difference between an affine type and a linear type is whether zero times is allowed.</b> For an affine type, "up to 1 time" means it's fine to finish without ever consuming the value. For a linear type, "exactly 1 time" means you have to consume it. The error names are <code>linear_not_consumed</code> for forgetting to consume it, and <code>use_after_move</code> for using a value you already consumed.</p>
-<p><b>Moving the value to another variable only moves the duty to consume it.</b> Passing it to a function with <code>move</code> works the same way: the duty moves to the parameter that receives it. For <code>Conn</code> in the next section, the duty ends where you destructure it (only code on the side that defines the type can do that). This is what happened when I tried it on 0.0.28.</p>
+<p><b>Moving the value to another variable only moves the duty to consume it.</b> Passing it to a function with <code>move</code> works the same way: the duty moves to the parameter that receives it. For <code>Conn</code> in the next section, the duty ends where you destructure it (only code on the side that defines the type can do that). This is what happened when I tried it on 0.0.30.</p>
 <div class="scroll"><table style="min-width:0"><thead><tr><th>What you write</th><th>Result, and where the duty goes</th></tr></thead><tbody>
 <tr><td>Only <code>let b = move c</code>, then the end</td><td><span class="tag ng">Error</span> Still on <code>b</code></td></tr>
 <tr><td>Passing it to a function that takes it and does nothing</td><td><span class="tag ng">Error</span> Still on the function's parameter</td></tr>

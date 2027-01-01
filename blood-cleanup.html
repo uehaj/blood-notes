@@ -49,7 +49,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
 <body><main>
 <h1>後片付け：defer と線形型</h1>
-<p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.28 でも確かめました。</p>
+<p class="sub">Blood 0.0.23 で試し、主なコード例は 0.0.30 でも確かめました。</p>
 
 <h2 id="goal">やりたいこと</h2>
 <p>接続を開き、使い、閉じます。途中で失敗しても閉じ、閉じ忘れたら教えてもらうのが目標です。メモリは自動で片付きますが、接続やファイルには「閉じる」という作業が要ります。</p>
@@ -96,7 +96,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td><code>linear struct</code></td><td><b>線形型</b></td><td style="white-space:nowrap">ちょうど1回</td><td><span class="tag ng">エラー</span></td><td><span class="tag ng">エラー</span></td></tr>
 </tbody></table></div>
 <p>「手放す」は、<code>move</code> で別の変数や関数に渡す、呼び出し元に返す、<code>let Conn { id } = move c</code> のように分解する、のどれかです。借りて読むのは、回数に数えません。回数は、変数や引数ごとに数えます。<code>Copy</code> の型は、関数に渡しても元の値が残ります。ただし <code>let q = move p</code> と書くと、<code>Copy</code> でも <code>p</code> は使えなくなります。<b>アフィン型（affine type）と線形型の違いは、0回を許すかどうかです。</b>アフィン型の「1回まで」は、一度も手放さずに終わってもよい、という意味です。線形型の「ちょうど1回」は、必ず手放さなければならない、という意味です。エラーの名前は、手放し忘れが <code>linear_not_consumed</code>、手放した値をまた使ったときが <code>use_after_move</code> です。</p>
-<p><b>別の変数に <code>move</code> しても、手放す義務がその変数へ移るだけです。</b>関数に <code>move</code> で渡しても同じで、義務は受け取った側の引数へ移ります。次の節の <code>Conn</code> なら、分解したところで義務が終わります（分解できるのは、型を作った側のコードだけです）。0.0.28 で試すと、次のようになりました。</p>
+<p><b>別の変数に <code>move</code> しても、手放す義務がその変数へ移るだけです。</b>関数に <code>move</code> で渡しても同じで、義務は受け取った側の引数へ移ります。次の節の <code>Conn</code> なら、分解したところで義務が終わります（分解できるのは、型を作った側のコードだけです）。0.0.30 で試すと、次のようになりました。</p>
 <div class="scroll"><table style="min-width:0"><thead><tr><th>書き方</th><th>結果と、義務のゆくえ</th></tr></thead><tbody>
 <tr><td><code>let b = move c</code> だけで終わる</td><td><span class="tag ng">エラー</span> <code>b</code> に残っている</td></tr>
 <tr><td>受け取るだけで、何もしない関数に渡す</td><td><span class="tag ng">エラー</span> 関数の引数に残っている</td></tr>

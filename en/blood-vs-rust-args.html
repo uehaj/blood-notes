@@ -65,7 +65,7 @@ pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--panel);border:1p
 <body><main>
 <h1>How Blood differs from Rust</h1>
 <h2 id="relationship">The relationship between Rust and Blood</h2>
-<p>Rust and Blood aim at similar things. Neither uses a garbage collector (GC) to clean up memory that is no longer needed; instead, the compiler checks ownership and borrowing in both. They aren't equally strong, though. <a href="https://github.com/anomalyco/blood/blob/v0.0.28/.github/SECURITY.md">The developers write</a> that Blood 0.0.28's ownership check has gaps and can let unsafe programs through.</p>
+<p>Rust and Blood aim at similar things. Neither uses a garbage collector (GC) to clean up memory that is no longer needed; instead, the compiler checks ownership and borrowing in both. They aren't equally strong, though. <a href="https://github.com/anomalyco/blood/blob/v0.0.30/.github/SECURITY.md">The developers write</a> that Blood 0.0.30's ownership check has gaps and can let unsafe programs through.</p>
 <p>This chapter looks at <b class="in">the differences when writing the same thing</b>, one at a time. There's a summary table at the end. Even without knowing Rust, you can read just the Blood column on the right.</p>
 <h2 id="passing">1. Passing arguments</h2>
 <p>Let's take passing a string held in a variable to a function as the example. There are three ways to pass it. They differ in what the function may do with the string, and whether you can still use your own variable after calling it.</p>
@@ -173,7 +173,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 </span><span class="hl-k">assert</span> p + q == <span class="hl-n">2</span>      <span class="hl-c">// passes
 </span><span class="hl-k">let</span> r = <span class="hl-k">move</span> p         <span class="hl-c">// gives up p
 </span><span class="hl-k">assert</span> p == <span class="hl-n">1</span>          <span class="hl-c">// error</span></pre></div></div>
-<p>The error is named <code>use_after_move</code>, and the result was the same on 0.0.23 and 0.0.28. I have not checked whether the language guarantees this. When I passed a <code>Copy</code> value to a function with <code>move</code>, the original stayed usable. In Rust you can't write <code>let r = move p</code>; whether the value is duplicated or moved depends on whether its type is <code>Copy</code>.</p>
+<p>The error is named <code>use_after_move</code>, and the result was the same on 0.0.23 and 0.0.30. I have not checked whether the language guarantees this. When I passed a <code>Copy</code> value to a function with <code>move</code>, the original stayed usable. In Rust you can't write <code>let r = move p</code>; whether the value is duplicated or moved depends on whether its type is <code>Copy</code>.</p>
 
 <h2 id="string-type">4. The string type: why there's no String</h2>
 <p>Rust distinguishes between the owning <code>String</code> and the borrowed <code>&amp;str</code>. In Blood, you write both as <code>str</code>. Whether it's an owner isn't decided by the type's name, but by <code>move</code> or <code>view</code> and how the variable is used.</p>
@@ -379,7 +379,7 @@ n += <span class="hl-n">1</span></pre></div></div>
 
 <h2 id="which">Which to choose</h2>
 <p>For real work, it's Rust for now. There's a stable release, and both libraries and docs are in place. Blood is at a stage before an official release, and its syntax can change. Blood suits someone who wants to try a design with fewer markers to write, where what you touch and failures show up in the type.</p>
-<p>I confirmed the code shown here with Rust 1.99.1 and Blood 0.0.23, and checked the main Blood examples with 0.0.28 too. Concurrency is compared a bit in <a href="blood-concurrency.html">Concurrency and channels</a>. I haven't compared macros, fine differences in traits, or speed.</p>
+<p>I confirmed the code shown here with Rust 1.99.1 and Blood 0.0.23, and checked the main Blood examples with 0.0.30 too. Concurrency is compared a bit in <a href="blood-concurrency.html">Concurrency and channels</a>. I haven't compared macros, fine differences in traits, or speed.</p>
 </main>
 <script>
 document.getElementById('cells').innerHTML=Array.from('hello world').map(function(c,i){return '<rect'+(i<5?' class="in"':'')+' x="'+(34+i*30)+'" y="44" width="30" height="36"/><text class="ch" text-anchor="middle" x="'+(49+i*30)+'" y="67">'+c+'</text>'}).join('');

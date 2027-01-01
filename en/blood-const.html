@@ -48,7 +48,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>Compile-time computation: deciding values before running</h1>
-<p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.28.</p>
+<p class="sub">Tested with Blood 0.0.23. I also checked the main examples with 0.0.30.</p>
 
 <h2 id="goal">What we want to do</h2>
 <p>We want a login to expire "in one week." Since time is counted in seconds, we need the number of seconds in a week. Writing <code>604800</code> doesn't tell the reader what the number means. So <b>we write it as the expression itself, and let the computation finish during compilation</b>.</p>

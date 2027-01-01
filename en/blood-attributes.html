@@ -106,6 +106,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 
 <h2 id="types-fields">Markers for types and fields</h2>
 <div class="scroll"><table><thead><tr><th>Marker</th><th>Meaning</th><th>Checked</th></tr></thead><tbody>
+<tr><td><code>@sealed</code></td><td>Goes on a struct, trait or <code>service</code>. Other namespaces and packages can't build or implement it (since 0.0.29; see "<a href="blood-changes.html">What changed by 0.0.30</a>")</td><td><span class="tag ok">Ran it</span></td></tr>
 <tr><td><code>@align(128)</code></td><td>Set the type's memory alignment</td><td><span class="tag run">Checked only</span></td></tr>
 <tr><td><code>@repr(C)</code>, <code>@repr(transparent)</code></td><td>Match the memory layout to C, or to the inner type</td><td><span class="tag run">Checked only</span></td></tr>
 <tr><td><code>@std.Json(omit_empty)</code></td><td>Omit empty fields when writing to JSON</td><td><span class="tag ok">Ran it</span></td></tr>

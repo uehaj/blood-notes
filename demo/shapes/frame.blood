@@ -1,4 +1,4 @@
-/// Copied from Blood v0.0.28 tools/ui-preview/frame.blood (MIT, Copyright (c) 2026 Anomaly; see web/LICENSE-blood.txt). Only the namespace and type names differ.
+/// Copied from Blood v0.0.30 tools/ui-preview/frame.blood (MIT, Copyright (c) 2026 Anomaly; see web/LICENSE-blood.txt). Only the namespace and type names differ.
 namespace shapes
 
 struct Held {

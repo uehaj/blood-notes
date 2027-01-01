@@ -47,7 +47,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </style></head>
 <body><main>
 <h1>ライブラリの早見表</h1>
-<p class="sub">Blood 0.0.28 の付属資料をもとにしています。</p>
+<p class="sub">Blood 0.0.30 の付属資料をもとにしています。</p>
 
 <p>足し方と、許可のしくみは「<a href="blood-packages.html">外部パッケージ</a>」にあります。</p>
 <h2 id="goal">やりたいこと</h2>
@@ -89,7 +89,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>ファイルの管理</td><td><code>walk</code>（フォルダーをたどる）、<code>watch</code>（変化を見張る）、<code>git</code>*</td></tr>
 </tbody></table></div>
 <p>* は、資料に early（試された量が少ない）とあるものです。一覧は抜粋で、全部は <code>blood guide packages</code> で見られます。</p>
-<p><b>暗号と TLS は、本番で使わないように書かれています。</b><code>std.crypto</code>、<code>tls</code>、<code>jwt</code> などが対象です。<code>http.tls</code> も <code>tls</code> の上に作られています。</p>
+<p><b>暗号と TLS は、本番で使わないように、リリースノートに書かれています。</b><code>std.crypto</code>、<code>tls</code>、<code>jwt</code> などが対象です。一方で、0.0.30 の <a href="https://github.com/anomalyco/blood/blob/v0.0.30/README.md#cryptography-and-tls">README</a> は、実用のアプリには <code>crypto.awslc</code> と <code>tls.awslc</code> を勧めています。中身は監査を受けた AWS-LC ですが、Blood とつなぐ部分は別の監査を受けていない、とのことです。</p>
 
 <h2 id="add">足し方</h2>
 <pre>$ blood pkg add csv                         # 公式パッケージ

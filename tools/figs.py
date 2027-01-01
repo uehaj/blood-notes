@@ -80,15 +80,24 @@ def shared_mut():
 
 
 def releases():
-    out = ['<path d="M20 74H330" style="fill:none;stroke:var(--sub);stroke-width:1.6"/>']
-    for ver, day, up in (("0.0.23", 25, 1), ("0.0.24", 26, 1), ("0.0.25", 27, 1), ("0.0.26", 28, 1), ("0.0.27", 30, 1), ("0.0.28", 30, 0)):
-        x, end = 30 + (day - 25) * 55, ver in ("0.0.23", "0.0.28")
-        out += [box(x - 27, 26 if up else 96, 54, 28, ver, "ok" if end else "", mono=True, size=11.5), f'<path d="M{x} {54 if up else 96}V74" style="fill:none;stroke:var(--sub);stroke-width:1.6"/>',
-                f'<circle cx="{x}" cy="74" r="4" style="fill:var(--sub)"/>']
-        if up:
-            out.append(text(x, 16, (f"12/{day}", f"Dec {day}"), 12, "sub"))
-    out.append(text(20, 114, ("緑の2つを、並べて試した", "The two in green are compared here"), 12, "sub", "start"))
-    return fig(130, ("12月25日の 0.0.23 の後、12月30日の 0.0.28 までに5つの版が出た", "Five releases followed 0.0.23 on December 25, ending with 0.0.28 on December 30"), *out)
+    out = ['<path d="M8 74H332" style="fill:none;stroke:var(--sub);stroke-width:1.6"/>']
+    vers = ((23, 12, 25), (24, 12, 26), (25, 12, 27), (26, 12, 28), (27, 12, 30), (28, 12, 30), (29, 12, 31), (30, 1, 1))
+    for i, (ver, mo, day) in enumerate(vers):   # 版の順に等間隔。日付の間隔ではない
+        x, up = 30 + i * 40, i % 2 == 0
+        out += [box(x - 27, 26 if up else 96, 54, 28, f"0.0.{ver}", "ok" if ver in (23, 28, 30) else "", mono=True, size=11.5), f'<path d="M{x} {54 if up else 96}V74" style="fill:none;stroke:var(--sub);stroke-width:1.6"/>',
+                f'<circle cx="{x}" cy="74" r="4" style="fill:var(--sub)"/>', text(x, 16 if up else 140, (f"{mo}/{day}", f"{'Dec' if mo == 12 else 'Jan'} {day}"), 12, "sub")]
+    out.append(text(170, 162, ("緑の3つを、並べて試した", "The three in green are compared here"), 12, "sub"))
+    return fig(170, ("12月25日の 0.0.23 の後、1月1日の 0.0.30 までに7つの版が出た", "Seven releases followed 0.0.23 on December 25, ending with 0.0.30 on January 1"), *out)
+
+
+def sealed():
+    out = [text(84, 14, ("外のコード", "code outside"), 12, "sub"), text(278, 14, ("gate の中", "inside gate"), 12, "sub"), box(218, 24, 118, 170, "", "", dash=True),
+           box(228, 34, 98, 40, "issue()", "ok", mono=True), box(228, 108, 98, 76, ["Ticket", "@sealed"], "run", mono=True), arrow([(277, 76), (277, 104)], "ok"), text(284, 95, ("作る", "builds"), 11.5, "sub", "start")]
+    for y, code, ok in ((34, "gate.issue(7)", 1), (92, "t.id", 1), (150, "gate.Ticket { id: 7 }", 0)):
+        out += [box(2, y, 164, 36, code, "ok" if ok else "ng", mono=True, size=11.5), arrow([(170, y + 18), (224 if ok else 212, y + 18)], "ok" if ok else "ng", dash=not ok)]
+        if not ok:
+            out.append(text(84, y + 52, ("直接は作れない", "can't build it directly"), 11.5, "sub"))
+    return fig(208, ("外のコードは、入口の関数 issue を呼ぶことと、公開フィールドを使うことはできるが、Ticket を直接作ることはできない", "Code outside can call the issue function and use public fields, but can't build a Ticket directly"), *out)
 
 
 def fork_tree():
@@ -385,7 +394,7 @@ def effect_slots():
     return fig(158, ("Blood の戻り値、fails、needs が、Effect 型の Success、Error、Requirements にそれぞれ対応する", "Blood's return type, fails and needs line up with Success, Error and Requirements in the Effect type"), *out)
 
 
-FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, shared_mut, releases, fork_tree, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, enum_rec, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
+FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, shared_mut, releases, fork_tree, sealed, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, enum_rec, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
 
 
 def line(name):

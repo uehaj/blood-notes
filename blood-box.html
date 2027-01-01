@@ -49,7 +49,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}/*gap*/.scroll+pre,pre+pre,pre+.scroll,p+.scroll,p+pre{margin-top:14px}.scroll+p{margin-top:14px}</style></head>
 <body><main>
 <h1>Box：単要素コンテナ、スマートポインタ</h1>
-<p class="sub">macOS arm64 の Blood 0.0.28 で試しました。</p>
+<p class="sub">macOS arm64 の Blood 0.0.30 で試しました。</p>
 <h2 id="goal">やりたいこと</h2>
 <p>大きな値を、丸ごと動かさずに、小さなポインタだけで持ち回ります。後片付けは書かずに済ませ、片付けた後の値を使う間違いもエラーにしてもらうのが目標です。</p>
 <h2 id="smart-pointer">スマートポインタとは</h2>
@@ -171,7 +171,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 
     <span class="hl-k">assert</span> std.mem.size_of&lt;<span class="hl-t">Option</span>&lt;std.<span class="hl-t">Box</span>&lt;<span class="hl-t">Photo</span>&gt;&gt;&gt;() == <span class="hl-n">8</span>
 }</pre>
-<p>包んだままでは <code>view</code> を呼べず、<code>dot_call</code> で断られるので、有無の調べ忘れが動かす前に見つかります。空の箱を「無い」の代わりにすると、調べ忘れは動かすまで分かりません。しかも、包んでも大きさは8バイトのままです。<a href="https://github.com/anomalyco/blood/blob/v0.0.28/std/mem/box.blood">公式のソース</a>によると、ポインタとして使わない値を「無い」の印にしています。</p>
+<p>包んだままでは <code>view</code> を呼べず、<code>dot_call</code> で断られるので、有無の調べ忘れが動かす前に見つかります。空の箱を「無い」の代わりにすると、調べ忘れは動かすまで分かりません。しかも、包んでも大きさは8バイトのままです。<a href="https://github.com/anomalyco/blood/blob/v0.0.30/std/mem/box.blood">公式のソース</a>によると、ポインタとして使わない値を「無い」の印にしています。</p>
 <h2 id="when-to-use">いつ使うか</h2>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">手元に残る大きさ</span><span class="hl-s">"</span> {
     <span class="hl-k">assert</span> std.mem.size_of&lt;<span class="hl-t">Photo</span>&gt;() == <span class="hl-n">520</span>
@@ -189,7 +189,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>個数が増えたり減ったりする</td><td><code>Vec</code> を使う</td></tr>
 <tr><td>何人かで持つ</td><td><code>std.sync.Shared</code> を使う。中身は <code>with</code> で読む</td></tr>
 </tbody></table></div>
-<p>自分自身を含む型も、<code>next: Option&lt;Node&gt;</code> のように、Box を挟まずに書けました。<a href="https://github.com/anomalyco/blood/blob/v0.0.28/skills/blood/references/language.md">公式の説明</a>には <code>Option</code> で包むだけでは足りないとあり、食い違いますが、0.0.28 では通りました。包まずに <code>next: Node</code> と書くと、<code>unsupported_type</code> で断られます。<code>u64</code> を1つ持つ <code>Node</code> の大きさは16バイトで、<code>next</code> の分は8バイトです。この大きさなら、次の <code>Node</code> は別の場所に置かれているはずです。自分自身を含む <code>enum</code> の長いリストを <code>match move</code> で崩すと、残りが毎回写されて遅くなります。そこでは <code>Box</code> か <code>Vec</code> を使うよう、<a href="https://github.com/anomalyco/blood/blob/v0.0.28/skills/blood/references/traps.md">公式の注意</a>にあります。</p>
+<p>自分自身を含む型も、<code>next: Option&lt;Node&gt;</code> のように、Box を挟まずに書けました。<a href="https://github.com/anomalyco/blood/blob/v0.0.30/skills/blood/references/language.md">公式の説明</a>には <code>Option</code> で包むだけでは足りないとあり、食い違いますが、0.0.30 では通りました。包まずに <code>next: Node</code> と書くと、<code>unsupported_type</code> で断られます。<code>u64</code> を1つ持つ <code>Node</code> の大きさは16バイトで、<code>next</code> の分は8バイトです。この大きさなら、次の <code>Node</code> は別の場所に置かれているはずです。自分自身を含む <code>enum</code> の長いリストを <code>match move</code> で崩すと、残りが毎回写されて遅くなります。そこでは <code>Box</code> か <code>Vec</code> を使うよう、<a href="https://github.com/anomalyco/blood/blob/v0.0.30/skills/blood/references/traps.md">公式の注意</a>にあります。</p>
 <h2 id="vs-rust">Rust の Box との違い</h2>
 <style>.cmp td,.cmp th{padding-left:9px;padding-right:9px}.cmp code{white-space:normal;overflow-wrap:anywhere}</style>
 <div class="scroll"><table class="cmp" style="min-width:0"><thead><tr><th></th><th>Blood</th><th>Rust</th></tr></thead><tbody>
@@ -205,6 +205,6 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p>持ち主が1人で、要らなくなると中身ごと片付く点は同じです。<code>Option</code> で包んでも8バイトのままなのも、同じでした（64ビットで、中身が <code>Photo</code> の場合）。</p>
 <p>大きく違うのは、<b>中身だけを出した後の箱の扱い</b>です。Rust では、中身を出したことをコンパイラが覚えていて、入れ直すまで使わせません。Blood も、<code>into_inner</code> なら後で使うとコンパイルで断られます。でも <code>take</code> の後は、空かどうかを動かすまで調べません。</p>
 <p>閉じ忘れの防ぎ方も違います。Rust は、型に <code>Drop</code> を書いておくと、後始末が自動で動きます。Blood の線形型は、自動では動かさず、書き忘れをエラーにします。</p>
-<p class="sub">Blood の列は、0.0.28 で確かめた動きです。Blood は 1.0 の前で、仕様はまだ変わります。空の箱の扱いも、変わるかもしれません。Rust の列は、macOS の rustc 1.99.1 で確かめました。Rust では、つぶすときも入れ直すときも、同じ <code>*b</code> で中身を出します。それができるのは、自分が持ち主の箱だけです。借りている箱では <code>std::mem::replace</code> などを使います。<code>u64</code> のような写せる型では、<code>*b</code> は写しになり、箱の中身も残ります。</p>
-<p class="sub">自動で片付くことは、<code>Photo</code> の箱を500万回作って捨てるプログラムで確かめました。使ったメモリは、1000回のときと同じ約2.5 MB でした。空の箱や <code>into_inner</code> の動きは、<a href="https://github.com/anomalyco/blood/blob/v0.0.28/std/mem/box.blood">公式のソース</a>でも確かめました。<code>Shared</code> の「最後の1人が手放すと片付く」は、ソースを読んだだけで、動かして確かめてはいません。</p>
+<p class="sub">Blood の列は、0.0.30 で確かめた動きです。Blood は 1.0 の前で、仕様はまだ変わります。空の箱の扱いも、変わるかもしれません。Rust の列は、macOS の rustc 1.99.1 で確かめました。Rust では、つぶすときも入れ直すときも、同じ <code>*b</code> で中身を出します。それができるのは、自分が持ち主の箱だけです。借りている箱では <code>std::mem::replace</code> などを使います。<code>u64</code> のような写せる型では、<code>*b</code> は写しになり、箱の中身も残ります。</p>
+<p class="sub">自動で片付くことは、<code>Photo</code> の箱を500万回作って捨てるプログラムで確かめました。使ったメモリは、1000回のときと同じ約2.5 MB でした（0.0.28 で測った値です）。空の箱や <code>into_inner</code> の動きは、<a href="https://github.com/anomalyco/blood/blob/v0.0.30/std/mem/box.blood">公式のソース</a>でも確かめました。<code>Shared</code> の「最後の1人が手放すと片付く」は、ソースを読んだだけで、動かして確かめてはいません。</p>
 </main></body></html>
