@@ -27,7 +27,6 @@ ROUTES = [
     ("I'm stuck on an error", ["errors"]),
 ]
 
-REPO = "Source and code on GitHub"
 
 INTRO = """<section class="intro">
 <p><b>Blood is a general-purpose programming language that compiles to native code and WebAssembly.</b> According to its official description, it uses no garbage collector and aims to keep memory safe by checking the owner of each value at compile time (its developers state that the checks in 0.0.30 still have gaps). The syntax looks a lot like Rust, but it has been refined so that code reads more plainly. For example, you pass an argument that is only read without writing <code>&amp;</code>. It brings in a range of ideas, such as typed effects, refinement types, and model checking with temporal logic (in an official package).</p>

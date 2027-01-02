@@ -41,6 +41,7 @@ def rep(a, b):
 
 # 兄弟サイトへのリンク。絵は Rattle ノートの favicon.svg の写し
 SIB = '<a class="sib" href="https://uehaj.github.io/rattle-notes/' + ("en/" if EN else "") + '" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#4a3aa7"/><g transform="translate(16 16) scale(.96) translate(-18.4 -14.6) rotate(40 16 16)" fill="none" stroke-linecap="round"><path stroke="#fff" stroke-width="3" d="M16 16V23"/><circle cx="16" cy="26.3" r="3" stroke="#fff" stroke-width="2.4"/><circle cx="16" cy="9.3" r="8.2" fill="#fff"/><path stroke="#4a3aa7" stroke-width="1.5" d="M7 5.6Q16 9.9 25 5.6M7 11.4Q16 15.7 25 11.4"/><g fill="#4a3aa7"><circle cx="11.4" cy="10.5" r="1.25"/><circle cx="16" cy="11.3" r="1.25"/><circle cx="20.6" cy="10.5" r="1.25"/></g><path stroke="#fff" stroke-width="1.9" d="M4.7 5.6Q3.7 9.3 4.7 13M27.3 5.6Q28.3 9.3 27.3 13"/></g></svg>' + ("Sister site: Rattle Notes" if EN else "兄弟サイト：Rattle ノート") + "</a>"
+GH = '<a class="sib" href="https://github.com/uehaj/blood-notes" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a>'
 
 # 選んだ言語を覚え、いま開いている章のまま移る。リンク先は相対パス。手元のファイルから開いても働くように、ファイル名まで書く。
 # ?lang=ja は、localStorage が使えないブラウザでも、日本語を選んだことを伝えるため
@@ -53,7 +54,7 @@ if not EN:
 s=ja?'ja':s||(/^ja\\b/i.test((navigator.languages||[])[0]||navigator.language||'')?'ja':'en');location.replace(s==='en'?'en/index.html'+location.hash:'app.html'+location.search+location.hash)})()"""
 # アドレス欄を入り口の URL に戻す。写して貼った先でも、カードが出るように
 TIDY = """<script>if(/^http/.test(location.protocol))history.replaceState(null,'',location.href.replace('/app.html','/'))</script>\n"""
-# 開かれた章を数える。GoatCounter に1回送るだけで、外部のスクリプトは読み込まない。章は # で替わるので、show() から呼ぶ
+# 開かれた章と「いいね」を数える。GoatCounter に送るだけで、外部のスクリプトは読み込まない。章は # で替わるので、show() から呼ぶ
 # 引数は https://www.goatcounter.com/help/pixel 。自分の閲覧を除くには、末尾に #nocount を付けて一度開く（#count で戻る）
 HIT = """<script>(function(){
   if (navigator.webdriver || location.hostname !== 'uehaj.github.io' || !navigator.sendBeacon) return;
@@ -69,6 +70,20 @@ HIT = """<script>(function(){
     var q = {p: 'PATH' + id + '.html', t: title, r: ref, rnd: Math.random().toString(36).slice(2, 7)};
     ref = '';
     navigator.sendBeacon('https://uehaj.goatcounter.com/count?' + new URLSearchParams(q));
+  };
+  // 「いいね」（share.py のボタン）。数えない設定の人には出さない。押したことはブラウザに控え、日英で共通にする
+  window.liker = function(b, id, title, thanks){
+    var key = 'blood-notes-like:' + id;
+    function done(){ b.disabled = true; b.lastChild.textContent = thanks; }
+    try { if (off || localStorage.getItem('nocount')) return; if (localStorage.getItem(key)) done(); } catch (e) { return; }
+    b.hidden = false;
+    b.onclick = function(){
+      try { if (off || localStorage.getItem('nocount')) { b.hidden = true; return; } if (localStorage.getItem(key)) return done(); } catch (e) { b.hidden = true; return; }  // 数えてよいか分からなければ、送らない
+      var q = {p: 'like/blood-notes/' + id, t: title, e: 'true', rnd: Math.random().toString(36).slice(2, 7)};
+      try { localStorage.setItem(key, '1'); } catch (e) { b.hidden = true; return; }  // 控えられなければ、何度も送れてしまうので送らない
+      var ok = false; try { ok = navigator.sendBeacon('https://uehaj.goatcounter.com/count?' + new URLSearchParams(q)); } catch (e) {}
+      if (ok) done(); else localStorage.removeItem(key);
+    };
   };
 })()</script>
 """.replace("PATH", "/blood-notes/" + ("en/" if EN else "") + "s/").replace("SITES", SITES)  # GoatCounter の画面から開けるように、実在する共有用ページ（s/）のアドレスで数える
@@ -116,7 +131,7 @@ def each(m):
         ids[pid] = names
     d = d.replace("</head>", (HOME if pid == "home" else PAGE) + "</head>", 1)
     assert d.count("</main>") == 1, pid
-    d = d.replace("</main>", (share(mani["title"], "", LANG) if pid == "home" else share(f'{name}{" | " if EN else "｜"}{mani["title"]}', pid, LANG)) + "</main>")
+    d = d.replace("</main>", (share(mani["title"], "", LANG) + f'<div class="share" style="margin:.2rem 0 1rem;padding:0;border:0">{SIB}{GH}</div>' if pid == "home" else share(f'{name}{" | " if EN else "｜"}{mani["title"]}', pid, LANG)) + "</main>")
     return m[1] + m[3] + html.escape(d, quote=True) + '"'
 
 
@@ -144,7 +159,7 @@ for p in pages:
         o = re.search(rf'<option value="{pid}"[^>]*>[^<]*</option>', t)[0]
         rep(o, o + "".join(f'<option value="{pid}/{h}">　{x}</option>' for h, x in subs[pid]))
 
-rep('<nav class="quick">', ui('<button id="qb" type="button" aria-label="検索" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>\n  <a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>\n  ' + SIB + '\n  <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">\n  <button id="kb" type="button">キー操作 <kbd>?</kbd></button>\n  <dialog id="keys" aria-label="キー操作"><form method="dialog"><h2>キー操作</h2><table><tr><td><kbd>n</kbd><span class="ctrl"> か <kbd>Ctrl</kbd>+<kbd>N</kbd></span></td><td>次のページ</td></tr><tr><td><kbd>p</kbd><span class="ctrl"> か <kbd>Ctrl</kbd>+<kbd>P</kbd></span></td><td>前のページ</td></tr><tr><td><kbd>j</kbd></td><td>次の見出し</td></tr><tr><td><kbd>k</kbd></td><td>前の見出し</td></tr><tr><td><kbd>t</kbd></td><td>目次</td></tr><tr><td><kbd>/</kbd></td><td>検索</td></tr><tr><td><kbd>?</kbd></td><td>この一覧を開く、閉じる</td></tr></table><p>日本語入力がオンだと、文字だけのキーは効かないことがあります。</p><button>閉じる</button></form></dialog>\n  <div id="hits" role="status" hidden></div>\n  <nav class="quick" aria-label="記事">'))
+rep('<nav class="quick">', ui('<button id="qb" type="button" aria-label="検索" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>\n  <a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>\n  ' + SIB + GH + '\n  <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">\n  <button id="kb" type="button">キー操作 <kbd>?</kbd></button>\n  <dialog id="keys" aria-label="キー操作"><form method="dialog"><h2>キー操作</h2><table><tr><td><kbd>n</kbd><span class="ctrl"> か <kbd>Ctrl</kbd>+<kbd>N</kbd></span></td><td>次のページ</td></tr><tr><td><kbd>p</kbd><span class="ctrl"> か <kbd>Ctrl</kbd>+<kbd>P</kbd></span></td><td>前のページ</td></tr><tr><td><kbd>j</kbd></td><td>次の見出し</td></tr><tr><td><kbd>k</kbd></td><td>前の見出し</td></tr><tr><td><kbd>t</kbd></td><td>目次</td></tr><tr><td><kbd>/</kbd></td><td>検索</td></tr><tr><td><kbd>?</kbd></td><td>この一覧を開く、閉じる</td></tr></table><p>日本語入力がオンだと、文字だけのキーは効かないことがあります。</p><button>閉じる</button></form></dialog>\n  <div id="hits" role="status" hidden></div>\n  <nav class="quick" aria-label="記事">'))
 rep("if (e.data && e.data.fnNav) show(String(e.data.fnNav)); });", "if (e.data && e.data.fnNav && [].some.call(document.querySelectorAll('iframe'), function(f){ return f.contentWindow === e.source; })) { var n = String(e.data.fnNav); location.hash = n.charAt(0) === '#' ? cur + '/' + n.slice(1) : n; } });")
 
 a = t.rindex("  function show(id){")
@@ -216,7 +231,7 @@ kbd { display:inline-block; min-width:1.5em; padding:.05em .4em; border:1px soli
 #hits mark { background:#ffe08a; color:#1a1a2e; }
 header.searching .quick { display:none; }
 .dis { display:block; font-size:.74rem; line-height:1.5; color:var(--fg); opacity:.85; padding:0 .6rem .3rem; }
-.sib { display:flex; align-items:center; gap:.35rem; font-size:.78rem; line-height:1.5; color:var(--fg); padding:0 .6rem .5rem; } .sib svg { width:1.15em; height:1.15em; flex:none; }
+.sib { display:flex; align-items:center; gap:.35rem; font-size:.78rem; line-height:1.5; color:var(--fg); padding:0 .6rem .35rem; } .sib svg { width:1.15em; height:1.15em; flex:none; }
 @media (min-width:761px) {
   header { position:fixed; inset:0 auto 0 0; width:240px; display:block; overflow-y:auto; padding:1.2rem .8rem; border-bottom:0; border-right:1px solid var(--border); }
   header .title { display:block; font-size:1.05rem; padding:0 .6rem .8rem; }
@@ -236,8 +251,8 @@ header.searching .quick { display:none; }
 }
 @media (min-width:761px) and (prefers-color-scheme:dark) { header .quick b { --c:hsl(var(--h) 65% 70%); } }
 header .title { text-decoration:none; }
-#lang { font-size:.8rem; color:var(--accent); white-space:nowrap; }
-@media (min-width:761px) { #lang { display:inline-block; margin:0 .6rem .7rem; } }
+#lang { padding:.1rem .4rem; border-radius:6px; background:#ffd83d; font-size:.72rem; font-weight:700; color:#222; white-space:nowrap; }
+@media (min-width:761px) { #lang { position:absolute; top:1.35rem; right:.5rem; } }
 #qb { display:none; }
 @media (max-width:760px) {
   header .quick, .dis, .sib, header:not(.find) #q { display:none; }

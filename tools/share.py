@@ -16,6 +16,7 @@ CHAIN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="current
 CSS = """<style>.share{margin:3rem 0 1rem;padding-top:1.2rem;border-top:1px solid var(--border,#ccc);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.88rem}
 .share b{margin-right:.3rem}.share svg{width:1.15em;min-width:0;height:1.15em;flex:none}.share a,.share button{display:inline-flex;align-items:center;gap:.45rem;font:inherit;line-height:1.4;padding:.45rem .9rem;border:1px solid #d81f3c;border-radius:999px;background:none;color:inherit;text-decoration:none;cursor:pointer}
 .share.mini{margin:.2rem 0 -.4rem;padding:0;border:0;gap:.15rem;justify-content:flex-end}.share.mini a{width:36px;height:36px;padding:0;border:0;justify-content:center}.share.mini svg{width:17px;height:17px}
+.share [hidden]{display:none}.share .like{border-width:2px;font-weight:700}.share .like:disabled{opacity:1;cursor:default;background:rgba(220,36,64,.14)}
 .share a:hover,.share button:hover{background:rgba(220,36,64,.12)}</style>"""
 
 
@@ -24,8 +25,8 @@ def icon(name):
     return f'<svg viewBox="0 0 24 24" aria-hidden="true" fill="{color}"><path d="{d}"/></svg>'
 
 
-WORDS = {"ja": ("共有する", "{}で共有（新しいタブ）", "リンクをコピー", "コピーしました", "このリンクをコピーしてください"),
-         "en": ("Share", "Share on {} (new tab)", "Copy link", "Copied", "Copy this link")}
+WORDS = {"ja": ("共有する", "{}で共有（新しいタブ）", "リンクをコピー", "コピーしました", "このリンクをコピーしてください", "いいね", "ありがとう！"),
+         "en": ("Share", "Share on {} (new tab)", "Copy link", "Copied", "Copy this link", "Like", "Thank you!")}
 
 
 def home_url(lang):
@@ -38,7 +39,7 @@ def card_url(pid, lang):
 
 def share(title, pid="", lang="ja", mini=False):
     """pid があれば、その章を開く URL を共有する。mini は、目次の右上に置くアイコンだけの版。"""
-    head, label, copy_it, copied, ask = WORDS[lang]
+    head, label, copy_it, copied, ask, like, thanks = WORDS[lang]
     link = card_url(pid, lang) if pid else home_url(lang)  # トップの URL だけでカードが出る。s/home.html は、貼られたリンクのために残す
     u, t = quote(link, safe=""), quote(title, safe="")
     to = [
@@ -53,7 +54,9 @@ def share(title, pid="", lang="ja", mini=False):
     if mini:
         return f'{CSS}<div class="share mini">{links}</div>'
     copy = f"""<button type="button" onclick="var b=this;navigator.clipboard.writeText('{link}').then(function(){{b.lastChild.textContent='{copied}'}},function(){{prompt('{ask}','{link}')}})">{CHAIN}<span>{copy_it}</span></button>"""
-    return f'{CSS}<div class="share"><b>{head}</b>{links}{copy}</div>'
+    # 公開サイトでだけ出す。送るのは build.py の HIT の liker
+    good = f"""<button type="button" class="like" hidden><span aria-hidden="true">👍</span><span role="status">{like}</span></button><script>if(parent.liker)parent.liker(document.querySelector('.like'),'{pid or "home"}',document.title,'{thanks}')</script>"""
+    return f'{CSS}<div class="share">{good}<b>{head}</b>{links}{copy}</div>'
 
 
 def ogp(title, text, lang="ja", site="", url=""):

@@ -21,7 +21,7 @@ python3 -m venv .venv
 
 同じものが `docs/app.html` と `docs/en/app.html` にもできます。`docs/index.html` と `docs/en/index.html` は、SNS のカード用のタグを持つ小さな入り口で、開くと本体へ移ります（本体は約1.5MB あり、X がカードを出さなかったため）。章ごとの共有用ページは `docs/s/` です。日本語版は、ブラウザの第1言語が日本語でなければ英語版へ移ります。読者が上部のリンクで選んだ言語は、ブラウザが覚えます。GitHub の Settings → Pages で、`main` ブランチの `/docs` を選ぶと、ウェブで公開されます。直したらビルドして、`docs/` も一緒にコミットします。
 
-公開サイトでは、開かれた章を GoatCounter（https://uehaj.goatcounter.com ）で数えます。`tools/build.py` の `HIT` が送り、手元の `blood-all*.html` には入りません。自分の閲覧を除くには、そのブラウザで一度 https://uehaj.github.io/blood-notes/#nocount を開きます（`#count` で戻ります）。
+公開サイトでは、開かれた章と「いいね」を GoatCounter（https://uehaj.goatcounter.com ）で数えます。「いいね」は `like/blood-notes/章の名前` のイベントです。目次の「いいね」の数と訪問数の合計を新しくするには、ビルドしてから `python3 tools/views.py` を動かし、もう一度ビルドします（章の一覧は、ビルドが作る `tools/ids.json` から読みます）。前に読めたページの数が減ったり読めなくなったりすると、理由を出して止まり、前の数と取得日のまま残ります。そのまま公開できます。記録のないページは、合計に入りません。公開する `tools/views.json` は2つの合計と日付だけで、比べるためのページごとの数は `workdir/`（Git の対象外）に控えます。この集計は GoatCounter の公開カウンター（「訪問者カウントの追加を許可」。もとはオフ）を使います。オンの間は、同じ GoatCounter で数えるほかのサイトも含めて、ページごと、全体、期間ごとの訪問数を、だれでも読めます。`tools/build.py` の `HIT` が送り、手元の `blood-all*.html` には入りません。自分の閲覧を除くには、そのブラウザで一度 https://uehaj.github.io/blood-notes/#nocount を開きます（`#count` で戻ります）。
 
 ## 触れる図（wasm）
 

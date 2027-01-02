@@ -67,7 +67,8 @@ impl std.Json for Point {
         std.json.put(mut v1, mut v2, "}")
     }
 }</pre>
-<p class="gap">This shows only the part that writes JSON. The generated code keeps the field names and their order. When I added <code>label: str</code>, two lines that write <code>label</code> appeared. Code that is easy to forget to update by hand is made again to match the type. On the other hand, adding a field can put information into the JSON that you did not mean to expose. For JSON you hand to others, check separately that it is what you agreed on.</p>
+<p class="gap">This shows only the part that writes JSON (the serializer). The generated code keeps the field names and their order. When I added <code>label: str</code>, two lines that write <code>label</code> appeared. Code that is easy to forget to update by hand is made again to match the type. On the other hand, adding a field can put information into the JSON that you did not mean to expose. For JSON you hand to others, check separately that it is what you agreed on.</p>
+<p>The part that reads JSON (the parser), not shown here, is made from the same definition too. The figure in "<a href="blood-files-json.html#schema">Files and JSON</a>" shows how one struct definition is the blueprint for both reading and writing.</p>
 <p>Because the code is made at compile time, a case where it cannot be made also shows up at compile time. For example, if the type of a field has no <code>Json</code>, <code>blood check</code> refuses it with <code>derive_attr</code>. In the output above, too, the program does not look for the fields while it runs; writing <code>x</code> and <code>y</code> is already there as code. Whether a JSON string has the right shape, on the other hand, is checked when it is read.</p>
 
 <h3 id="eq-vs-copy" style="margin-top:32px">Eq makes a function; Copy does not</h3>

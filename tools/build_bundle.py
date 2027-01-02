@@ -96,8 +96,8 @@ CHILD_SCRIPT_TPL = """
     var href = a.getAttribute('href') || '';
     if (a.className === 'perma') { if (e.metaKey || e.ctrlKey || e.shiftKey) return; href = '#' + a.dataset.id; }  // 題の前の「#」。ふつうに押したら、この画面の中で移る
     if (href.charAt(0) === '#') { e.preventDefault(); parent.postMessage({fnNav: href}, '*'); return; }
-    var base = href.split('#')[0].split('?')[0].split('/').pop();
-    if (MAP[base]) { e.preventDefault(); parent.postMessage({fnNav: MAP[base]}, '*'); }
+    var base = href.split('#')[0].split('?')[0].split('/').pop(), sec = href.split('#')[1];
+    if (MAP[base]) { e.preventDefault(); parent.postMessage({fnNav: MAP[base] + (sec ? '/' + sec : '')}, '*'); }  // 節の id も渡す
     else if (/^https?:/.test(href)) { a.target = '_blank'; }
     else { e.preventDefault(); }
   }, true);
