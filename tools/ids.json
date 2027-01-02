@@ -133,6 +133,7 @@
  "files": [
   "goal",
   "read-in-order",
+  "schema",
   "missing-fields",
   "real-file"
  ],

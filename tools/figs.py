@@ -301,6 +301,16 @@ def json_trip():
                arrow([(303, 116), (303, 94)], "ok"), text(336, 134, ("ここで price を10増やす", "add 10 to price here"), 12, "ok", "end"))
 
 
+def json_schema():
+    return fig(246, ("コンパイル時に、Item の定義から、読む関数と書く関数が作られる。動かすと、JSON と値を行き来する", "At compile time a read function and a write function are made from the definition of Item; at run time they convert between JSON and values"),
+               '<rect x="2" y="2" width="336" height="154" rx="10" style="fill:none;stroke:var(--line);stroke-dasharray:4 3"/>', text(12, 20, ("コンパイル時", "compile time"), 12, "sub", "start"),
+               box(40, 28, 260, 46, [("設計図", "blueprint"), "Item { name: str, price: u64 }"], mono={1}, size=12),
+               arrow([(88, 78), (88, 102)], "ok"), arrow([(252, 78), (252, 102)], "ok"), text(170, 94, "@derive(std.Json)", 11.5, "ok", mono=True),
+               box(14, 106, 148, 42, [("読む関数", "read function"), ("JSON → 値", "JSON → value")], "ok", size=12), box(178, 106, 148, 42, [("書く関数", "write function"), ("値 → JSON", "value → JSON")], "ok", size=12),
+               arrow([(88, 160), (88, 196)]), arrow([(252, 160), (252, 196)]), text(170, 182, ("動かしたとき", "run time"), 12, "sub"),
+               box(14, 200, 148, 36, "std.json.decode", mono=True, size=12), box(178, 200, 148, 36, "std.json.encode", mono=True, size=12))
+
+
 def caps():
     return fig(214, ("greet v0.1.0 は通る。v0.2.0 はファイルを読むので、caps に Fs を書くまで断られる", "greet v0.1.0 passes; v0.2.0 reads a file, so it is refused until caps lists Fs"),
                box(4, 24, 116, 46, ["v0.1.0", ("文字列を返すだけ", "returns a string")], mono={0}, size=12), arrow([(124, 47), (232, 47)], "ok"), box(236, 24, 100, 46, ("通る", "passes"), "ok"),
@@ -507,7 +517,7 @@ def perf_grow():
     return fig(162, ("空から足すと広い場所を何度も取り直す。with_capacity なら1回で済む", "Pushing onto an empty Vec moves to a bigger place again and again; with_capacity does it once"), *out)
 
 
-FIGS = {f.__name__.replace("_", "-"): f for f in (test_cache, shrink_steps, tape_shrink, uncovered_map, perf_loop, perf_bench, perf_scan, perf_copy, perf_grow, pass_ways, borrow_time, shared_mut, releases, fork_tree, sealed, unsafe_reach, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, enum_rec, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
+FIGS = {f.__name__.replace("_", "-"): f for f in (test_cache, shrink_steps, tape_shrink, uncovered_map, perf_loop, perf_bench, perf_scan, perf_copy, perf_grow, pass_ways, borrow_time, shared_mut, releases, fork_tree, sealed, unsafe_reach, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, json_schema, caps, when, derive, enum_rec, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
 
 
 def line(name):
