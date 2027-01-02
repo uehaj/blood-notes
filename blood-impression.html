@@ -68,15 +68,6 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>入れた順番を保つ Map</td><td><a href="https://docs.rs/indexmap">indexmap</a></td><td><code>Map</code>（順番を保って消すなら <code>shift_remove</code>）、<code>std.OrderedMap</code></td></tr>
 </tbody></table></div>
 <p>役割が近いものを並べました。機能がすべて同じとは限らず、どちらの言語がよいという比較でもありません。正規表現や HTTP は標準ではなく、別に足す公式パッケージです。</p>
-<p><code>SlotMap</code> は、値を入れると鍵をくれます。値を取り除いた後は、同じ場所に別の値が入っても、古い鍵では届きません。</p>
-<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">古い鍵では届かない</span><span class="hl-s">"</span> {
-    <span class="hl-k">let</span> seats: std.<span class="hl-t">SlotMap</span>&lt;<span class="hl-t">str</span>&gt; = std.<span class="hl-t">SlotMap</span>.new()
-    <span class="hl-k">let</span> sato = seats.insert(<span class="hl-s">"</span><span class="hl-s">Sato</span><span class="hl-s">"</span>)
-    <span class="hl-k">let</span> _ = seats.remove(sato)
-    <span class="hl-k">let</span> abe = seats.insert(<span class="hl-s">"</span><span class="hl-s">Abe</span><span class="hl-s">"</span>)
-    <span class="hl-k">assert</span> !seats.contains(sato)
-    <span class="hl-k">assert</span> seats.contains(abe)
-}</pre>
 
 <h3 id="quality" style="margin-top:1.8rem">AI の力を、品質とまとまりに使う</h3>
 <p>このライブラリの取り込みには、作り手が AI の開発力を何に使っているかが表れています。これまでの言語では、コミュニティやサードパーティに任せることが多かったところです。AI で上がった開発の速さを、製品全体の整合性や統合性、品質を上げることに振り向けて、戦略の達成につなげている。私はそう感じます。</p>

@@ -68,15 +68,6 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <tr><td>A map that keeps insertion order</td><td><a href="https://docs.rs/indexmap">indexmap</a></td><td><code>Map</code> (use <code>shift_remove</code> to keep the order when removing), <code>std.OrderedMap</code></td></tr>
 </tbody></table></div>
 <p>These have similar roles; their features aren't all the same, and this isn't about which language is better. Regular expressions and HTTP are not in the standard library; they are official packages you add.</p>
-<p>A <code>SlotMap</code> gives you a key when you put a value in. Once the value is removed, the old key no longer reaches anything, even if another value takes the same place.</p>
-<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">an old key reaches nothing</span><span class="hl-s">"</span> {
-    <span class="hl-k">let</span> seats: std.<span class="hl-t">SlotMap</span>&lt;<span class="hl-t">str</span>&gt; = std.<span class="hl-t">SlotMap</span>.new()
-    <span class="hl-k">let</span> sato = seats.insert(<span class="hl-s">"</span><span class="hl-s">Sato</span><span class="hl-s">"</span>)
-    <span class="hl-k">let</span> _ = seats.remove(sato)
-    <span class="hl-k">let</span> abe = seats.insert(<span class="hl-s">"</span><span class="hl-s">Abe</span><span class="hl-s">"</span>)
-    <span class="hl-k">assert</span> !seats.contains(sato)
-    <span class="hl-k">assert</span> seats.contains(abe)
-}</pre>
 
 <h3 id="quality" style="margin-top:1.8rem">Using AI for quality and unity</h3>
 <p>Bringing these libraries in shows what the makers use the power of AI for. Languages have often left this part to the community and third parties. To me, it looks like they turn the development speed gained from AI toward consistency, integration, and quality across the whole product, and make that serve their strategy.</p>

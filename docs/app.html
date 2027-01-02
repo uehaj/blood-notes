@@ -7505,8 +7505,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 .tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
 .flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
 pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
-&lt;/style&gt;&lt;style id=&quot;hl&quot;&gt;.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
-@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}&lt;/style&gt;&lt;style&gt;body { background-image:url(&quot;data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2029%22%3E%3Cpath%20d%3D%22M12%201.5C12%201.5%203.5%2012.6%203.5%2019.2a8.5%208.5%200%200%200%2017%200C20.5%2012.6%2012%201.5%2012%201.5Z%22%20fill%3D%22%23dc2440%22%20fill-opacity%3D%22.045%22%20stroke%3D%22%23dc2440%22%20stroke-opacity%3D%22.16%22%20stroke-width%3D%22.25%22/%3E%3C/svg%3E&quot;),radial-gradient(60rem 30rem at 100% 0,rgba(220,36,64,.13),transparent 70%);
+&lt;/style&gt;&lt;style&gt;body { background-image:url(&quot;data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2029%22%3E%3Cpath%20d%3D%22M12%201.5C12%201.5%203.5%2012.6%203.5%2019.2a8.5%208.5%200%200%200%2017%200C20.5%2012.6%2012%201.5%2012%201.5Z%22%20fill%3D%22%23dc2440%22%20fill-opacity%3D%22.045%22%20stroke%3D%22%23dc2440%22%20stroke-opacity%3D%22.16%22%20stroke-width%3D%22.25%22/%3E%3C/svg%3E&quot;),radial-gradient(60rem 30rem at 100% 0,rgba(220,36,64,.13),transparent 70%);
   background-repeat:no-repeat; background-size:19rem auto,100% 40rem; background-position:right -3rem top -4rem,0 0; }
 a.perma { margin-right:.3em; text-decoration:none; font-weight:400; opacity:.55; } a.perma::before { content:&quot;#&quot;; } a.perma:hover,a.perma:focus { opacity:1; } @media print { a.perma { display:none; } }&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;&lt;main&gt;
@@ -7532,15 +7531,6 @@ a.perma { margin-right:.3em; text-decoration:none; font-weight:400; opacity:.55;
 &lt;tr&gt;&lt;td&gt;入れた順番を保つ Map&lt;/td&gt;&lt;td&gt;&lt;a href=&quot;https://docs.rs/indexmap&quot;&gt;indexmap&lt;/a&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Map&lt;/code&gt;（順番を保って消すなら &lt;code&gt;shift_remove&lt;/code&gt;）、&lt;code&gt;std.OrderedMap&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
 &lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
 &lt;p&gt;役割が近いものを並べました。機能がすべて同じとは限らず、どちらの言語がよいという比較でもありません。正規表現や HTTP は標準ではなく、別に足す公式パッケージです。&lt;/p&gt;
-&lt;p&gt;&lt;code&gt;SlotMap&lt;/code&gt; は、値を入れると鍵をくれます。値を取り除いた後は、同じ場所に別の値が入っても、古い鍵では届きません。&lt;/p&gt;
-&lt;pre&gt;&lt;span class=&quot;hl-k&quot;&gt;test&lt;/span&gt; &lt;span class=&quot;hl-s&quot;&gt;&quot;&lt;/span&gt;&lt;span class=&quot;hl-s&quot;&gt;古い鍵では届かない&lt;/span&gt;&lt;span class=&quot;hl-s&quot;&gt;&quot;&lt;/span&gt; {
-    &lt;span class=&quot;hl-k&quot;&gt;let&lt;/span&gt; seats: std.&lt;span class=&quot;hl-t&quot;&gt;SlotMap&lt;/span&gt;&amp;lt;&lt;span class=&quot;hl-t&quot;&gt;str&lt;/span&gt;&amp;gt; = std.&lt;span class=&quot;hl-t&quot;&gt;SlotMap&lt;/span&gt;.new()
-    &lt;span class=&quot;hl-k&quot;&gt;let&lt;/span&gt; sato = seats.insert(&lt;span class=&quot;hl-s&quot;&gt;&quot;&lt;/span&gt;&lt;span class=&quot;hl-s&quot;&gt;Sato&lt;/span&gt;&lt;span class=&quot;hl-s&quot;&gt;&quot;&lt;/span&gt;)
-    &lt;span class=&quot;hl-k&quot;&gt;let&lt;/span&gt; _ = seats.remove(sato)
-    &lt;span class=&quot;hl-k&quot;&gt;let&lt;/span&gt; abe = seats.insert(&lt;span class=&quot;hl-s&quot;&gt;&quot;&lt;/span&gt;&lt;span class=&quot;hl-s&quot;&gt;Abe&lt;/span&gt;&lt;span class=&quot;hl-s&quot;&gt;&quot;&lt;/span&gt;)
-    &lt;span class=&quot;hl-k&quot;&gt;assert&lt;/span&gt; !seats.contains(sato)
-    &lt;span class=&quot;hl-k&quot;&gt;assert&lt;/span&gt; seats.contains(abe)
-}&lt;/pre&gt;
 
 &lt;h3 id=&quot;quality&quot; style=&quot;margin-top:1.8rem&quot;&gt;&lt;a class=&quot;perma&quot; href=&quot;https://uehaj.github.io/blood-notes/s/impression.html#quality&quot; data-id=&quot;quality&quot; aria-label=&quot;ここへのリンク&quot;&gt;&lt;/a&gt;AI の力を、品質とまとまりに使う&lt;/h3&gt;
 &lt;p&gt;このライブラリの取り込みには、作り手が AI の開発力を何に使っているかが表れています。これまでの言語では、コミュニティやサードパーティに任せることが多かったところです。AI で上がった開発の速さを、製品全体の整合性や統合性、品質を上げることに振り向けて、戦略の達成につなげている。私はそう感じます。&lt;/p&gt;
