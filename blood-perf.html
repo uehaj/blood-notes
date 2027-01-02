@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>速さとメモリを測る：直す前と後を、数で比べる</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>速さとメモリを測る：プロファイラとベンチマーク測定</title>
 <style>
 :root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
 @media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
@@ -47,7 +47,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
-<h1>速さとメモリを測る：直す前と後を、数で比べる</h1>
+<h1>速さとメモリを測る：プロファイラとベンチマーク測定</h1>
 <p class="sub">macOS arm64（Apple M4 Pro）の Blood 0.0.30 で測りました。数値は、この Mac での目安です。</p>
 
 <h2 id="goal">やりたいこと</h2>
@@ -194,26 +194,33 @@ COMPARE (v1): FASTER — insns improved
 <p>判定の言葉だけで、直したことをやめる必要はありません。<b>どの数が増えたのかを見る</b>と、次に直す所が分かります。</p>
 <p><code>blood bench</code> にも <code>--save</code> と <code>--compare</code> があります。<code>count_vec</code> にわざと余計な複製を1つ足すと、10件の版で命令が8%増えたことを見つけ、終了コード2で知らせました。時間の中央値には、差が出ていませんでした。</p>
 
-<h2 id="budget">元に戻らないように見張る：@budget</h2>
-<p>せっかく減らした確保も、後の直しで戻ることがあります。上限をコードに書いておくと、テストで気付けます。</p>
+<h2 id="budget">メモリの確保が増えたら、テストで知らせる：@budget</h2>
+<p>「<a href="#allocations">気付かない複製を見つける</a>」では、<code>notes.get(i)?</code> を <code>notes[i]</code> に直して、メモリの確保を100回から0回に減らしました。</p>
+<p>ところが、後でだれかが、事情を知らずに、<code>notes.get(i)?</code> で複製する書き方に戻すかもしれません。<b>答えは同じなので、ふつうのテストは通ってしまい、確保が増えたことに気付けません</b>。</p>
+<p>そこで、「この関数は、メモリを1回も確保しない」という約束をコードに書いておきます。budget は「予算」のことで、<code>max_heap_allocs: 0</code> は「確保してよいのは0回まで」という意味です。</p>
 <pre>@budget(max_heap_allocs: <span class="hl-n">0</span>)
 <span class="hl-k">fn</span> <span class="hl-f">total_checked</span>(notes: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;) -&gt; <span class="hl-t">u64</span> { total_borrow(notes) }
 
 <span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">メモリを確保しない</span><span class="hl-s">"</span> {
     <span class="hl-k">assert</span> total_checked(memos(<span class="hl-n">100</span>)) &gt; <span class="hl-n">0</span>
 }</pre>
-<p>中で <code>total_borrow</code> の代わりに <code>total_get</code> を呼ぶと、1回目の確保で止まりました。</p>
+<p>試しに、中で呼ぶ関数を <code>total_get</code> に替えると、答えは合っているのに、テストが失敗しました。1回目の確保で予算を超え、止まったからです。</p>
 <pre class="err">trap: heap_budget_exceeded</pre>
-<p>公式の説明では、上限を付けた関数は、呼び出し元への埋め込み（インライン化）がされなくなります。本番で使う関数ではなく、上のようなテスト用の小さな関数に付けるよう勧めています。命令の数（<code>max_steps</code>）と、複製の回数（<code>max_buffer_copies</code>）にも上限を付けられます（こちらは試していません）。</p>
+<div class="scroll"><table style="min-width:0"><thead><tr><th>書き方</th><th>確保した回数</th><th>答えだけを見るテスト</th><th><code>@budget</code> を付けたテスト</th></tr></thead><tbody>
+<tr><td><code>notes[i]</code></td><td>0回</td><td>通る</td><td>通る</td></tr>
+<tr><td><code>notes.get(i)?</code> に戻した</td><td>100回</td><td>通る（気付けない）</td><td><b>失敗する（気付ける）</b></td></tr>
+</tbody></table></div>
+<p>前の節のように、<code>heap_allocs()</code> の差を <code>assert</code> しても気付けます。<code>@budget</code> なら、数える行を書かずに済み、予算を超えた確保の場所で止まります。数えるのは、その関数の中だけではありません。呼び出し先の、さらに先の関数で起きた確保も合計されます。どちらの方法でも、メモは長いものを使います。短いメモでは確保が起きず、複製する書き方に戻しても通ってしまいました。</p>
+<p><code>@budget</code> は、本番で使う <code>total_borrow</code> ではなく、それを呼ぶだけのテスト用の関数 <code>total_checked</code> に付けました。公式の説明では、上限を付けた関数は、呼び出し元への埋め込み（インライン化）がされなくなるので、このように分けるよう勧めています。命令の数（<code>max_steps</code>）と、複製の回数（<code>max_buffer_copies</code>）にも上限を付けられます（こちらは試していません）。</p>
 
 <h2 id="choose">どれを使うか</h2>
-<div class="scroll"><table style="min-width:0"><thead><tr><th>知りたいこと</th><th>使うもの</th></tr></thead><tbody>
+<div class="scroll"><table style="min-width:0"><thead><tr><th style="min-width:9em">知りたいこと</th><th>使うもの</th></tr></thead><tbody>
 <tr><td>2つの書き方の、どちらが速いか</td><td><code>blood bench</code></td></tr>
 <tr><td>プログラムの、どこに時間がかかっているか</td><td><code>blood profile 入り口 --sample --lines</code></td></tr>
 <tr><td>どこでメモリを確保しているか</td><td><code>blood profile 入り口 --alloc</code></td></tr>
 <tr><td>ある関数が、何回確保するか</td><td><code>std.perf.heap_allocs()</code> の差</td></tr>
 <tr><td>直す前より悪くなっていないか</td><td><code>--save</code> と <code>--compare</code></td></tr>
-<tr><td>これからも増えないか</td><td><code>@budget</code></td></tr>
+<tr><td>後の直しで、確保が増えていないか</td><td><code>@budget</code></td></tr>
 </tbody></table></div>
 
 <aside class="col" id="measuring-tips"><h3>測るときに気を付けること</h3>

@@ -102,11 +102,17 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
     <span class="hl-k">assert</span> r <span class="hl-k">is</span> .<span class="hl-t">Err</span>(.<span class="hl-t">NoPeople</span>)
 }</pre>
 
-<h2 id="table">技法1：表のように、条件を変えて繰り返す</h2>
-<p>同じ確認を、入力だけ変えて繰り返します。名札に入力を入れておくと、どの入力で失敗したかが分かります。</p>
-<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">人数を変えても合計は同じ</span><span class="hl-s">"</span> {
-    <span class="hl-k">for</span> people <span class="hl-k">in</span> <span class="hl-n">1</span>..=<span class="hl-n">5</span> {
-        std.<span class="hl-k">test</span>.assert_eq(<span class="hl-s">"</span><span class="hl-s">people=$people</span><span class="hl-s">"</span>, sum(split(<span class="hl-n">1000</span>, people)), <span class="hl-n">1000</span>)
+<h2 id="table">技法1：表のように、条件を変えて繰り返す（テーブル駆動テスト）</h2>
+<p>入力と、期待する答えを表に並べ、同じ確認を1行ずつ繰り返します。試す例を増やすときは、表に1行足すだけです。名札に入力を入れておくと、どの行で失敗したかが分かります。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">先頭の人が払う金額</span><span class="hl-s">"</span> {
+    <span class="hl-c">// (合計, 人数, 先頭の人の金額)
+</span>    <span class="hl-k">let</span> cases: <span class="hl-t">Vec</span>&lt;(<span class="hl-t">u64</span>, <span class="hl-t">u64</span>, <span class="hl-t">u64</span>)&gt; = [
+        (<span class="hl-n">900</span>, <span class="hl-n">3</span>, <span class="hl-n">300</span>),
+        (<span class="hl-n">1000</span>, <span class="hl-n">3</span>, <span class="hl-n">334</span>),
+        (<span class="hl-n">1</span>, <span class="hl-n">2</span>, <span class="hl-n">1</span>),
+    ]
+    <span class="hl-k">for</span> c <span class="hl-k">in</span> cases {
+        std.<span class="hl-k">test</span>.assert_eq(<span class="hl-s">"</span><span class="hl-s">total=${c.0} people=${c.1}</span><span class="hl-s">"</span>, split(c.<span class="hl-n">0</span>, c.<span class="hl-n">1</span>)[<span class="hl-n">0</span>], c.<span class="hl-n">2</span>)
     }
 }</pre>
 
@@ -115,8 +121,8 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 <ul><li><a href="#property">性質を書いて、入力は機械に選ばせる</a></li><li><a href="#oracle">遅いが確実な版と比べる</a></li><li><a href="#mutation">わざと壊して、テストの力を確かめる</a></li><li><a href="#states">起こりうる状態を全部調べる</a></li></ul>
 <p>先に <code>blood pkg add verify</code> を1度動かします。</p>
 
-<h2 id="property">技法2：性質を書いて、入力は機械に選ばせる</h2>
-<p>「1000円を3人なら334、333、333」のような答えではなく、<b>正しい入力なら、いつも成り立つこと</b>を書きます。ここでは、1人以上を正しい入力とします。property-based testing（性質によるテスト）と呼ばれます。割り勘なら「配った金額を足すと、元の金額に戻る」です。これだけでは、1人に全額を負担させる間違いは見つかりません。実際に使うなら「差は1円まで」なども足します。</p>
+<h2 id="property">技法2：性質を書いて、入力は機械に選ばせる（プロパティベーステスト）</h2>
+<p>「1000円を3人なら334、333、333」のような答えではなく、<b>正しい入力なら、いつも成り立つこと</b>を書きます。ここでは、1人以上を正しい入力とします。この書き方を、プロパティベーステスト（property-based testing）と呼びます。プロパティ（property）は「性質」のことです。割り勘なら「配った金額を足すと、元の金額に戻る」です。これだけでは、1人に全額を負担させる間違いは見つかりません。実際に使うなら「差は1円まで」なども足します。</p>
 <figure class="fig" data-fig="property-loop" style="margin:1.2rem 0"><svg viewBox="0 0 340 234" role="img" aria-label="入力を選び、関数を動かし、性質を調べる。成り立てば200回まで繰り返し、破れたら入力を小さくして見せる" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="20" y="4" width="190" height="38" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="115.0" y="27.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">入力を自動で選ぶ</text></g><path d="M115 46L115 62" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M115 62L111 55L119 55Z" style="fill:var(--sub)"/><g class="b"><rect x="20" y="66" width="190" height="38" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="115.0" y="89.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">split(total, people)</text></g><path d="M115 108L115 124" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M115 124L111 117L119 117Z" style="fill:var(--sub)"/><g class="b"><rect x="20" y="128" width="190" height="38" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="115.0" y="151.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">足すと、元の金額に戻る？</text></g><path d="M214 147L270 147L270 23L214 23" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M214 23L221 27L221 19Z" style="fill:var(--ok)"/><text x="276" y="80" style="fill:var(--ok);font-size:12px;text-anchor:start;font-weight:700">はい</text><text x="276" y="97" style="fill:var(--sub);font-size:12px;text-anchor:start">200回まで</text><path d="M115 170L115 190" style="fill:none;stroke:var(--ng);stroke-width:1.6"/><path d="M115 190L111 183L119 183Z" style="fill:var(--ng)"/><text x="125" y="185" style="fill:var(--ng);font-size:12px;text-anchor:start;font-weight:700">いいえ</text><g class="b"><rect x="20" y="194" width="300" height="36" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="170.0" y="216.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">同じ失敗が起こる、小さな入力にして見せる</text></g></svg></figure>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">合計は必ず元の金額に戻る</span><span class="hl-s">"</span> {
     verify.property(seed: <span class="hl-n">1</span>, trials: <span class="hl-n">200</span>) { <span class="hl-k">mut</span> t =&gt;
@@ -130,7 +136,7 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 <p><code>draws [1, 1]</code> は、選ばれた値です。人数は1を足すので、「1円を2人で割る」にあたります。失敗した入力を、同じ失敗が起こる小さな入力まで自動で縮めてくれます（shrinking）。</p>
 <p>試すのは200回だけなので、通っても証明にはなりません。</p>
 
-<h2 id="oracle">技法3：遅いが確実な版と比べる</h2>
+<h2 id="oracle">技法3：遅いが確実な版と比べる（ディファレンシャルテスト）</h2>
 <p>1円ずつ順に配る版は、遅い代わりに間違えにくい書き方です。2つの答えが同じになるかを、いろいろな入力で比べます（differential testing）。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">split_slow</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
     <span class="hl-k">let</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = <span class="hl-t">Vec</span>.filled(people, <span class="hl-n">0</span>)
@@ -147,7 +153,7 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 <p>間違った版にかけると、食い違う入力と両方の答えが出ます。</p>
 <pre class="err">smallest diverging input found (1, 2): fast [0, 0], oracle [1, 0]</pre>
 
-<h2 id="mutation">技法4：わざと壊して、テストの力を確かめる</h2>
+<h2 id="mutation">技法4：わざと壊して、テストの力を確かめる（ミューテーションテスト）</h2>
 <p>最初の例のように、通っても何も見つけられないテストがあります。関数をわざと壊し、テストが気付くかを調べます（mutation testing）。気付かなければ、このテストは失敗します。</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">split_bug</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
     <span class="hl-t">Vec</span>.filled(people, total / people)      <span class="hl-c">// 余りを配り忘れた版
@@ -163,7 +169,7 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 }</pre>
 <p>壊した版は自分で書きます。</p>
 
-<h2 id="fake">技法5：外の世界を偽物に差し替える</h2>
+<h2 id="fake">技法5：外の世界を偽物に差し替える（テストダブル）</h2>
 <p>画面への出力は <code>Stdio.Capture</code> で受け止め、文字列として調べます。</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">report</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Stdio</span> } <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span> } {
     <span class="hl-k">for</span> x <span class="hl-k">in</span> split(total, people) { std.sys.<span class="hl-t">Stdio</span>.write_out(<span class="hl-s">"</span><span class="hl-s">$x 円</span><span class="hl-s">\n</span><span class="hl-s">"</span>)? }
@@ -191,14 +197,14 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
     }
 }</pre>
 
-<h2 id="snapshot">技法6：出力を丸ごと覚えておく</h2>
+<h2 id="snapshot">技法6：出力を丸ごと覚えておく（スナップショットテスト）</h2>
 <p>期待する出力をコードに書いておき、変わったら失敗にします（snapshot testing）。</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">出力を丸ごと比べる</span><span class="hl-s">"</span> {
     std.<span class="hl-k">test</span>.expect(<span class="hl-s">"</span><span class="hl-s">${split(1000, 3)}</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">[334, 333, 333]</span><span class="hl-s">"</span>)
 }</pre>
 <p>出力を意図して変えたときは、<code>blood test --update</code> が期待値を書き換えます。<b>ソースのファイルが変わる</b>ので、間違った出力を正解として覚えさせないように、差分を確かめます。</p>
 
-<h2 id="states">技法7：起こりうる状態を全部調べる</h2>
+<h2 id="states">技法7：起こりうる状態を全部調べる（モデル検査）</h2>
 <p>順番や同時実行の間違いは、入力を変えるだけでは見つけにくいものです。状態の数が少なく、最後までたどり終えられれば、<code>pkg/verify</code> で起こりうる状態を全部調べられます。モデルに挙げた動作について、本物のプログラムの状態が合っているかは <code>conform</code> で調べます。詳しくは「<a href="lock-statechart.html">モデル検査</a>」にあります。</p>
 
 <h2 id="which">どれを使うか</h2>
@@ -223,4 +229,98 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 <tr><td><code>blood test --update</code></td><td>「<a href="#snapshot">出力を丸ごと覚えておく</a>」の期待値を書き換える</td></tr>
 </tbody></table></div>
 <p class="sub">「わざと止まること」を調べる <code>std.test.expect_trap</code> もありますが、C の機能を使う許可（<code>ffi</code>）を <code>package.blood</code> に書く必要があり、試していません。エラー文は一部を省いています。</p>
+
+<h2 id="behind"><code>blood test</code> が裏でしていること</h2>
+<p>動かす必要のないテストを省くしくみと、失敗の原因を見つけやすくするしくみが入っています。この節は 0.0.30 で試しました。</p>
+
+<h3 id="reuse">関係するテストだけを動かす</h3>
+<p>前に通ったテストは、結果が変わりようがなければ、動かさずに前の結果を使います。</p>
+<figure class="fig" data-fig="test-cache" style="margin:1.2rem 0"><svg viewBox="0 0 340 140" role="img" aria-label="rate を変えると、tax を通してそれを使うテストだけが動く。greet のテストは前の結果を使う" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="44" y="14" style="fill:var(--run);font-size:11.5px;text-anchor:middle;font-weight:700">変えた</text><g class="b"><rect x="4" y="22" width="80" height="36" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="44.0" y="44.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">rate</text></g><path d="M87 40L103 40" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M103 40L96 36L96 44Z" style="fill:var(--sub)"/><g class="b"><rect x="106" y="22" width="54" height="36" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="133.0" y="44.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">tax</text></g><path d="M163 40L179 40" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M179 40L172 36L172 44Z" style="fill:var(--sub)"/><g class="b"><rect x="182" y="22" width="84" height="36" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="224.0" y="44.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">税のテスト</text></g><text x="224" y="73" style="fill:var(--run);font-size:11.5px;text-anchor:middle;font-weight:700">動かす</text><g class="b"><rect x="4" y="82" width="80" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="44.0" y="104.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">greet</text></g><path d="M87 100L179 100" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M179 100L172 96L172 104Z" style="fill:var(--sub)"/><g class="b"><rect x="182" y="82" width="84" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="224.0" y="104.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">挨拶のテスト</text></g><text x="224" y="133" style="fill:var(--ok);font-size:11.5px;text-anchor:middle;font-weight:700">前の結果を使う</text></svg></figure>
+<p>1つのファイルに、図の関数とテスト2つ、どのテストも使わない関数を1つ置いて、試しました。</p>
+<div class="scroll"><table style="min-width:0"><thead><tr><th>変えたもの</th><th>動いたテスト</th><th>前の結果を使ったテスト</th></tr></thead><tbody>
+<tr><td>何も変えない</td><td>0</td><td>2</td></tr>
+<tr><td><code>rate</code> の中身</td><td>1</td><td>1</td></tr>
+<tr><td>どのテストも使わない関数</td><td>0</td><td>2</td></tr>
+<tr><td>コメントを足すだけ</td><td>0</td><td>2</td></tr>
+</tbody></table></div>
+<p>同じファイルの中でも、関係するテストだけが動きました。ファイルではなく、関数などの<b>定義</b>の単位で見分けているようです。<a href="https://github.com/anomalyco/blood/blob/v0.0.30/docs/invariants.md">コンパイラの設計の決まり</a>にも、内部の処理について、読んだものをすべて、前の結果を引くための鍵に入れる、とあります。</p>
+<p>毎回動くテストもあります。失敗したテストと、「<a href="#fake">外の世界を偽物に差し替える</a>」の <code>MemFs</code>、<code>Stdio.Capture</code>、<code>Clock.Test</code> を使うテストは、毎回動きました。自作のサービスを差し替えるだけのテストは、前の結果を使いました。<code>--release</code> や <code>--engine vm</code> を付けたときは、どのテストも動きました。</p>
+<p>型などの検査（<code>blood check</code>）も、前の結果を使います。<a href="https://github.com/anomalyco/blood/blob/v0.0.30/README.md">公式の README</a> によると、360万行ある Blood 自身のコードで、コンパイラの関数を1行変えたときの検査は、約0.2秒でした。テストの時間ではなく、検査の時間です。測った条件は書かれておらず、私は測っていません。</p>
+
+<h3 id="tape">シュリンキング：失敗した入力を、自動で小さくする</h3>
+<p>「<a href="#property">性質を書いて、入力は機械に選ばせる</a>」で失敗が見つかった後に、原因を分かりやすくする工夫です。</p>
+<figure class="fig" data-fig="shrink-steps" style="margin:1.2rem 0"><svg viewBox="0 0 340 268" role="img" aria-label="性質を書き、機械が入力を選んで試し、性質を破る入力が見つかったら、シュリンキングがその入力を小さくする" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="4" y="14" style="fill:var(--sub);font-size:12px;text-anchor:start;font-weight:700">プロパティベーステスト</text><g class="b"><rect x="4" y="22" width="332" height="44" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="48.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="20" y="49" style="fill:var(--sub);font-size:14px;text-anchor:middle;font-weight:700">1</text><text x="36" y="40" style="fill:var(--ink);font-size:12px;text-anchor:start;font-weight:700">性質を書く</text><text x="36" y="57" style="fill:var(--sub);font-size:11.5px;text-anchor:start">1000円以上なら、必ず安くなる</text><path d="M170 68L170 79" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 79L166 72L174 72Z" style="fill:var(--sub)"/><g class="b"><rect x="4" y="80" width="332" height="44" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="106.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="20" y="107" style="fill:var(--sub);font-size:14px;text-anchor:middle;font-weight:700">2</text><text x="36" y="98" style="fill:var(--ink);font-size:12px;text-anchor:start;font-weight:700">機械が入力を選んで試す</text><text x="36" y="115" style="fill:var(--sub);font-size:11.5px;text-anchor:start">8通り、200通り、…</text><path d="M170 126L170 137" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 137L166 130L174 130Z" style="fill:var(--sub)"/><g class="b"><rect x="4" y="138" width="332" height="44" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="170.0" y="164.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="20" y="165" style="fill:var(--sub);font-size:14px;text-anchor:middle;font-weight:700">3</text><text x="36" y="156" style="fill:var(--ink);font-size:12px;text-anchor:start;font-weight:700">性質を破る入力が見つかる</text><text x="36" y="173" style="fill:var(--sub);font-size:11.5px;text-anchor:start">16個の買い物で失敗</text><g class="b"><rect x="4" y="220" width="332" height="44" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170.0" y="246.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="20" y="247" style="fill:var(--sub);font-size:14px;text-anchor:middle;font-weight:700">4</text><text x="36" y="238" style="fill:var(--ink);font-size:12px;text-anchor:start;font-weight:700">失敗した入力を小さくする</text><text x="36" y="255" style="fill:var(--sub);font-size:11.5px;text-anchor:start">3個の買い物まで縮む</text><path d="M310 184L310 218" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M310 218L306 211L314 211Z" style="fill:var(--sub)"/><text x="4" y="212" style="fill:var(--ok);font-size:12px;text-anchor:start;font-weight:700">シュリンキング（失敗が見つかった後）</text></svg></figure>
+<p>買い物の合計が1000円以上なら1割引きにする関数 <code>pay</code> を作ります。ただし、3個以上買うと割引を忘れる、という間違いをわざと入れておきます。</p>
+<p>この間違いを、テストで見つけます。どんな買い物で試すかは自分で考えず、<b>機械に適当に選ばせます</b>。</p>
+<pre><span class="hl-s">/// 合計が1000円以上なら、1割引き
+</span><span class="hl-k">fn</span> <span class="hl-f">pay</span>(prices: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">let</span> sum: <span class="hl-t">u64</span> = <span class="hl-n">0</span>
+    <span class="hl-k">for</span> p <span class="hl-k">in</span> prices { sum += p }
+    <span class="hl-k">if</span> sum &lt; <span class="hl-n">1000</span> { <span class="hl-k">return</span> sum }
+    <span class="hl-k">if</span> prices.len() &gt;= <span class="hl-n">3</span> { <span class="hl-k">return</span> sum }  <span class="hl-c">// わざと入れた間違い
+</span>    sum - sum / <span class="hl-n">10</span>
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">1000円以上なら、必ず安くなる</span><span class="hl-s">"</span> (seed: <span class="hl-t">u64</span>, <span class="hl-k">mut</span> t: std.<span class="hl-t">Tape</span>) {
+    <span class="hl-c">// 0〜4999円の品物を、0〜20個、機械が選ぶ
+</span>    <span class="hl-k">let</span> prices = t.vec(<span class="hl-n">20</span>) { <span class="hl-k">mut</span> t =&gt; t.pick(<span class="hl-n">5000</span>) }
+    <span class="hl-k">let</span> sum: <span class="hl-t">u64</span> = <span class="hl-n">0</span>
+    <span class="hl-k">for</span> p <span class="hl-k">in</span> prices { sum += p }
+    <span class="hl-c">// 1000円以上なら、払う額は合計より安いはず
+</span>    <span class="hl-k">if</span> sum &gt;= <span class="hl-n">1000</span> { <span class="hl-k">assert</span> pay(prices) &lt; sum }
+}</pre>
+<p>動かすと、16個の買い物で失敗しました。でも、16個の値段を見ても、何が悪いのか分かりません。</p>
+<p>そこで Blood は、<code>pay</code> に渡す <code>prices</code> の個数を減らしたり、中の値段を下げたりしながら、同じテストを何度もやり直します。<b>小さくしてもまだ失敗するなら、小さいほうを残します</b>。これを<b>シュリンキング</b>（shrinking、縮小）と呼びます。プロパティベーステストの道具に、よくある機能です。引数が <code>Vec</code> ではなく数1つなら、その数を0に近づけます。</p>
+<figure class="fig" data-fig="tape-shrink" style="margin:1.2rem 0"><svg viewBox="0 0 340 170" role="img" aria-label="16個の値段が、同じ失敗が起こる 0、0、1000 の3個まで縮む" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="4" y="14" style="fill:var(--ng);font-size:12px;text-anchor:start;font-weight:700">初めに失敗した入力：16個、計40,892円</text><g class="b"><rect x="4" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="23.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">700</text></g><g class="b"><rect x="46" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="65.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">679</text></g><g class="b"><rect x="88" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="107.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">2444</text></g><g class="b"><rect x="130" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="149.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">4747</text></g><g class="b"><rect x="172" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="191.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">2090</text></g><g class="b"><rect x="214" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="233.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">1913</text></g><g class="b"><rect x="256" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="275.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">1940</text></g><g class="b"><rect x="298" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="317.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">3299</text></g><g class="b"><rect x="4" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="23.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">390</text></g><g class="b"><rect x="46" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="65.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">201</text></g><g class="b"><rect x="88" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="107.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">4726</text></g><g class="b"><rect x="130" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="149.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">1683</text></g><g class="b"><rect x="172" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="191.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">3431</text></g><g class="b"><rect x="214" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="233.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">3817</text></g><g class="b"><rect x="256" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="275.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">4907</text></g><g class="b"><rect x="298" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="317.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">3925</text></g><path d="M170 84L170 110" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 110L166 103L174 103Z" style="fill:var(--sub)"/><text x="180" y="101" style="fill:var(--sub);font-size:11.5px;text-anchor:start">品物を減らす、値段を下げる</text><g class="b"><rect x="102" y="116" width="42" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="123.0" y="134.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">0</text></g><g class="b"><rect x="149" y="116" width="42" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170.0" y="134.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">0</text></g><g class="b"><rect x="196" y="116" width="42" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="217.0" y="134.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">1000</text></g><text x="170" y="162" style="fill:var(--ok);font-size:12px;text-anchor:middle;font-weight:700">縮めた入力：3個、計1,000円</text></svg></figure>
+<p>残ったのは、0円、0円、1000円の3個だけの買い物です。これなら「個数が関係あるのでは」と見当が付き、<code>pay</code> の <code>prices.len() &gt;= 3</code> にたどり着けます。</p>
+<p>実際の画面には、次のように出ます。</p>
+<pre class="err">fail cases=1 seed=0: assertion_failed: 1000 &gt;= 1000
+  original: bt1_…_16_700_679_2444_4747_…
+  shrink: 67/192 probes
+  reduced: bt1_…_0_3_z2_1000
+  rerun: blood test --replay 'bt1_…_0_3_z2_1000' --engine vm</pre>
+<p>それぞれの行の意味です。</p>
+<div class="scroll"><table style="min-width:0"><thead><tr><th>行</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>original</code></td><td>初めに失敗した買い物。16個で、700円、679円、…</td></tr>
+<tr><td><code>shrink</code></td><td>小さくするために、67回やり直した（上限は192回）</td></tr>
+<tr><td><code>reduced</code></td><td>小さくした買い物。3個で、0円が2つ（<code>z2</code>）と1000円</td></tr>
+<tr><td><code>rerun</code></td><td>このコマンドで、同じ失敗をもう一度起こせる</td></tr>
+</tbody></table></div>
+<p>間違いを直した後に <code>rerun</code> の行を動かすと、通りました。「失敗するはずが通った」という意味の <code style="white-space:normal">NON-DETERMINISTIC (if code is unchanged)</code> も出ますが、コードを直したのなら問題ありません。</p>
+<p>やり直す回数には上限があるので、いちばん小さい入力になるとは限りません。</p>
+
+<h4 id="tape-what"><code>std.Tape</code> とは</h4>
+<p>テストが受け取る <code>t</code> の型が <code>std.Tape</code> です。機械が選んだ数を、選んだ順に書き留める<b>テープ</b>の役目をします。小さくした買い物なら、テープには「3個、0円、0円、1000円」と残っています。</p>
+<p>Blood は、このテープの数を減らしたり小さくしたりして、テストをやり直します。だから、小さくし方を自分で書く必要がありません。</p>
+<p>縮むのは数と <code>Vec</code> だけではありません。試した型では、次のように縮みました。</p>
+<div class="scroll"><table><thead><tr><th>型</th><th>縮み方</th><th>わざと失敗させる条件</th><th>縮んだ結果</th></tr></thead><tbody>
+<tr><td>数</td><td>0に近づく</td><td>-5以下</td><td><code>-5</code></td></tr>
+<tr><td>文字列</td><td>短くなり、文字は <code>a</code> に近づく</td><td>3文字以上</td><td><code>"aaa"</code></td></tr>
+<tr><td>文字列</td><td>失敗に要る文字は残る</td><td><code>Z</code> を含む</td><td><code>"Z"</code></td></tr>
+<tr><td>文字列の <code>Vec</code></td><td>個数も、中の文字列も縮む</td><td>2文字以上の文字列が2つ以上</td><td><code>["aa", "aa"]</code></td></tr>
+<tr><td><code>Vec</code> の <code>Vec</code></td><td>外側も内側も縮む</td><td>合計が50以上</td><td><code>[[10, 40]]</code></td></tr>
+<tr><td>enum、<code>Option</code></td><td>最初の選択肢、<code>.None</code> に近づく</td><td>（ほかのフィールドが原因で失敗）</td><td><code>.Food</code>、<code>.None</code></td></tr>
+</tbody></table></div>
+<p><code>[[10, 40]]</code> は、<code>[[50]]</code> ならもっと小さくできたはずです。いちばん小さい入力になるとは限らない、という例です。文字列は <code>t.ascii(30)</code> で作りました。自作の struct や enum は、<code>@derive(std.Draw)</code> を付ければ <code>t.draw&lt;型の名前&gt;()</code> で作れます。</p>
+
+<h4 id="tape-count">何も付けないと、8通りしか試さない</h4>
+<p>上の例は、ほとんどの入力で失敗するので、すぐに見つかりました。100回に1回しか起こらない間違いを入れると、<code>blood test</code> だけでは見つかりませんでした。8通りは毎回同じ入力なので、何度動かしても同じです。<code>blood test --seeds 500</code> では、201通り目で見つかりました。一度見つかると、次からは <code>blood test</code> だけでも、その入力で失敗しました。まれな間違いを探すときは、回数を増やします。また、<code>if sum &gt;= 1000</code> のような条件が厳しすぎると、ほとんど何も確かめずに通ってしまいます。</p>
+
+<h4 id="tape-or-verify"><code>verify.property</code> とどちらを使うか</h4>
+<p>「<a href="#property">性質を書いて、入力は機械に選ばせる</a>」の <code>verify.property</code> も、<code>std.Tape</code> から入力を作り、失敗を縮めます。</p>
+<div class="scroll"><table style="min-width:0"><thead><tr><th style="min-width:6.5em"></th><th><code>verify.property</code></th><th><code>std.Tape</code> を受け取る <code>test</code></th></tr></thead><tbody>
+<tr><td>準備</td><td><code>pkg/verify</code> を足す</td><td>要らない</td></tr>
+<tr><td>試す回数</td><td>コードに <code>trials: 200</code> と書く</td><td>既定は8通り</td></tr>
+<tr><td>コマンドで回数を増やす</td><td>できなかった（<code>--trials</code> も効かない）。コードを書き換える</td><td><code>--seeds 500</code> や <code>--fuzz 500</code></td></tr>
+<tr><td>性質の書き方</td><td>最後に <code>true</code> か <code>false</code> を返す</td><td><code>assert</code></td></tr>
+</tbody></table></div>
+<p>ふだんは、回数をコードに残せる <code>verify.property</code> をおすすめします。パッケージを足さずに試したいときは、<code>std.Tape</code> を受け取る <code>test</code> で足ります。</p>
+
+<aside class="col" id="contract-property"><h3><code>requires</code>/<code>ensures</code> との関係</h3>
+<div class="scroll"><table style="min-width:0"><thead><tr><th></th><th>意味</th><th>性質のテストでは</th></tr></thead><tbody>
+<tr><td><code>requires</code></td><td>呼ぶ前に成り立つべきこと</td><td>その関数に渡してよい入力の範囲</td></tr>
+<tr><td><code>ensures</code></td><td>終わったときに成り立つこと</td><td>確かめたい性質</td></tr>
+</tbody></table></div>
+<p><code>ensures</code> を書いた関数なら、<code>std.Tape</code> で作った入力を渡して呼ぶだけで、性質のテストになりました。破れると <code>ensures_violation</code> で失敗し、入力も縮みます。</p>
+<p>一方、<code>requires</code> は入力を選んではくれません。範囲の外の入力は、飛ばされずに <code>requires_violation</code> で失敗しました。範囲は、テストの側で合わせます。ただし、その関数を<b>呼ぶ側</b>のコードを試しているなら、<code>requires</code> も「正しく呼んでいるか」を調べる性質になります。「変換して戻すと元と同じ」のように、2つ以上の関数にまたがる性質は、テストに書くほうが向いています。契約の書き方は「<a href="blood-contracts.html">requires と ensures</a>」にあります。</p></aside>
 </main></body></html>

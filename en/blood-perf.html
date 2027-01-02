@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Measuring speed and memory: compare before and after in numbers</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Measuring speed and memory: profiler and benchmarks</title>
 <style>
 :root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
 @media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
@@ -47,7 +47,7 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 </style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
-<h1>Measuring speed and memory: compare before and after in numbers</h1>
+<h1>Measuring speed and memory: profiler and benchmarks</h1>
 <p class="sub">Measured with Blood 0.0.30 on macOS arm64 (Apple M4 Pro). The numbers are only a guide, from this one Mac.</p>
 
 <h2 id="goal">What we want to do</h2>
@@ -194,17 +194,24 @@ COMPARE (v1): FASTER — insns improved
 <p>You don't have to give up a fix because of the verdict. <b>See which number went up</b>, and you'll know what to fix next.</p>
 <p><code>blood bench</code> also has <code>--save</code> and <code>--compare</code>. When I added one needless copy to <code>count_vec</code>, it noticed 8% more instructions in the 10-name version and reported it with exit status 2. The median time showed no difference.</p>
 
-<h2 id="budget">Keep it from coming back: @budget</h2>
-<p>Allocations you removed can return with a later change. Write the limit in the code, and a test will tell you.</p>
+<h2 id="budget">Get a failing test when allocations grow: @budget</h2>
+<p>In "<a href="#allocations">Find copies you didn't notice</a>", changing <code>notes.get(i)?</code> to <code>notes[i]</code> cut the memory allocations from 100 to 0.</p>
+<p>But later, someone who doesn't know why might go back to the version that copies with <code>notes.get(i)?</code>. <b>The answer is the same, so ordinary tests still pass, and no one notices that the allocations came back</b>.</p>
+<p>So write a promise in the code: "this function never allocates memory." A budget is an amount you may spend, and <code>max_heap_allocs: 0</code> means "zero allocations allowed."</p>
 <pre>@budget(max_heap_allocs: <span class="hl-n">0</span>)
 <span class="hl-k">fn</span> <span class="hl-f">total_checked</span>(notes: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;) -&gt; <span class="hl-t">u64</span> { total_borrow(notes) }
 
 <span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">allocates nothing</span><span class="hl-s">"</span> {
     <span class="hl-k">assert</span> total_checked(memos(<span class="hl-n">100</span>)) &gt; <span class="hl-n">0</span>
 }</pre>
-<p>When I called <code>total_get</code> inside instead of <code>total_borrow</code>, it stopped at the first allocation.</p>
+<p>When I switched the call inside to <code>total_get</code>, the test failed even though the answer was right. The first allocation went over the budget and stopped it.</p>
 <pre class="err">trap: heap_budget_exceeded</pre>
-<p>According to the official guide, a function with a budget is no longer inlined into its callers. It advises putting the budget on a small function for tests, as above, rather than on the function you ship. You can also limit steps (<code>max_steps</code>) and buffer copies (<code>max_buffer_copies</code>); I haven't tried those.</p>
+<div class="scroll"><table style="min-width:0"><thead><tr><th>Code</th><th>Allocations</th><th>Test that only checks the answer</th><th>Test with <code>@budget</code></th></tr></thead><tbody>
+<tr><td><code>notes[i]</code></td><td>0</td><td>Passes</td><td>Passes</td></tr>
+<tr><td>Back to <code>notes.get(i)?</code></td><td>100</td><td>Passes (no one notices)</td><td><b>Fails (you notice)</b></td></tr>
+</tbody></table></div>
+<p>An <code>assert</code> on the difference of <code>heap_allocs()</code>, as in the earlier section, would notice too. <code>@budget</code> saves you the counting lines, and it stops at the allocation that went over. It counts more than the function's own allocations: those made in the functions it calls, and in the ones they call, are added up too. Either way, use long memos. Short ones don't allocate, so the test passed even with the version that copies.</p>
+<p>I put <code>@budget</code> not on <code>total_borrow</code>, the function you ship, but on <code>total_checked</code>, a function for tests that only calls it. According to the official guide, a function with a budget is no longer inlined into its callers, so it advises splitting them like this. You can also limit steps (<code>max_steps</code>) and buffer copies (<code>max_buffer_copies</code>); I haven't tried those.</p>
 
 <h2 id="choose">Which one to use</h2>
 <div class="scroll"><table style="min-width:0"><thead><tr><th>What you want to know</th><th>What to use</th></tr></thead><tbody>
@@ -213,7 +220,7 @@ COMPARE (v1): FASTER — insns improved
 <tr><td>Where it allocates memory</td><td><code>blood profile ENTRY --alloc</code></td></tr>
 <tr><td>How many times a function allocates</td><td>the difference of <code>std.perf.heap_allocs()</code></td></tr>
 <tr><td>Whether it got worse than before</td><td><code>--save</code> and <code>--compare</code></td></tr>
-<tr><td>Whether it stays that way</td><td><code>@budget</code></td></tr>
+<tr><td>Whether a later change brought allocations back</td><td><code>@budget</code></td></tr>
 </tbody></table></div>
 
 <aside class="col" id="measuring-tips"><h3>What to watch for when measuring</h3>

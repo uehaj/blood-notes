@@ -1,4 +1,6 @@
 {
  "blood-concurrency.html f84d5fe9": "worker_violation",
- "en/blood-concurrency.html 04e8f914": "worker_violation"
+ "blood-testing.html 32afaab8": "test failed",
+ "en/blood-concurrency.html 04e8f914": "worker_violation",
+ "en/blood-testing.html 4c62cb0c": "test failed"
 }

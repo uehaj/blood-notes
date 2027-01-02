@@ -408,27 +408,50 @@ def effect_slots():
     return fig(158, ("Blood の戻り値、fails、needs が、Effect 型の Success、Error、Requirements にそれぞれ対応する", "Blood's return type, fails and needs line up with Success, Error and Requirements in the Effect type"), *out)
 
 
-def impression_design():
-    out = [box(4, 50, 92, 46, ("土台の言語", "base language"), size=11.5), arrow([(99, 73), (117, 73)])]
-    for y, label, kind in ((6, ("変えるべきところを変える", "change what should change"), "run"), (54, ("変えるべきでないところを守る", "keep what shouldn't"), "ok"), (102, ("欲しかった機能を入れる", "add what people wanted"), "run")):
-        out.append(box(120, y, 176, 38, label, kind, size=11.5))
-    out += [arrow([(208, 142), (208, 156)]), box(120, 158, 176, 34, ("1つにまとまった言語", "one coherent language"), "ok", size=12)]
-    return fig(198, ("土台の言語を見定め、変える所、守る所、足す機能を選んで、1つの言語にまとめる", "Pick a base language, choose what to change, keep, and add, and pull it into one language"), *out)
-
-
-def impression_effort():
-    out = [text(4, 14, ("私の見立て", "My view"), 12, "sub", "start", bold=True), box(4, 62, 84, 46, ("AI の開発力", "AI's power"), "run", size=12)]
-    for y, rows, kind, dash in ((6, [("速さ、量、PR の数", "speed, volume, PR count"), ("だけを追わない", "not these alone")], "", True), (92, [("整合性、統合性、品質", "consistency, unity, quality"), ("ここに振り向ける", "the power goes here")], "ok", False)):
-        out.append(box(136, y, 196, 58, rows, kind, dash=dash, size=12))
-    out += [arrow([(91, 76), (110, 76), (110, 35), (133, 35)], dash=True), arrow([(91, 94), (110, 94), (110, 121), (133, 121)], "ok")]
-    return fig(156, ("筆者の見立て。AI の開発力を、速さや量だけでなく、整合性、統合性、品質に振り向ける", "The author's view: AI's power goes not only to speed and volume but to consistency, unity, and quality"), *out)
-
-
 def uncovered_map():
     out = ['<rect x="4" y="4" width="332" height="150" rx="10" style="fill:var(--panel);stroke:var(--line)"/>', text(16, 24, ("Blood にあるもの", "What Blood has"), 12.5, anchor="start", bold=True),
            box(16, 36, 140, 104, [("このノートの章", "chapters here"), ("試して書いた", "tried and written")], "ok", size=12), box(168, 36, 156, 48, ("次に書く候補", "next candidates"), "run", size=12), box(168, 92, 156, 48, ("調べていないこと", "not checked"), dash=True, size=12),
            box(4, 166, 332, 34, ("Blood にまだないもの →「まだないもの」の章", "What Blood lacks → see that chapter"), "ng", size=12)]
     return fig(206, ("Blood にあるもののうち、このノートの章、次に書く候補、調べていないこと。Blood にまだないものは別の章", "Within what Blood has: chapters here, next candidates, and things not checked. What Blood lacks is in another chapter"), *out)
+
+
+def test_cache():
+    out = [text(44, 14, ("変えた", "changed"), 11.5, "run", bold=True)]
+    for y, names, kind, res in ((22, ("rate", "tax", ("税のテスト", "tax test")), "run", ("動かす", "run")), (82, ("greet", None, ("挨拶のテスト", "greet test")), "ok", ("前の結果を使う", "reuse the result"))):
+        out.append(box(4, y, 80, 36, names[0], kind, mono=True, size=12))
+        if names[1]:
+            out += [arrow([(87, y + 18), (103, y + 18)]), box(106, y, 54, 36, names[1], kind, mono=True, size=12), arrow([(163, y + 18), (179, y + 18)])]
+        else:
+            out.append(arrow([(87, y + 18), (179, y + 18)]))
+        out += [box(182, y, 84, 36, names[2], kind, size=11.5), text(224, y + 51, res, 11.5, kind, bold=True)]
+    return fig(140, ("rate を変えると、tax を通してそれを使うテストだけが動く。greet のテストは前の結果を使う", "Changing rate reruns only the test that reaches it through tax. The greet test reuses its result"), *out)
+
+
+def shrink_steps():
+    rows = (("1", ("性質を書く", "Write a property"), ("1000円以上なら、必ず安くなる", "cheaper at 1,000 yen or more"), ""),
+            ("2", ("機械が入力を選んで試す", "The machine picks inputs and tries them"), ("8通り、200通り、…", "8 cases, 200 cases, …"), ""),
+            ("3", ("性質を破る入力が見つかる", "An input breaks the property"), ("16個の買い物で失敗", "fails with 16 items"), "ng"),
+            ("4", ("失敗した入力を小さくする", "Make that input smaller"), ("3個の買い物まで縮む", "down to 3 items"), "ok"))
+    out = [text(4, 14, ("プロパティベーステスト", "Property-based testing"), 12, "sub", "start", bold=True)]
+    for i, (n, head, sub, kind) in enumerate(rows):
+        y = 22 + i * 58 + (24 if i == 3 else 0)
+        out.append(box(4, y, 332, 44, "", kind))
+        out += [text(20, y + 27, n, 14, "sub", bold=True), text(36, y + 18, head, 12, "ink", "start", bold=True), text(36, y + 35, sub, 11.5, "sub", "start")]
+        if i < 2:
+            out.append(arrow([(170, y + 46), (170, y + 57)]))
+    out += [arrow([(310, 184), (310, 218)]), text(4, 212, ("シュリンキング（失敗が見つかった後）", "Shrinking (after a failure is found)"), 12, "ok", "start", bold=True)]
+    return fig(268, ("性質を書き、機械が入力を選んで試し、性質を破る入力が見つかったら、シュリンキングがその入力を小さくする", "Write a property, let the machine try inputs, and when one breaks the property, shrinking makes it smaller"), *out)
+
+
+def tape_shrink():
+    out = [text(4, 14, ("初めに失敗した入力：16個、計40,892円", "First failing input: 16 prices, 40,892 yen in total"), 12, "ng", "start", bold=True)]
+    for i, n in enumerate((700, 679, 2444, 4747, 2090, 1913, 1940, 3299, 390, 201, 4726, 1683, 3431, 3817, 4907, 3925)):
+        out.append(box(4 + i % 8 * 42, 24 + i // 8 * 30, 38, 24, str(n), "ng", mono=True, size=10.5))
+    out += [arrow([(170, 84), (170, 110)]), text(180, 101, ("品物を減らす、値段を下げる", "fewer items, lower prices"), 11.5, "sub", "start")]
+    for i, n in enumerate((0, 0, 1000)):
+        out.append(box(102 + i * 47, 116, 42, 28, str(n), "ok", mono=True, size=12))
+    out.append(text(170, 162, ("縮めた入力：3個、計1,000円", "After shrinking: 3 prices, 1,000 yen in total"), 12, "ok", bold=True))
+    return fig(170, ("16個の値段が、同じ失敗が起こる 0、0、1000 の3個まで縮む", "Sixteen prices shrink to three, 0, 0, and 1000, that still fail"), *out)
 
 
 def perf_loop():
@@ -484,7 +507,7 @@ def perf_grow():
     return fig(162, ("空から足すと広い場所を何度も取り直す。with_capacity なら1回で済む", "Pushing onto an empty Vec moves to a bigger place again and again; with_capacity does it once"), *out)
 
 
-FIGS = {f.__name__.replace("_", "-"): f for f in (impression_design, impression_effort, uncovered_map, perf_loop, perf_bench, perf_scan, perf_copy, perf_grow, pass_ways, borrow_time, shared_mut, releases, fork_tree, sealed, unsafe_reach, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, enum_rec, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
+FIGS = {f.__name__.replace("_", "-"): f for f in (test_cache, shrink_steps, tape_shrink, uncovered_map, perf_loop, perf_bench, perf_scan, perf_copy, perf_grow, pass_ways, borrow_time, shared_mut, releases, fork_tree, sealed, unsafe_reach, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, enum_rec, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
 
 
 def line(name):

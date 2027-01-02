@@ -196,7 +196,14 @@
   "snapshot",
   "states",
   "which",
-  "run"
+  "run",
+  "behind",
+  "reuse",
+  "tape",
+  "tape-what",
+  "tape-count",
+  "tape-or-verify",
+  "contract-property"
  ],
  "perf": [
   "goal",
@@ -373,7 +380,8 @@
  "impression": [
   "for-humans",
   "batteries",
-  "quality"
+  "quality",
+  "taste"
  ],
  "uncovered": [
   "goal",

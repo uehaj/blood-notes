@@ -120,7 +120,7 @@ main{max-width:1060px}
 .tile svg{display:block;width:150px;height:75px;margin:0 auto}
 .tile .pic.no{font-size:2rem;font-weight:800;text-align:center;height:calc(75px + 1.4rem)}
 .tile b{display:block;padding:.65rem .9rem 0;line-height:1.4}.tile small{display:block;padding:.2rem .9rem .8rem;font-size:.8rem;line-height:1.6;opacity:.82}
-.new{display:inline-block;margin-left:.3rem;padding:.1rem .45rem;border-radius:999px;background:#b5152f;color:#fff;font-size:.68rem;font-weight:700;line-height:1.4;letter-spacing:.04em;vertical-align:.12em}
+.new{display:inline-block;margin-left:.3rem;padding:.1rem .45rem;border-radius:999px;background:#15803d;color:#fff;font-size:.68rem;font-weight:700;line-height:1.4;letter-spacing:.04em;vertical-align:.12em}
 .l,.d,.f,.thick,path.w{stroke:var(--c);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .f{fill:color-mix(in srgb,var(--c) 16%,var(--bg))}.d{stroke-dasharray:4 4}.s{fill:var(--c)}.thick{stroke-width:5}path.w{stroke:var(--bg)}
 svg text{font-family:"SF Mono",Menlo,"Hiragino Sans",monospace;font-weight:700;text-anchor:middle;fill:var(--c)}svg text.w{fill:var(--bg)}

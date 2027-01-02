@@ -192,8 +192,8 @@ t = t.replace("<title>", TAGS + "\n<title>", 1)
 i = t.index("</style>")
 t = t[:i] + STAR_CSS + """
 header .quick b { display:none; }
-.quick a.new::after { content:"NEW"; margin-left:.45rem; padding:.08rem .4rem; border-radius:999px; background:#b5152f; color:#fff; font-size:.62rem; font-weight:700; vertical-align:.1em; }
-.quick a.new.on::after { background:#fff; color:#b5152f; }
+.quick a.new::after { content:"NEW"; margin-left:.45rem; padding:.08rem .4rem; border-radius:999px; background:#15803d; color:#fff; font-size:.62rem; font-weight:700; vertical-align:.1em; }
+.quick a.new.on::after { background:#fff; color:#15803d; }
 #q { width:100%; margin:.3rem 0 .4rem; padding:.45rem .6rem; font-size:16px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:6px; }
 #kb { display:none; }
 @media (min-width:761px) { #kb { display:block; margin:0 0 .2rem; padding:.25rem .6rem; border:0; border-radius:6px; background:none; color:var(--fg); font:inherit; font-size:.78rem; cursor:pointer; } #kb:hover { background:var(--border); } }

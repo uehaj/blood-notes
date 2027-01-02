@@ -102,11 +102,17 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
     <span class="hl-k">assert</span> r <span class="hl-k">is</span> .<span class="hl-t">Err</span>(.<span class="hl-t">NoPeople</span>)
 }</pre>
 
-<h2 id="table">Technique 1: repeat with different conditions, like a table</h2>
-<p>Repeat the same check while only changing the input. Putting the input in the label lets you tell which input failed.</p>
-<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">the total stays the same regardless of headcount</span><span class="hl-s">"</span> {
-    <span class="hl-k">for</span> people <span class="hl-k">in</span> <span class="hl-n">1</span>..=<span class="hl-n">5</span> {
-        std.<span class="hl-k">test</span>.assert_eq(<span class="hl-s">"</span><span class="hl-s">people=$people</span><span class="hl-s">"</span>, sum(split(<span class="hl-n">1000</span>, people)), <span class="hl-n">1000</span>)
+<h2 id="table">Technique 1: repeat with different conditions, like a table (table-driven testing)</h2>
+<p>List inputs and expected answers in a table, and repeat the same check for each row. To try one more case, just add a row. Put the input in the label, and you can tell which row failed.</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">what the first person pays</span><span class="hl-s">"</span> {
+    <span class="hl-c">// (total, people, first share)
+</span>    <span class="hl-k">let</span> cases: <span class="hl-t">Vec</span>&lt;(<span class="hl-t">u64</span>, <span class="hl-t">u64</span>, <span class="hl-t">u64</span>)&gt; = [
+        (<span class="hl-n">900</span>, <span class="hl-n">3</span>, <span class="hl-n">300</span>),
+        (<span class="hl-n">1000</span>, <span class="hl-n">3</span>, <span class="hl-n">334</span>),
+        (<span class="hl-n">1</span>, <span class="hl-n">2</span>, <span class="hl-n">1</span>),
+    ]
+    <span class="hl-k">for</span> c <span class="hl-k">in</span> cases {
+        std.<span class="hl-k">test</span>.assert_eq(<span class="hl-s">"</span><span class="hl-s">total=${c.0} people=${c.1}</span><span class="hl-s">"</span>, split(c.<span class="hl-n">0</span>, c.<span class="hl-n">1</span>)[<span class="hl-n">0</span>], c.<span class="hl-n">2</span>)
     }
 }</pre>
 
@@ -115,7 +121,7 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 <ul><li><a href="#property">Write a property and let the machine pick the inputs</a></li><li><a href="#oracle">Compare against a slower, more trustworthy version</a></li><li><a href="#mutation">Break it on purpose to see if the tests notice</a></li><li><a href="#states">Check every possible state</a></li></ul>
 <p>First run <code>blood pkg add verify</code> once.</p>
 
-<h2 id="property">Technique 2: write a property and let the machine pick the inputs</h2>
+<h2 id="property">Technique 2: write a property and let the machine pick the inputs (property-based testing)</h2>
 <p>Instead of an answer like "1000 yen among 3 people gives 334, 333, 333," write <b>something that holds for every valid input</b>. Here, a valid input means at least one person. This is called property-based testing. For bill-splitting, it's "the shares add back up to the original amount." On its own, this won't catch a bug that makes one person pay the whole thing. For real use, you'd add something like "the difference is at most 1 yen" too.</p>
 <figure class="fig" data-fig="property-loop" style="margin:1.2rem 0"><svg viewBox="0 0 340 234" role="img" aria-label="Pick an input, run the function, check the property; repeat up to 200 times, or shrink the input and report it" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="20" y="4" width="190" height="38" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="115.0" y="27.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">pick an input</text></g><path d="M115 46L115 62" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M115 62L111 55L119 55Z" style="fill:var(--sub)"/><g class="b"><rect x="20" y="66" width="190" height="38" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="115.0" y="89.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">split(total, people)</text></g><path d="M115 108L115 124" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M115 124L111 117L119 117Z" style="fill:var(--sub)"/><g class="b"><rect x="20" y="128" width="190" height="38" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="115.0" y="151.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">does it add up to the total?</text></g><path d="M214 147L270 147L270 23L214 23" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M214 23L221 27L221 19Z" style="fill:var(--ok)"/><text x="276" y="80" style="fill:var(--ok);font-size:12px;text-anchor:start;font-weight:700">yes</text><text x="276" y="97" style="fill:var(--sub);font-size:12px;text-anchor:start">up to 200</text><path d="M115 170L115 190" style="fill:none;stroke:var(--ng);stroke-width:1.6"/><path d="M115 190L111 183L119 183Z" style="fill:var(--ng)"/><text x="125" y="185" style="fill:var(--ng);font-size:12px;text-anchor:start;font-weight:700">no</text><g class="b"><rect x="20" y="194" width="300" height="36" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="170.0" y="216.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">shrink to a small input that still fails</text></g></svg></figure>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">the total always adds back to the original amount</span><span class="hl-s">"</span> {
@@ -130,7 +136,7 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 <p><code>draws [1, 1]</code> shows the values that were picked. Since 1 is added to get the headcount, this amounts to "split 1 yen between 2 people." A failing input is automatically shrunk down to a small input that still triggers the same failure (shrinking).</p>
 <p>Since it only tries 200 times, passing doesn't amount to a proof.</p>
 
-<h2 id="oracle">Technique 3: compare against a slower, more trustworthy version</h2>
+<h2 id="oracle">Technique 3: compare against a slower, more trustworthy version (differential testing)</h2>
 <p>The version that hands out yen one at a time in order is slow, but less likely to have a mistake. We compare whether the two give the same answer across various inputs (differential testing).</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">split_slow</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
     <span class="hl-k">let</span> out: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; = <span class="hl-t">Vec</span>.filled(people, <span class="hl-n">0</span>)
@@ -147,7 +153,7 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 <p>Running it against the broken version prints the mismatching input and both answers.</p>
 <pre class="err">smallest diverging input found (1, 2): fast [0, 0], oracle [1, 0]</pre>
 
-<h2 id="mutation">Technique 4: break it on purpose to see if the tests notice</h2>
+<h2 id="mutation">Technique 4: break it on purpose to see if the tests notice (mutation testing)</h2>
 <p>Like the first example, some tests pass without catching anything. We deliberately break the function and check whether the test notices (mutation testing). If it doesn't notice, this check itself fails.</p>
 <pre><span class="hl-k">fn</span> <span class="hl-f">split_bug</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt; {
     <span class="hl-t">Vec</span>.filled(people, total / people)      <span class="hl-c">// version that forgets to hand out the remainder
@@ -163,7 +169,7 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 }</pre>
 <p>You write the broken version yourself.</p>
 
-<h2 id="fake">Technique 5: swap in a fake for the outside world</h2>
+<h2 id="fake">Technique 5: swap in a fake for the outside world (test doubles)</h2>
 <p>Output to the screen is caught with <code>Stdio.Capture</code> and inspected as a string.</p>
 <pre><span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">report</span>(total: <span class="hl-t">u64</span>, people: <span class="hl-t">u64</span>) <span class="hl-k">needs</span> { std.sys.<span class="hl-t">Stdio</span> } <span class="hl-k">fails</span> { std.sys.<span class="hl-t">IoError</span> } {
     <span class="hl-k">for</span> x <span class="hl-k">in</span> split(total, people) { std.sys.<span class="hl-t">Stdio</span>.write_out(<span class="hl-s">"</span><span class="hl-s">$x yen</span><span class="hl-s">\n</span><span class="hl-s">"</span>)? }
@@ -191,14 +197,14 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
     }
 }</pre>
 
-<h2 id="snapshot">Technique 6: remember the whole output</h2>
+<h2 id="snapshot">Technique 6: remember the whole output (snapshot testing)</h2>
 <p>Write the expected output into the code, and fail if it changes (snapshot testing).</p>
 <pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">compare the whole output</span><span class="hl-s">"</span> {
     std.<span class="hl-k">test</span>.expect(<span class="hl-s">"</span><span class="hl-s">${split(1000, 3)}</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">[334, 333, 333]</span><span class="hl-s">"</span>)
 }</pre>
 <p>When you change the output on purpose, <code>blood test --update</code> rewrites the expected value. Since <b>this changes the source file</b>, check the diff so you don't let a wrong output get remembered as correct.</p>
 
-<h2 id="states">Technique 7: check every possible state</h2>
+<h2 id="states">Technique 7: check every possible state (model checking)</h2>
 <p>Mistakes involving ordering or concurrency are hard to catch just by changing inputs. When there are few enough states to walk to the end, <code>pkg/verify</code> can check every state the model can reach. For the moves listed in the model, <code>conform</code> checks whether the real program ends up in the same states. See "<a href="lock-statechart.html">Model checking</a>" for more.</p>
 
 <h2 id="which">Which one to use</h2>
@@ -223,4 +229,98 @@ pre+p,.scroll+p{margin-top:14px}</style><style id="hl">.hl-k{color:#9a2458}.hl-s
 <tr><td><code>blood test --update</code></td><td>Rewrites the expected value for "<a href="#snapshot">Remember the whole output</a>"</td></tr>
 </tbody></table></div>
 <p class="sub">There's also <code>std.test.expect_trap</code> for checking that something deliberately traps, but it requires writing permission to use a C feature (<code>ffi</code>) in <code>package.blood</code>, so I didn't try it. Error messages are shown with parts omitted.</p>
+
+<h2 id="behind">What <code>blood test</code> does behind the scenes</h2>
+<p>One built-in mechanism skips tests that don't need to run, and another makes the cause of a failure easier to find. Everything in this section was tried with 0.0.30.</p>
+
+<h3 id="reuse">Run only the affected tests</h3>
+<p>If a test passed before and its result can't have changed, it isn't run again; the earlier result is used.</p>
+<figure class="fig" data-fig="test-cache" style="margin:1.2rem 0"><svg viewBox="0 0 340 140" role="img" aria-label="Changing rate reruns only the test that reaches it through tax. The greet test reuses its result" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="44" y="14" style="fill:var(--run);font-size:11.5px;text-anchor:middle;font-weight:700">changed</text><g class="b"><rect x="4" y="22" width="80" height="36" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="44.0" y="44.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">rate</text></g><path d="M87 40L103 40" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M103 40L96 36L96 44Z" style="fill:var(--sub)"/><g class="b"><rect x="106" y="22" width="54" height="36" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="133.0" y="44.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">tax</text></g><path d="M163 40L179 40" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M179 40L172 36L172 44Z" style="fill:var(--sub)"/><g class="b"><rect x="182" y="22" width="84" height="36" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="224.0" y="44.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">tax test</text></g><text x="224" y="73" style="fill:var(--run);font-size:11.5px;text-anchor:middle;font-weight:700">run</text><g class="b"><rect x="4" y="82" width="80" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="44.0" y="104.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">greet</text></g><path d="M87 100L179 100" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M179 100L172 96L172 104Z" style="fill:var(--sub)"/><g class="b"><rect x="182" y="82" width="84" height="36" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="224.0" y="104.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">greet test</text></g><text x="224" y="133" style="fill:var(--ok);font-size:11.5px;text-anchor:middle;font-weight:700">reuse the result</text></svg></figure>
+<p>I put the functions in the figure, two tests, and one function no test uses in a single file, and tried it.</p>
+<div class="scroll"><table style="min-width:0"><thead><tr><th>What I changed</th><th>Tests run</th><th>Results reused</th></tr></thead><tbody>
+<tr><td>Nothing</td><td>0</td><td>2</td></tr>
+<tr><td>The body of <code>rate</code></td><td>1</td><td>1</td></tr>
+<tr><td>A function no test uses</td><td>0</td><td>2</td></tr>
+<tr><td>Only added a comment</td><td>0</td><td>2</td></tr>
+</tbody></table></div>
+<p>Even within one file, only the related test ran. It seems to track changes by <b>definition</b>, such as a function, not by file. <a href="https://github.com/anomalyco/blood/blob/v0.0.30/docs/invariants.md">The compiler's design rules</a> also say, about its internal steps, that everything read goes into the key used to look up earlier results.</p>
+<p>Some tests run every time. Tests that failed, and tests that use <code>MemFs</code>, <code>Stdio.Capture</code>, or <code>Clock.Test</code> from "<a href="#fake">swap in a fake for the outside world</a>", ran every time. A test that only swaps in a service of my own reused its result. With <code>--release</code> or <code>--engine vm</code>, every test ran.</p>
+<p>Checking types and so on (<code>blood check</code>) reuses results too. According to <a href="https://github.com/anomalyco/blood/blob/v0.0.30/README.md">the official README</a>, in Blood's own 3.6 million lines, checking a one-line change to a compiler function took about 0.2 seconds. That is the time for checking, not for tests. The README doesn't give the conditions, and I haven't measured it.</p>
+
+<h3 id="tape">Shrinking: make a failing input smaller automatically</h3>
+<p>This comes in after "<a href="#property">write a property and let the machine pick the inputs</a>" finds a failure, and makes the cause easier to see.</p>
+<figure class="fig" data-fig="shrink-steps" style="margin:1.2rem 0"><svg viewBox="0 0 340 268" role="img" aria-label="Write a property, let the machine try inputs, and when one breaks the property, shrinking makes it smaller" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="4" y="14" style="fill:var(--sub);font-size:12px;text-anchor:start;font-weight:700">Property-based testing</text><g class="b"><rect x="4" y="22" width="332" height="44" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="48.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="20" y="49" style="fill:var(--sub);font-size:14px;text-anchor:middle;font-weight:700">1</text><text x="36" y="40" style="fill:var(--ink);font-size:12px;text-anchor:start;font-weight:700">Write a property</text><text x="36" y="57" style="fill:var(--sub);font-size:11.5px;text-anchor:start">cheaper at 1,000 yen or more</text><path d="M170 68L170 79" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 79L166 72L174 72Z" style="fill:var(--sub)"/><g class="b"><rect x="4" y="80" width="332" height="44" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="170.0" y="106.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="20" y="107" style="fill:var(--sub);font-size:14px;text-anchor:middle;font-weight:700">2</text><text x="36" y="98" style="fill:var(--ink);font-size:12px;text-anchor:start;font-weight:700">The machine picks inputs and tries them</text><text x="36" y="115" style="fill:var(--sub);font-size:11.5px;text-anchor:start">8 cases, 200 cases, …</text><path d="M170 126L170 137" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 137L166 130L174 130Z" style="fill:var(--sub)"/><g class="b"><rect x="4" y="138" width="332" height="44" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="170.0" y="164.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="20" y="165" style="fill:var(--sub);font-size:14px;text-anchor:middle;font-weight:700">3</text><text x="36" y="156" style="fill:var(--ink);font-size:12px;text-anchor:start;font-weight:700">An input breaks the property</text><text x="36" y="173" style="fill:var(--sub);font-size:11.5px;text-anchor:start">fails with 16 items</text><g class="b"><rect x="4" y="220" width="332" height="44" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170.0" y="246.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="20" y="247" style="fill:var(--sub);font-size:14px;text-anchor:middle;font-weight:700">4</text><text x="36" y="238" style="fill:var(--ink);font-size:12px;text-anchor:start;font-weight:700">Make that input smaller</text><text x="36" y="255" style="fill:var(--sub);font-size:11.5px;text-anchor:start">down to 3 items</text><path d="M310 184L310 218" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M310 218L306 211L314 211Z" style="fill:var(--sub)"/><text x="4" y="212" style="fill:var(--ok);font-size:12px;text-anchor:start;font-weight:700">Shrinking (after a failure is found)</text></svg></figure>
+<p>Let's write a function <code>pay</code> that takes 10% off when the total is 1,000 yen or more. I put in a bug on purpose: it forgets the discount when you buy three or more items.</p>
+<p>We want a test to find this bug. Instead of thinking up what to buy, we <b>let the machine pick at random</b>.</p>
+<pre><span class="hl-s">/// 10% off when the total is 1000 yen or more
+</span><span class="hl-k">fn</span> <span class="hl-f">pay</span>(prices: <span class="hl-t">Vec</span>&lt;<span class="hl-t">u64</span>&gt;) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">let</span> sum: <span class="hl-t">u64</span> = <span class="hl-n">0</span>
+    <span class="hl-k">for</span> p <span class="hl-k">in</span> prices { sum += p }
+    <span class="hl-k">if</span> sum &lt; <span class="hl-n">1000</span> { <span class="hl-k">return</span> sum }
+    <span class="hl-k">if</span> prices.len() &gt;= <span class="hl-n">3</span> { <span class="hl-k">return</span> sum }  <span class="hl-c">// a bug, put in on purpose
+</span>    sum - sum / <span class="hl-n">10</span>
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">always cheaper at 1000 yen or more</span><span class="hl-s">"</span> (seed: <span class="hl-t">u64</span>, <span class="hl-k">mut</span> t: std.<span class="hl-t">Tape</span>) {
+    <span class="hl-c">// the machine picks 0 to 20 items, 0 to 4999 yen each
+</span>    <span class="hl-k">let</span> prices = t.vec(<span class="hl-n">20</span>) { <span class="hl-k">mut</span> t =&gt; t.pick(<span class="hl-n">5000</span>) }
+    <span class="hl-k">let</span> sum: <span class="hl-t">u64</span> = <span class="hl-n">0</span>
+    <span class="hl-k">for</span> p <span class="hl-k">in</span> prices { sum += p }
+    <span class="hl-c">// at 1000 yen or more, you should pay less than the total
+</span>    <span class="hl-k">if</span> sum &gt;= <span class="hl-n">1000</span> { <span class="hl-k">assert</span> pay(prices) &lt; sum }
+}</pre>
+<p>Running it failed on a purchase of 16 items. But looking at 16 prices doesn't tell you what is wrong.</p>
+<p>So Blood removes items from the <code>prices</code> passed to <code>pay</code> and lowers the prices in it, running the same test again and again. <b>If the smaller purchase still fails, it keeps the smaller one</b>. This is called <b>shrinking</b>, a common feature of property-based testing tools. If the argument is a single number instead of a <code>Vec</code>, it moves that number toward 0.</p>
+<figure class="fig" data-fig="tape-shrink" style="margin:1.2rem 0"><svg viewBox="0 0 340 170" role="img" aria-label="Sixteen prices shrink to three, 0, 0, and 1000, that still fail" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="4" y="14" style="fill:var(--ng);font-size:12px;text-anchor:start;font-weight:700">First failing input: 16 prices, 40,892 yen in total</text><g class="b"><rect x="4" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="23.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">700</text></g><g class="b"><rect x="46" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="65.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">679</text></g><g class="b"><rect x="88" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="107.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">2444</text></g><g class="b"><rect x="130" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="149.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">4747</text></g><g class="b"><rect x="172" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="191.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">2090</text></g><g class="b"><rect x="214" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="233.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">1913</text></g><g class="b"><rect x="256" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="275.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">1940</text></g><g class="b"><rect x="298" y="24" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="317.0" y="39.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">3299</text></g><g class="b"><rect x="4" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="23.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">390</text></g><g class="b"><rect x="46" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="65.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">201</text></g><g class="b"><rect x="88" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="107.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">4726</text></g><g class="b"><rect x="130" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="149.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">1683</text></g><g class="b"><rect x="172" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="191.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">3431</text></g><g class="b"><rect x="214" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="233.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">3817</text></g><g class="b"><rect x="256" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="275.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">4907</text></g><g class="b"><rect x="298" y="54" width="38" height="24" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="317.0" y="69.8" style="fill:var(--ink);font-size:10.5px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">3925</text></g><path d="M170 84L170 110" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M170 110L166 103L174 103Z" style="fill:var(--sub)"/><text x="180" y="101" style="fill:var(--sub);font-size:11.5px;text-anchor:start">fewer items, lower prices</text><g class="b"><rect x="102" y="116" width="42" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="123.0" y="134.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">0</text></g><g class="b"><rect x="149" y="116" width="42" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="170.0" y="134.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">0</text></g><g class="b"><rect x="196" y="116" width="42" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="217.0" y="134.3" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">1000</text></g><text x="170" y="162" style="fill:var(--ok);font-size:12px;text-anchor:middle;font-weight:700">After shrinking: 3 prices, 1,000 yen in total</text></svg></figure>
+<p>What is left is a purchase of just three items: 0, 0, and 1,000 yen. Now you can guess that the number of items matters, and that leads you to <code>prices.len() &gt;= 3</code> in <code>pay</code>.</p>
+<p>The actual output looks like this.</p>
+<pre class="err">fail cases=1 seed=0: assertion_failed: 1000 &gt;= 1000
+  original: bt1_…_16_700_679_2444_4747_…
+  shrink: 67/192 probes
+  reduced: bt1_…_0_3_z2_1000
+  rerun: blood test --replay 'bt1_…_0_3_z2_1000' --engine vm</pre>
+<p>Here is what each line means.</p>
+<div class="scroll"><table style="min-width:0"><thead><tr><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>original</code></td><td>The purchase that failed first: 16 items, 700 yen, 679 yen, …</td></tr>
+<tr><td><code>shrink</code></td><td>It ran the test 67 more times to make it smaller (the limit is 192)</td></tr>
+<tr><td><code>reduced</code></td><td>The smaller purchase: 3 items, two at 0 yen (<code>z2</code>) and one at 1,000 yen</td></tr>
+<tr><td><code>rerun</code></td><td>This command makes the same failure happen again</td></tr>
+</tbody></table></div>
+<p>After fixing the bug, I ran the <code>rerun</code> line and it passed. It also printed <code style="white-space:normal">NON-DETERMINISTIC (if code is unchanged)</code>, meaning a run expected to fail has passed. That is fine if you changed the code.</p>
+<p>The number of extra runs is limited, so the result isn't always the smallest possible input.</p>
+
+<h4 id="tape-what">What is <code>std.Tape</code>?</h4>
+<p>It is the type of <code>t</code>, which the test receives. It works like a <b>tape</b> that writes down the numbers the machine picked, in order. For the smaller purchase, the tape holds "3 items, 0 yen, 0 yen, 1,000 yen".</p>
+<p>Blood removes or lowers the numbers on this tape and runs the test again. So you don't have to write how to make the input smaller.</p>
+<p>Numbers and <code>Vec</code> aren't the only things that shrink. Here is how the types I tried shrank.</p>
+<div class="scroll"><table><thead><tr><th>Type</th><th>How it shrinks</th><th>Made to fail when</th><th>Result</th></tr></thead><tbody>
+<tr><td>Number</td><td>Moves toward 0</td><td>-5 or less</td><td><code>-5</code></td></tr>
+<tr><td>String</td><td>Gets shorter; letters move toward <code>a</code></td><td>3 or more letters</td><td><code>"aaa"</code></td></tr>
+<tr><td>String</td><td>Letters the failure needs stay</td><td>it contains <code>Z</code></td><td><code>"Z"</code></td></tr>
+<tr><td><code>Vec</code> of strings</td><td>Both the count and the strings shrink</td><td>2 or more strings have 2 or more letters</td><td><code>["aa", "aa"]</code></td></tr>
+<tr><td><code>Vec</code> of <code>Vec</code></td><td>Both the outer and the inner shrink</td><td>the total is 50 or more</td><td><code>[[10, 40]]</code></td></tr>
+<tr><td>enum, <code>Option</code></td><td>Moves toward the first choice, <code>.None</code></td><td>(another field causes the failure)</td><td><code>.Food</code>, <code>.None</code></td></tr>
+</tbody></table></div>
+<p><code>[[10, 40]]</code> could have been smaller, as <code>[[50]]</code>. It shows that the result isn't always the smallest possible input. I made the strings with <code>t.ascii(30)</code>. For a struct or enum of your own, add <code>@derive(std.Draw)</code> and make it with <code>t.draw&lt;TypeName&gt;()</code>.</p>
+
+<h4 id="tape-count">With no options, only 8 cases are tried</h4>
+<p>The example above fails for most inputs, so it was found right away. When I put in a bug that happens once in 100 times, plain <code>blood test</code> missed it. The 8 cases use the same inputs every time, so running it again doesn't help. <code>blood test --seeds 500</code> found it on the 201st case. Once found, plain <code>blood test</code> failed on that input too. To look for rare bugs, raise the count. Also, if a condition such as <code>if sum &gt;= 1000</code> is too strict, the test passes while checking almost nothing.</p>
+
+<h4 id="tape-or-verify">This or <code>verify.property</code>?</h4>
+<p><code>verify.property</code>, from "<a href="#property">write a property and let the machine pick the inputs</a>", also makes inputs from a <code>std.Tape</code> and shrinks failures.</p>
+<div class="scroll"><table style="min-width:0"><thead><tr><th></th><th><code>verify.property</code></th><th><code>test</code> that takes a <code>std.Tape</code></th></tr></thead><tbody>
+<tr><td>Setup</td><td>Add <code>pkg/verify</code></td><td>None</td></tr>
+<tr><td>Number of cases</td><td>Write <code>trials: 200</code> in the code</td><td>8 by default</td></tr>
+<tr><td>Raise the count from the command line</td><td>Didn't work (<code>--trials</code> had no effect); change the code</td><td><code>--seeds 500</code> or <code>--fuzz 500</code></td></tr>
+<tr><td>How to write the property</td><td>Return <code>true</code> or <code>false</code> at the end</td><td><code>assert</code></td></tr>
+</tbody></table></div>
+<p>For everyday use I recommend <code>verify.property</code>, because the count stays in the code. To try things without adding a package, a <code>test</code> that takes a <code>std.Tape</code> is enough.</p>
+
+<aside class="col" id="contract-property"><h3>How this relates to <code>requires</code>/<code>ensures</code></h3>
+<div class="scroll"><table style="min-width:0"><thead><tr><th></th><th>Meaning</th><th>In a property test</th></tr></thead><tbody>
+<tr><td><code>requires</code></td><td>Must hold before the call</td><td>The range of inputs you may pass to that function</td></tr>
+<tr><td><code>ensures</code></td><td>Holds when it finishes</td><td>The property to check</td></tr>
+</tbody></table></div>
+<p>For a function with <code>ensures</code>, just calling it with inputs from <code>std.Tape</code> made a property test. When broken, it failed with <code>ensures_violation</code>, and the input shrank too.</p>
+<p><code>requires</code>, on the other hand, doesn't choose inputs for you. Inputs out of range weren't skipped; they failed with <code>requires_violation</code>. Match the range in the test yourself. But if you are testing code that <b>calls</b> the function, <code>requires</code> also becomes a property: whether it is called correctly. A property across two or more functions, such as "convert and convert back gives the original", fits better in a test. How to write contracts is in "<a href="blood-contracts.html">requires and ensures</a>".</p></aside>
 </main></body></html>

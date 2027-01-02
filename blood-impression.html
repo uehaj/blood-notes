@@ -54,19 +54,17 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
 <p>「AI がコードを書く時代の言語は、人間にはわかりにくい、機械語のようなものでいい」と言う人もいました。</p>
 <p>Blood は、その逆を行きました。思いきり人間にわかりやすく、直感的です。「そうそう、こういうのが欲しかったんだよ」と愛される機能を、どんどん入れてきます。</p>
 <p>それでいて、寄せ集めにはなっていません。土台にする言語を見定めて、変えるべきところは変え、変えるべきでないところは守る。機能の取捨選択と、全体のまとめ上げがうまいのだと思います。</p>
-<figure class="fig" data-fig="impression-design" style="margin:1.2rem 0"><svg viewBox="0 0 340 198" role="img" aria-label="土台の言語を見定め、変える所、守る所、足す機能を選んで、1つの言語にまとめる" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="50" width="92" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="50.0" y="77.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">土台の言語</text></g><path d="M99 73L117 73" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M117 73L110 69L110 77Z" style="fill:var(--sub)"/><g class="b"><rect x="120" y="6" width="176" height="38" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="208.0" y="29.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">変えるべきところを変える</text></g><g class="b"><rect x="120" y="54" width="176" height="38" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="208.0" y="77.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">変えるべきでないところを守る</text></g><g class="b"><rect x="120" y="102" width="176" height="38" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="208.0" y="125.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">欲しかった機能を入れる</text></g><path d="M208 142L208 156" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M208 156L204 149L212 149Z" style="fill:var(--sub)"/><g class="b"><rect x="120" y="158" width="176" height="34" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="208.0" y="179.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">1つにまとまった言語</text></g></svg></figure>
 <p>その Blood が、AI と一緒に書く人たちのあいだで、爆発的な人気を得た。私にはそう見えますし、そこがいちばん面白いところです。<a href="https://github.com/anomalyco/blood">GitHub のリポジトリ</a>は、作成日から3週間で、スターが3万4千を超えました（2027年1月2日）。もちろん、速度も大切です（このノートでは、ほかの言語と比べていません）。</p>
-<p>いまは過渡期なのかもしれません。それでも、<b>言語のデザインは、やっぱり人間が主導するものなんだな</b>と感じました。</p>
 
-<h2 id="batteries">外から足していたライブラリを、初めから持っている</h2>
-<p>まとめ上げのうまさは、標準ライブラリにも出ています。Rust では外から足すことが多く、私には実質必須に思えるものを、Blood は標準で取り込んでいます。</p>
+<h2 id="batteries">よく使うライブラリを、自分たちで持つ</h2>
+<p>まとめ上げのうまさは、ライブラリにも出ています。<b>よく使われて、しかも、実装がいくつもあってもうれしくないもの</b>。Rust では外から足すことが多いそうしたものを、Blood は AI の力で、標準ライブラリか公式パッケージとして実装しています。</p>
 <div class="scroll"><table style="min-width:560px"><thead><tr><th>やりたいこと</th><th>Rust でよく足すもの</th><th>Blood の標準ライブラリ</th></tr></thead><tbody>
 <tr><td>見た目の1文字（書記素）で数える</td><td><a href="https://docs.rs/unicode-segmentation">unicode-segmentation</a></td><td><code>std.text.grapheme_count</code>（「<a href="blood-text.html">文字列と数</a>」）</td></tr>
 <tr><td>消しても、ほかの鍵がずれない入れ物</td><td><a href="https://docs.rs/slotmap">slotmap</a></td><td><code>std.SlotMap</code></td></tr>
 <tr><td>JSON を読み書きする</td><td><a href="https://docs.rs/serde_json">serde_json</a></td><td><code>std.json</code>（「<a href="blood-files-json.html">ファイルと JSON</a>」）</td></tr>
 <tr><td>並列に計算する</td><td><a href="https://docs.rs/rayon">rayon</a></td><td><code>std.tasks.par_map</code></td></tr>
 <tr><td>乱数を作る</td><td><a href="https://docs.rs/rand">rand</a></td><td><code>std.rand</code>（種から作る擬似乱数が中心）</td></tr>
-<tr><td>いろいろな値で自動的に試す（性質テスト）</td><td><a href="https://docs.rs/proptest">proptest</a></td><td>引数つきの <code>test</code>（「<a href="blood-testing.html">テストの書き方と技法</a>」）</td></tr>
+<tr><td>いろいろな値で自動的に試す（性質テスト）</td><td><a href="https://docs.rs/proptest">proptest</a></td><td><code>std.Tape</code> を受け取る <code>test</code>（既定では8通り。「<a href="blood-testing.html">テストの書き方と技法</a>」）</td></tr>
 <tr><td>入れた順番を保つ Map</td><td><a href="https://docs.rs/indexmap">indexmap</a></td><td><code>Map</code>（順番を保って消すなら <code>shift_remove</code>）、<code>std.OrderedMap</code></td></tr>
 </tbody></table></div>
 <p>役割が近いものを並べました。機能がすべて同じとは限らず、どちらの言語がよいという比較でもありません。正規表現や HTTP は標準ではなく、別に足す公式パッケージです。</p>
@@ -80,8 +78,10 @@ pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14
     <span class="hl-k">assert</span> seats.contains(abe)
 }</pre>
 
-<h2 id="quality">AI の力を、品質とまとまりに使う</h2>
-<p>もう1つ感心したのは、作り手の、AI の開発力の使い道です。開発の中を見たわけではなく、外から見た印象です。単純な開発の速さや量、月あたりの PR（変更の提案）の数だけを追っているようには見えません。製品全体の整合性や統合性、品質を上げることに振り向けて、戦略の達成につなげている。私はそう感じます。</p>
-<figure class="fig" data-fig="impression-effort" style="margin:1.2rem 0"><svg viewBox="0 0 340 156" role="img" aria-label="筆者の見立て。AI の開発力を、速さや量だけでなく、整合性、統合性、品質に振り向ける" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="4" y="14" style="fill:var(--sub);font-size:12px;text-anchor:start;font-weight:700">私の見立て</text><g class="b"><rect x="4" y="62" width="84" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="46.0" y="89.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">AI の開発力</text></g><g class="b"><rect x="136" y="6" width="196" height="58" rx="6" style="fill:var(--panel);stroke:var(--line);stroke-dasharray:4 3"/><text x="234.0" y="31.1" style="fill:var(--ink);font-size:12px;text-anchor:middle">速さ、量、PR の数</text><text x="234.0" y="47.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">だけを追わない</text></g><g class="b"><rect x="136" y="92" width="196" height="58" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="234.0" y="117.1" style="fill:var(--ink);font-size:12px;text-anchor:middle">整合性、統合性、品質</text><text x="234.0" y="133.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">ここに振り向ける</text></g><path d="M91 76L110 76L110 35L133 35" style="fill:none;stroke:var(--sub);stroke-width:1.6;stroke-dasharray:4 3"/><path d="M133 35L126 31L126 39Z" style="fill:var(--sub)"/><path d="M91 94L110 94L110 121L133 121" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M133 121L126 117L126 125Z" style="fill:var(--ok)"/></svg></figure>
+<h3 id="quality" style="margin-top:1.8rem">AI の力を、品質とまとまりに使う</h3>
+<p>このライブラリの取り込みには、作り手が AI の開発力を何に使っているかが表れています。これまでの言語では、コミュニティやサードパーティに任せることが多かったところです。AI で上がった開発の速さを、製品全体の整合性や統合性、品質を上げることに振り向けて、戦略の達成につなげている。私はそう感じます。</p>
 <p>これは、AI を使いこなす戦略として、一皮むけているのではないでしょうか。</p>
+
+<h2 id="taste">当面は、人間のセンスが主導する</h2>
+<p>いまは過渡期なのかもしれず、将来的には人間の手を離れるのかもしれませんが、<b>当面はまだまだ言語のデザインは人間のセンスが主導するものなんだな</b>と感じました。</p>
 </main></body></html>
