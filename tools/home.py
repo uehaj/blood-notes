@@ -93,7 +93,7 @@ ROUTES = [  # (あなたが, 読む順番)
 INTRO = """<section class="intro">
 <p><b>Blood は、ネイティブコードと WebAssembly にコンパイルする、汎用のプログラミング言語です。</b>公式の説明によると、ガベージコレクタを使わず、値の持ち主をコンパイル時に調べて、メモリの安全を守ることを目指しています（0.0.30 の検査にもまだ漏れがあると、開発元が書いています）。文法は Rust によく似ていますが、より平明に書けるように、改良が施されています。たとえば、読むだけの引数を渡すときに <code>&amp;</code> は要りません。型付きエフェクト、refinement 型、時相論理を使ったモデル検査（公式パッケージ）などの、さまざまな工夫が取り入れられています。</p>
 <p class="past"><b>来歴：</b><a href="https://github.com/anomalyco/opencode">OpenCode</a> の開発元 Anomaly が、2026年12月に<a href="https://github.com/anomalyco/blood">公開</a>しました。まだ 1.0 より前で、書き方は変わることがあります。</p>
-<p class="past"><b>兄弟サイト：</b><a href="https://uehaj.github.io/rattle-notes/">Rattle ノート</a>（公開予定）</p>
+<p class="past"><b>兄弟サイト：</b><a href="https://uehaj.github.io/rattle-notes/">Rattle ノート</a></p>
 </section>"""
 
 CSS = """<style>

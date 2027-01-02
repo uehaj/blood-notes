@@ -39,7 +39,7 @@ def card_url(pid, lang):
 def share(title, pid="", lang="ja", mini=False):
     """pid があれば、その章を開く URL を共有する。mini は、目次の右上に置くアイコンだけの版。"""
     head, label, copy_it, copied, ask = WORDS[lang]
-    link = card_url(pid, lang)
+    link = card_url(pid, lang) if pid else home_url(lang)  # トップの URL だけでカードが出る。s/home.html は、貼られたリンクのために残す
     u, t = quote(link, safe=""), quote(title, safe="")
     to = [
         ("X", f"https://x.com/intent/post?text={t}&url={u}&hashtags={",".join(TAGS)}"),
