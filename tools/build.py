@@ -39,6 +39,9 @@ def rep(a, b):
     t = t.replace(a, b)
 
 
+# 兄弟サイトへのリンク。絵は Rattle ノートの favicon.svg の写し
+SIB = '<a class="sib" href="https://uehaj.github.io/rattle-notes/' + ("en/" if EN else "") + '" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#4a3aa7"/><g transform="translate(16 16) scale(.96) translate(-18.4 -14.6) rotate(40 16 16)" fill="none" stroke-linecap="round"><path stroke="#fff" stroke-width="3" d="M16 16V23"/><circle cx="16" cy="26.3" r="3" stroke="#fff" stroke-width="2.4"/><circle cx="16" cy="9.3" r="8.2" fill="#fff"/><path stroke="#4a3aa7" stroke-width="1.5" d="M7 5.6Q16 9.9 25 5.6M7 11.4Q16 15.7 25 11.4"/><g fill="#4a3aa7"><circle cx="11.4" cy="10.5" r="1.25"/><circle cx="16" cy="11.3" r="1.25"/><circle cx="20.6" cy="10.5" r="1.25"/></g><path stroke="#fff" stroke-width="1.9" d="M4.7 5.6Q3.7 9.3 4.7 13M27.3 5.6Q28.3 9.3 27.3 13"/></g></svg>' + ("Sister site: Rattle Notes" if EN else "兄弟サイト：Rattle ノート") + "</a>"
+
 # 選んだ言語を覚え、いま開いている章のまま移る。リンク先は相対パス。手元のファイルから開いても働くように、ファイル名まで書く。
 # ?lang=ja は、localStorage が使えないブラウザでも、日本語を選んだことを伝えるため
 OTHER = "ja" if EN else "en"
@@ -141,7 +144,7 @@ for p in pages:
         o = re.search(rf'<option value="{pid}"[^>]*>[^<]*</option>', t)[0]
         rep(o, o + "".join(f'<option value="{pid}/{h}">　{x}</option>' for h, x in subs[pid]))
 
-rep('<nav class="quick">', ui('<button id="qb" type="button" aria-label="検索" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>\n  <a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>\n  <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">\n  <button id="kb" type="button">キー操作 <kbd>?</kbd></button>\n  <dialog id="keys" aria-label="キー操作"><form method="dialog"><h2>キー操作</h2><table><tr><td><kbd>n</kbd><span class="ctrl"> か <kbd>Ctrl</kbd>+<kbd>N</kbd></span></td><td>次のページ</td></tr><tr><td><kbd>p</kbd><span class="ctrl"> か <kbd>Ctrl</kbd>+<kbd>P</kbd></span></td><td>前のページ</td></tr><tr><td><kbd>j</kbd></td><td>次の見出し</td></tr><tr><td><kbd>k</kbd></td><td>前の見出し</td></tr><tr><td><kbd>t</kbd></td><td>目次</td></tr><tr><td><kbd>/</kbd></td><td>検索</td></tr><tr><td><kbd>?</kbd></td><td>この一覧を開く、閉じる</td></tr></table><p>日本語入力がオンだと、文字だけのキーは効かないことがあります。</p><button>閉じる</button></form></dialog>\n  <div id="hits" role="status" hidden></div>\n  <nav class="quick" aria-label="記事">'))
+rep('<nav class="quick">', ui('<button id="qb" type="button" aria-label="検索" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>\n  <a class="dis" href="#home">個人の試用ノートです。網羅性、正確さの保証はありません</a>\n  ' + SIB + '\n  <input id="q" type="search" placeholder="検索" aria-label="ノートを検索" autocomplete="off">\n  <button id="kb" type="button">キー操作 <kbd>?</kbd></button>\n  <dialog id="keys" aria-label="キー操作"><form method="dialog"><h2>キー操作</h2><table><tr><td><kbd>n</kbd><span class="ctrl"> か <kbd>Ctrl</kbd>+<kbd>N</kbd></span></td><td>次のページ</td></tr><tr><td><kbd>p</kbd><span class="ctrl"> か <kbd>Ctrl</kbd>+<kbd>P</kbd></span></td><td>前のページ</td></tr><tr><td><kbd>j</kbd></td><td>次の見出し</td></tr><tr><td><kbd>k</kbd></td><td>前の見出し</td></tr><tr><td><kbd>t</kbd></td><td>目次</td></tr><tr><td><kbd>/</kbd></td><td>検索</td></tr><tr><td><kbd>?</kbd></td><td>この一覧を開く、閉じる</td></tr></table><p>日本語入力がオンだと、文字だけのキーは効かないことがあります。</p><button>閉じる</button></form></dialog>\n  <div id="hits" role="status" hidden></div>\n  <nav class="quick" aria-label="記事">'))
 rep("if (e.data && e.data.fnNav) show(String(e.data.fnNav)); });", "if (e.data && e.data.fnNav && [].some.call(document.querySelectorAll('iframe'), function(f){ return f.contentWindow === e.source; })) { var n = String(e.data.fnNav); location.hash = n.charAt(0) === '#' ? cur + '/' + n.slice(1) : n; } });")
 
 a = t.rindex("  function show(id){")
@@ -213,6 +216,7 @@ kbd { display:inline-block; min-width:1.5em; padding:.05em .4em; border:1px soli
 #hits mark { background:#ffe08a; color:#1a1a2e; }
 header.searching .quick { display:none; }
 .dis { display:block; font-size:.74rem; line-height:1.5; color:var(--fg); opacity:.85; padding:0 .6rem .3rem; }
+.sib { display:flex; align-items:center; gap:.35rem; font-size:.78rem; line-height:1.5; color:var(--fg); padding:0 .6rem .5rem; } .sib svg { width:1.15em; height:1.15em; flex:none; }
 @media (min-width:761px) {
   header { position:fixed; inset:0 auto 0 0; width:240px; display:block; overflow-y:auto; padding:1.2rem .8rem; border-bottom:0; border-right:1px solid var(--border); }
   header .title { display:block; font-size:1.05rem; padding:0 .6rem .8rem; }
@@ -236,7 +240,7 @@ header .title { text-decoration:none; }
 @media (min-width:761px) { #lang { display:inline-block; margin:0 .6rem .7rem; } }
 #qb { display:none; }
 @media (max-width:760px) {
-  header .quick, .dis, header:not(.find) #q { display:none; }
+  header .quick, .dis, .sib, header:not(.find) #q { display:none; }
   header { gap:.4rem .6rem; padding:.35rem .7rem; }
   header select { flex:1 1 0; min-width:0; max-width:none; font-size:16px; }
   #qb { display:grid; place-items:center; width:44px; height:40px; margin-right:-.4rem; padding:0; border:0; border-radius:6px; background:none; color:var(--accent); }

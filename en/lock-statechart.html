@@ -37,7 +37,11 @@ b.h{color:var(--hot)}b.s{color:var(--st)}b.b{color:var(--bad)}pre{font:13px/1.6 
 @derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Hash</span>, <span class="hl-t">Show</span>)
 <span class="hl-k">pub</span> <span class="hl-k">struct</span> <span class="hl-t">State</span> { <span class="hl-k">pub</span> a: <span class="hl-t">Phase</span>, <span class="hl-k">pub</span> b: <span class="hl-t">Phase</span> }
 
-@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
+<span class="hl-c">// Ask: ask to use the lock and start waiting (Idle → Waiting)
+// Enter: start using it (Waiting → Using)
+// Leave: finish using it (Using → Idle)
+// The last letter says who moves: AskA is A starting to wait, AskB is B
+</span>@derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>, <span class="hl-t">Show</span>)
 <span class="hl-k">pub</span> <span class="hl-k">enum</span> <span class="hl-t">Act</span> { <span class="hl-t">AskA</span>, <span class="hl-t">EnterA</span>, <span class="hl-t">LeaveA</span>, <span class="hl-t">AskB</span>, <span class="hl-t">EnterB</span>, <span class="hl-t">LeaveB</span> }
 
 @derive(<span class="hl-t">Copy</span>, <span class="hl-t">Eq</span>)
