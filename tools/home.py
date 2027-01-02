@@ -134,8 +134,8 @@ svg text{font-family:"SF Mono",Menlo,"Hiragino Sans",monospace;font-weight:700;t
 NEW = ' <span class="new">NEW</span>'  # bundle.json の章に "new": true を書くと付く。古くなったら消す
 
 
-STAR = {"shapes", "borrow", "box", "testing", "statechart", "args"}  # おすすめの章の id。形は Rattle ノートと同じで、色は寒色
-STAR_CSS = ".rec{display:inline-block;margin-left:.45rem;padding:.1rem .5rem;border-radius:999px;background:#cfe6ff;color:#0b3a66;font-size:.68rem;font-weight:700;font-style:normal;line-height:1.5;white-space:nowrap;vertical-align:.12em}"
+STAR = {"shapes", "borrow", "box", "testing", "statechart", "args"}  # おすすめの章の id。形は Rattle ノートと同じで、色はレモンイエロー
+STAR_CSS = ".rec{display:inline-block;margin-left:.45rem;padding:.1rem .5rem;border-radius:999px;background:#fff44f;color:#3d3500;font-size:.68rem;font-weight:700;font-style:normal;line-height:1.5;white-space:nowrap;vertical-align:.12em}"
 
 
 def star(pid, lang):
