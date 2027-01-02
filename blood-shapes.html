@@ -159,7 +159,7 @@ th{font-size:.86rem;color:var(--sub);font-weight:600}
     <span class="hl-t">Box</span>::new(<span class="hl-t">Add</span>(
         <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">2</span>)),
         <span class="hl-t">Box</span>::new(<span class="hl-t">Num</span>(<span class="hl-n">3</span>)))));</pre>
-<p>違いは、枝を <code>Box</code> で包むと書くかどうかです。Blood では、型にも値にも、木の形だけを書けば済みます。<code>Box</code> に当たるものは、コンパイラが自動で用意します。</p></aside>
+<p>違いは、枝を <code>Box</code> で包むと書くかどうかです。Blood では、型にも値にも、木の形だけを書けば済みます。これができるのは、enum が再帰的に定義されている（自分自身を中に持つ）とき、コンパイラが <code>Box</code> に当たるものを自動で用意し、間接参照にしてくれるからです。</p></aside>
 
 <h2 id="match">match は、種類を見分けて中身を取り出す</h2>
 <p><code>.Square(side)</code> と書くと、「Square なら、中の数を <code>side</code> と呼ぶ」という意味になります。取り出した名前は <code>=&gt;</code> の右側で使えます。</p>

@@ -718,7 +718,7 @@ a.perma { margin-right:.3em; text-decoration:none; font-weight:400; opacity:.55;
     &lt;span class=&quot;hl-t&quot;&gt;Box&lt;/span&gt;::new(&lt;span class=&quot;hl-t&quot;&gt;Add&lt;/span&gt;(
         &lt;span class=&quot;hl-t&quot;&gt;Box&lt;/span&gt;::new(&lt;span class=&quot;hl-t&quot;&gt;Num&lt;/span&gt;(&lt;span class=&quot;hl-n&quot;&gt;2&lt;/span&gt;)),
         &lt;span class=&quot;hl-t&quot;&gt;Box&lt;/span&gt;::new(&lt;span class=&quot;hl-t&quot;&gt;Num&lt;/span&gt;(&lt;span class=&quot;hl-n&quot;&gt;3&lt;/span&gt;)))));&lt;/pre&gt;
-&lt;p&gt;The difference is whether you write the &lt;code&gt;Box&lt;/code&gt; around each branch. In Blood, both the type and the value show only the shape of the tree. The compiler provides the equivalent of the &lt;code&gt;Box&lt;/code&gt; automatically.&lt;/p&gt;&lt;/aside&gt;
+&lt;p&gt;The difference is whether you write the &lt;code&gt;Box&lt;/code&gt; around each branch. In Blood, both the type and the value show only the shape of the tree. This works because, when an enum is defined recursively (it contains itself), the compiler automatically provides the equivalent of the &lt;code&gt;Box&lt;/code&gt; and makes the reference indirect.&lt;/p&gt;&lt;/aside&gt;
 
 &lt;h2 id=&quot;match&quot;&gt;&lt;a class=&quot;perma&quot; href=&quot;https://uehaj.github.io/blood-notes/en/s/shapes.html#match&quot; data-id=&quot;match&quot; aria-label=&quot;Link to this section&quot;&gt;&lt;/a&gt;match identifies the kind and pulls out what&#x27;s inside&lt;/h2&gt;
 &lt;p&gt;Writing &lt;code&gt;.Square(side)&lt;/code&gt; means &quot;if it&#x27;s Square, call the number inside &lt;code&gt;side&lt;/code&gt;.&quot; The extracted name is usable on the right side of &lt;code&gt;=&amp;gt;&lt;/code&gt;.&lt;/p&gt;
