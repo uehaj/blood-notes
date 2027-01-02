@@ -17,6 +17,7 @@ LEAD = {
     "Build a screen": "Desktop windows, browsers, and terminals",
     "Coming from other languages": "How it differs from what you know",
     "Quick reference": "Look things up when stuck",
+    "Summary": "My impressions, and what isn't here yet",
 }
 
 ROUTES = [

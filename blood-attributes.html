@@ -46,7 +46,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>@ の一覧：型や関数に付ける印</h1>
-<p class="sub">Blood 0.0.23 の付属資料に出てくる、<code>@</code> で始まる印をまとめました。</p>
+<p class="sub">Blood 0.0.30 の付属資料に出てくる、<code>@</code> で始まる印をまとめました。</p>
 
 <h2 id="goal">やりたいこと</h2>
 <p>点を表す型を作り、2つの点が同じかを比べて、画面に出したいとします。比べ方も表示のしかたも決まりきっているので、自分では書きたくありません。そこで、型の前に <code>@derive(…)</code> と書いて、コンパイラに作ってもらいます。</p>
@@ -79,6 +79,8 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 <h2 id="derive-special">@derive：用途が決まっているもの</h2>
 <div class="scroll"><table><thead><tr><th>名前</th><th>付けるとできること</th><th>確認</th></tr></thead><tbody>
 <tr><td><code>cli.Command</code></td><td>構造体や関数から、コマンドの引数の読み取りを作る</td><td><span class="tag ok">動かした</span></td></tr>
+<tr><td><code>std.JsonSchema</code></td><td>型から、JSON の形の説明（JSON Schema）を作る。<code>Item.json_schema()</code> と呼ぶ。0.0.23 には無かった</td><td><span class="tag ok">動かした</span></td></tr>
+<tr><td><code>http.Api</code></td><td><code>@http.get</code> などを付けた関数から、Web API のサーバーとクライアントを作る。公式パッケージ <code>http</code> が必要</td><td><span class="tag doc">資料だけ</span></td></tr>
 <tr><td><code>bind.Pack</code></td><td>バイト列に詰める、戻す</td><td><span class="tag run">検査だけ</span></td></tr>
 <tr><td><code>std.Draw</code></td><td>テスト用に、いろいろな値を作る</td><td><span class="tag run">検査だけ</span></td></tr>
 <tr><td><code>std.SoA</code></td><td>フィールドごとに別の <code>Vec</code> で持つ</td><td><span class="tag run">検査だけ</span></td></tr>
@@ -90,7 +92,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 <tr><td><code>@inline</code>、<code>@inline(always)</code>、<code>@inline(never)</code></td><td>呼び出し元に中身を埋め込むか。順に、勧める、必ず、しない</td><td><span class="tag ok">動かした</span></td></tr>
 <tr><td><code>@cold</code></td><td>めったに通らない関数だと伝える</td><td><span class="tag ok">動かした</span></td></tr>
 <tr><td><code>@overflow(wrap)</code></td><td>足し算、引き算、掛け算の桁あふれで止めず、一周させる。<code>u8</code> の 255 + 1 は 0 になる</td><td><span class="tag ok">動かした</span></td></tr>
-<tr><td><code>@budget(max_heap_allocs: 0)</code></td><td>メモリ確保などの回数に上限を付け、超えたら止める。上限内で通ることだけ確認</td><td><span class="tag ok">動かした</span></td></tr>
+<tr><td><code>@budget(max_heap_allocs: 0)</code></td><td>メモリ確保などの回数に上限を付け、超えたら止める。「<a href="blood-perf.html">速さとメモリを測る</a>」</td><td><span class="tag ok">動かした</span></td></tr>
 </tbody></table></div>
 
 <p class="sub gap"><code>@inline</code> と <code>@cold</code> は、付けた関数が正しく動くことだけを確かめました。速さへの効果は測っていません。</p>

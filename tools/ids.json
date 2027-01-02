@@ -198,6 +198,18 @@
   "which",
   "run"
  ],
+ "perf": [
+  "goal",
+  "bench",
+  "profile",
+  "allocations",
+  "capacity",
+  "compare",
+  "budget",
+  "choose",
+  "measuring-tips",
+  "untested"
+ ],
  "chart": [
   "goal",
   "one-model",
@@ -357,5 +369,16 @@
   "rewrites",
   "upgrade",
   "unverified"
+ ],
+ "impression": [
+  "for-humans",
+  "batteries",
+  "quality"
+ ],
+ "uncovered": [
+  "goal",
+  "next",
+  "not-tried",
+  "not-checked"
  ]
 }

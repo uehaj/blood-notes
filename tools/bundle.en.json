@@ -37,7 +37,8 @@
       "about": "Vec, Map, and Set are containers that hold several values. Vec lines them up in order, Map pairs names with values, and Set is a collection with no duplicates. Which one to use depends on how you'll get values back out."
     },
     {
-      "id": "box", "new": true,
+      "id": "box",
+      "new": true,
       "group": "Part 2　Make values and types",
       "label": "Box",
       "desc": "A single-element container and smart pointer",
@@ -157,6 +158,15 @@
       "about": "A test is code that checks whether other code behaves as intended. It catches mistakes you wouldn't notice by trying things by hand, and later confirms you haven't broken anything when you fix something. Using a bill-splitting function as the example, we try the basic way of writing tests and seven techniques."
     },
     {
+      "id": "perf",
+      "new": true,
+      "group": "Part 5　Find mistakes",
+      "label": "Measuring speed and memory",
+      "desc": "Measure before you fix. Using bench, profile, and @budget",
+      "file": "../en/blood-perf.html",
+      "about": "To make a program faster, first measure where the time goes. Using a function that counts customers, we compare two versions, find the slow spot and hidden copies, and check that the fix really helped."
+    },
+    {
       "id": "chart",
       "group": "Part 5　Find mistakes",
       "label": "Making state diagrams",
@@ -253,12 +263,30 @@
       "about": "A lookup table, by what you want to do, of the parts available in Blood: the bundled standard library and the official packages. It is a selection, but it lets you get a sense of whether something already exists before you write it yourself."
     },
     {
-      "id": "changes", "new": true,
+      "id": "changes",
+      "new": true,
       "group": "Quick reference",
       "label": "What changed by 0.0.30",
       "desc": "What you can do now, and what you have to rewrite",
       "file": "../en/blood-changes.html",
       "about": "New versions of Blood come out at short intervals. I ran examples picked from these notes on both 0.0.23 and 0.0.30, and collected what you can do now and what you have to rewrite. The steps for upgrading are here too."
+    },
+    {
+      "id": "impression",
+      "new": true,
+      "group": "Summary",
+      "label": "My impressions",
+      "desc": "A language made for humans, in the age of AI",
+      "file": "../en/blood-impression.html",
+      "about": "What I felt after trying Blood and making these notes: a language made for humans, a well-chosen standard library, and how the makers seem to use AI."
+    },
+    {
+      "id": "uncovered",
+      "group": "Summary",
+      "label": "What these notes don't cover",
+      "desc": "Next candidates, and what I haven't checked",
+      "file": "../en/blood-uncovered.html",
+      "about": "Blood has more than these notes cover. This page lists the topics I may write about next, and what I haven't checked."
     }
   ],
   "quick": [
@@ -282,6 +310,7 @@
     "refinement",
     "contracts",
     "testing",
+    "perf",
     "chart",
     "statechart",
     "ui",
@@ -294,6 +323,8 @@
     "errors",
     "when",
     "library",
-    "changes"
+    "changes",
+    "impression",
+    "uncovered"
   ]
 }

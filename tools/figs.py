@@ -408,7 +408,83 @@ def effect_slots():
     return fig(158, ("Blood の戻り値、fails、needs が、Effect 型の Success、Error、Requirements にそれぞれ対応する", "Blood's return type, fails and needs line up with Success, Error and Requirements in the Effect type"), *out)
 
 
-FIGS = {f.__name__.replace("_", "-"): f for f in (pass_ways, borrow_time, shared_mut, releases, fork_tree, sealed, unsafe_reach, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, enum_rec, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
+def impression_design():
+    out = [box(4, 50, 92, 46, ("土台の言語", "base language"), size=11.5), arrow([(99, 73), (117, 73)])]
+    for y, label, kind in ((6, ("変えるべきところを変える", "change what should change"), "run"), (54, ("変えるべきでないところを守る", "keep what shouldn't"), "ok"), (102, ("欲しかった機能を入れる", "add what people wanted"), "run")):
+        out.append(box(120, y, 176, 38, label, kind, size=11.5))
+    out += [arrow([(208, 142), (208, 156)]), box(120, 158, 176, 34, ("1つにまとまった言語", "one coherent language"), "ok", size=12)]
+    return fig(198, ("土台の言語を見定め、変える所、守る所、足す機能を選んで、1つの言語にまとめる", "Pick a base language, choose what to change, keep, and add, and pull it into one language"), *out)
+
+
+def impression_effort():
+    out = [text(4, 14, ("私の見立て", "My view"), 12, "sub", "start", bold=True), box(4, 62, 84, 46, ("AI の開発力", "AI's power"), "run", size=12)]
+    for y, rows, kind, dash in ((6, [("速さ、量、PR の数", "speed, volume, PR count"), ("だけを追わない", "not these alone")], "", True), (92, [("整合性、統合性、品質", "consistency, unity, quality"), ("ここに振り向ける", "the power goes here")], "ok", False)):
+        out.append(box(136, y, 196, 58, rows, kind, dash=dash, size=12))
+    out += [arrow([(91, 76), (110, 76), (110, 35), (133, 35)], dash=True), arrow([(91, 94), (110, 94), (110, 121), (133, 121)], "ok")]
+    return fig(156, ("筆者の見立て。AI の開発力を、速さや量だけでなく、整合性、統合性、品質に振り向ける", "The author's view: AI's power goes not only to speed and volume but to consistency, unity, and quality"), *out)
+
+
+def uncovered_map():
+    out = ['<rect x="4" y="4" width="332" height="150" rx="10" style="fill:var(--panel);stroke:var(--line)"/>', text(16, 24, ("Blood にあるもの", "What Blood has"), 12.5, anchor="start", bold=True),
+           box(16, 36, 140, 104, [("このノートの章", "chapters here"), ("試して書いた", "tried and written")], "ok", size=12), box(168, 36, 156, 48, ("次に書く候補", "next candidates"), "run", size=12), box(168, 92, 156, 48, ("調べていないこと", "not checked"), dash=True, size=12),
+           box(4, 166, 332, 34, ("Blood にまだないもの →「まだないもの」の章", "What Blood lacks → see that chapter"), "ng", size=12)]
+    return fig(206, ("Blood にあるもののうち、このノートの章、次に書く候補、調べていないこと。Blood にまだないものは別の章", "Within what Blood has: chapters here, next candidates, and things not checked. What Blood lacks is in another chapter"), *out)
+
+
+def perf_loop():
+    steps = [(("測る", "measure"), "bench", "ok"), (("場所を探す", "find the spot"), "profile", "run"), (("直す", "fix it"), ("コード", "code"), ""), (("比べる", "compare"), "--compare", "ok"), (("見張る", "keep watch"), "@budget", "run")]
+    pos = [(4, 8), (122, 8), (240, 8), (240, 92), (122, 92)]
+    out = [box(x, y, 96, 46, [a, b], k, mono={1} if isinstance(b, str) else False, size=12) for (x, y), (a, b, k) in zip(pos, steps)]
+    out += [arrow([(102, 31), (119, 31)]), arrow([(220, 31), (237, 31)]), arrow([(288, 56), (288, 89)]), arrow([(238, 115), (221, 115)]),
+            arrow([(120, 115), (52, 115), (52, 57)], dash=True), text(4, 134, ("足りなければ、また", "repeat if needed"), 11.5, "sub", "start")]
+    return fig(146, ("測る、場所を探す、直す、比べる、見張る、の順に進む", "Measure, find the spot, fix it, compare, then keep watch"), *out)
+
+
+def perf_bench():
+    out = []
+    for g, (n, rows) in enumerate((("10", ((115, "115 ns"), (147, "147 ns"))), ("100", ((6527, "6,527 ns"), (1555, "1,555 ns"))), ("1,000", ((551831, "551,831 ns"), (8333, "8,333 ns"))))):
+        y, top = 6 + g * 78, max(v for v, _ in rows)
+        out.append(text(4, y + 12, (f"{n} 件", f"{n} names"), 12.5, anchor="start", bold=True))
+        for i, (v, label) in enumerate(rows):
+            w = max(3, round(v / top * 190))
+            out += [text(4, y + 34 + i * 24, ("Vec", "Set")[i], 12, anchor="start", mono=True), box(38, y + 20 + i * 24, w, 20, "", ("run", "ok")[i]), text(44 + w, y + 34 + i * 24, label, 12, anchor="start")]
+    return fig(238, ("1回の時間。10件では Vec が短く、100件と1,000件では Set が短い。棒の長さは件数ごとにそろえた", "Time per call. Vec is shorter at 10 names; Set is shorter at 100 and 1,000. Bars are scaled within each group"), *out)
+
+
+def perf_scan():
+    out = [text(4, 14, ("Vec：前から順に比べる", "Vec: compare from the front"), 12.5, "run", "start", bold=True), text(4, 122, ("Set：名前から計算した場所を見る", "Set: look where the name's hash points"), 12.5, "ok", "start", bold=True)]
+    for i, s in enumerate("ABCDE"):
+        x = 78 + i * 52
+        out += [box(x, 62, 44, 28, s, "run"), box(x, 170, 44, 28, "DAEBC"[i], "ok" if i == 2 else "")]
+    out += [box(4, 24, 56, 26, ("E は？", "E?")), arrow([(64, 37), (308, 37), (308, 59)], "run"), box(4, 132, 56, 26, ("E は？", "E?")), arrow([(64, 145), (204, 145), (204, 167)], "ok")]
+    out += [text(100 + i * 52, 54, str(i + 1), 11, "run") for i in range(4)]
+    return fig(204, ("Vec の contains は前から順に比べる。Set は、名前から計算した場所を見る", "contains on a Vec compares from the front; a Set looks at the place computed from the name"), *out)
+
+
+def perf_copy():
+    out = []
+    for i, (code, note, kind, n) in enumerate((("notes.get(i)?", ("複製を作って返す", "returns a copy"), "ng", ("100回", "100")), ("notes[i]", ("借りるだけ", "only borrows"), "ok", ("0回", "0")))):
+        y = 6 + i * 92
+        out += [text(4, y + 12, code, 12.5, KIND[kind][1], "start", True, True), box(4, y + 24, 96, 40, ("長いメモ", "long note")),
+                arrow([(104, y + 44), (146, y + 44)], KIND[kind][1]), box(150, y + 24, 96, 40, ("長いメモ", "long note") if i == 0 else ("見るだけ", "just looks"), kind, dash=i == 1),
+                text(198, y + 80, note, 12, "sub"), text(298, y + 38, ("確保", "allocations"), 12, "sub"), text(298, y + 58, n, 15, KIND[kind][1], bold=True)]
+    return fig(182, ("100件のメモを読むとき、get は100回メモリを確保し、角かっこは0回", "Reading 100 notes: get allocates 100 times, square brackets 0 times"), *out)
+
+
+def perf_grow():
+    out = [text(4, 14, ("[] から push", "start with [] and push"), 12.5, "run", "start", bold=True), text(4, 96, "Vec.with_capacity(n)", 12.5, "ok", "start", True, True)]
+    x = 4
+    for i, w in enumerate((12, 20, 34, 58, 104)):
+        out.append(box(x, 26, w, 30, "", "run", dash=i < 4))
+        x += w + 12
+        if i < 4:
+            out.append(text(x - 6, 46, "›", 14, "sub"))
+    out += [text(4, 74, ("足りなくなるたびに、広い場所を取り直す（14回、計1.5 MiB）", "gets a bigger place each time it runs out (14×, 1.5 MiB)"), 11.5, "sub", "start"),
+            box(4, 108, 104, 30, "", "ok"), text(4, 156, ("初めに1回だけ（1回、約0.46 MiB）", "once, at the start (1×, about 0.46 MiB)"), 11.5, "sub", "start")]
+    return fig(162, ("空から足すと広い場所を何度も取り直す。with_capacity なら1回で済む", "Pushing onto an empty Vec moves to a bigger place again and again; with_capacity does it once"), *out)
+
+
+FIGS = {f.__name__.replace("_", "-"): f for f in (impression_design, impression_effort, uncovered_map, perf_loop, perf_bench, perf_scan, perf_copy, perf_grow, pass_ways, borrow_time, shared_mut, releases, fork_tree, sealed, unsafe_reach, box_kinds, box_inner, box_handle, linear_box, ui_mem, ui_atlas, defer_nest, fail_up, containers, closure, contract, property_loop, utf8, grapheme, trait, json_trip, caps, when, derive, enum_rec, derive_two, deriver, visibility, tui_loop, tui_grant, ui_uses, effect_slots)}
 
 
 def line(name):

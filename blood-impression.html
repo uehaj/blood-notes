@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>感想：人間にわかりやすい言語が、AI の時代に注目を集めた</title>
+<style>
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
+<body><main>
+<h1>感想：人間にわかりやすい言語が、AI の時代に注目を集めた</h1>
+<p class="sub">Blood を試しながら、このノートを作ってきた私の感想です。あくまで私見です。2027年1月2日、Blood 0.0.30 の時点で書いています。</p>
+
+<h2 id="for-humans">機械語のような言語には、ならなかった</h2>
+<p>「AI がコードを書く時代の言語は、人間にはわかりにくい、機械語のようなものでいい」と言う人もいました。</p>
+<p>Blood は、その逆を行きました。思いきり人間にわかりやすく、直感的です。「そうそう、こういうのが欲しかったんだよ」と愛される機能を、どんどん入れてきます。</p>
+<p>それでいて、寄せ集めにはなっていません。土台にする言語を見定めて、変えるべきところは変え、変えるべきでないところは守る。機能の取捨選択と、全体のまとめ上げがうまいのだと思います。</p>
+<figure class="fig" data-fig="impression-design" style="margin:1.2rem 0"><svg viewBox="0 0 340 198" role="img" aria-label="土台の言語を見定め、変える所、守る所、足す機能を選んで、1つの言語にまとめる" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="50" width="92" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="50.0" y="77.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">土台の言語</text></g><path d="M99 73L117 73" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M117 73L110 69L110 77Z" style="fill:var(--sub)"/><g class="b"><rect x="120" y="6" width="176" height="38" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="208.0" y="29.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">変えるべきところを変える</text></g><g class="b"><rect x="120" y="54" width="176" height="38" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="208.0" y="77.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">変えるべきでないところを守る</text></g><g class="b"><rect x="120" y="102" width="176" height="38" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="208.0" y="125.1" style="fill:var(--ink);font-size:11.5px;text-anchor:middle">欲しかった機能を入れる</text></g><path d="M208 142L208 156" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M208 156L204 149L212 149Z" style="fill:var(--sub)"/><g class="b"><rect x="120" y="158" width="176" height="34" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="208.0" y="179.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">1つにまとまった言語</text></g></svg></figure>
+<p>その Blood が、AI と一緒に書く人たちのあいだで、爆発的な人気を得た。私にはそう見えますし、そこがいちばん面白いところです。<a href="https://github.com/anomalyco/blood">GitHub のリポジトリ</a>は、作成日から3週間で、スターが3万4千を超えました（2027年1月2日）。もちろん、速度も大切です（このノートでは、ほかの言語と比べていません）。</p>
+<p>いまは過渡期なのかもしれません。それでも、<b>言語のデザインは、やっぱり人間が主導するものなんだな</b>と感じました。</p>
+
+<h2 id="batteries">外から足していたライブラリを、初めから持っている</h2>
+<p>まとめ上げのうまさは、標準ライブラリにも出ています。Rust では外から足すことが多く、私には実質必須に思えるものを、Blood は標準で取り込んでいます。</p>
+<div class="scroll"><table style="min-width:560px"><thead><tr><th>やりたいこと</th><th>Rust でよく足すもの</th><th>Blood の標準ライブラリ</th></tr></thead><tbody>
+<tr><td>見た目の1文字（書記素）で数える</td><td><a href="https://docs.rs/unicode-segmentation">unicode-segmentation</a></td><td><code>std.text.grapheme_count</code>（「<a href="blood-text.html">文字列と数</a>」）</td></tr>
+<tr><td>消しても、ほかの鍵がずれない入れ物</td><td><a href="https://docs.rs/slotmap">slotmap</a></td><td><code>std.SlotMap</code></td></tr>
+<tr><td>JSON を読み書きする</td><td><a href="https://docs.rs/serde_json">serde_json</a></td><td><code>std.json</code>（「<a href="blood-files-json.html">ファイルと JSON</a>」）</td></tr>
+<tr><td>並列に計算する</td><td><a href="https://docs.rs/rayon">rayon</a></td><td><code>std.tasks.par_map</code></td></tr>
+<tr><td>乱数を作る</td><td><a href="https://docs.rs/rand">rand</a></td><td><code>std.rand</code>（種から作る擬似乱数が中心）</td></tr>
+<tr><td>いろいろな値で自動的に試す（性質テスト）</td><td><a href="https://docs.rs/proptest">proptest</a></td><td>引数つきの <code>test</code>（「<a href="blood-testing.html">テストの書き方と技法</a>」）</td></tr>
+<tr><td>入れた順番を保つ Map</td><td><a href="https://docs.rs/indexmap">indexmap</a></td><td><code>Map</code>（順番を保って消すなら <code>shift_remove</code>）、<code>std.OrderedMap</code></td></tr>
+</tbody></table></div>
+<p>役割が近いものを並べました。機能がすべて同じとは限らず、どちらの言語がよいという比較でもありません。正規表現や HTTP は標準ではなく、別に足す公式パッケージです。</p>
+<p><code>SlotMap</code> は、値を入れると鍵をくれます。値を取り除いた後は、同じ場所に別の値が入っても、古い鍵では届きません。</p>
+<pre><span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">古い鍵では届かない</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> seats: std.<span class="hl-t">SlotMap</span>&lt;<span class="hl-t">str</span>&gt; = std.<span class="hl-t">SlotMap</span>.new()
+    <span class="hl-k">let</span> sato = seats.insert(<span class="hl-s">"</span><span class="hl-s">Sato</span><span class="hl-s">"</span>)
+    <span class="hl-k">let</span> _ = seats.remove(sato)
+    <span class="hl-k">let</span> abe = seats.insert(<span class="hl-s">"</span><span class="hl-s">Abe</span><span class="hl-s">"</span>)
+    <span class="hl-k">assert</span> !seats.contains(sato)
+    <span class="hl-k">assert</span> seats.contains(abe)
+}</pre>
+
+<h2 id="quality">AI の力を、品質とまとまりに使う</h2>
+<p>もう1つ感心したのは、作り手の、AI の開発力の使い道です。開発の中を見たわけではなく、外から見た印象です。単純な開発の速さや量、月あたりの PR（変更の提案）の数だけを追っているようには見えません。製品全体の整合性や統合性、品質を上げることに振り向けて、戦略の達成につなげている。私はそう感じます。</p>
+<figure class="fig" data-fig="impression-effort" style="margin:1.2rem 0"><svg viewBox="0 0 340 156" role="img" aria-label="筆者の見立て。AI の開発力を、速さや量だけでなく、整合性、統合性、品質に振り向ける" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="4" y="14" style="fill:var(--sub);font-size:12px;text-anchor:start;font-weight:700">私の見立て</text><g class="b"><rect x="4" y="62" width="84" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="46.0" y="89.3" style="fill:var(--ink);font-size:12px;text-anchor:middle">AI の開発力</text></g><g class="b"><rect x="136" y="6" width="196" height="58" rx="6" style="fill:var(--panel);stroke:var(--line);stroke-dasharray:4 3"/><text x="234.0" y="31.1" style="fill:var(--ink);font-size:12px;text-anchor:middle">速さ、量、PR の数</text><text x="234.0" y="47.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">だけを追わない</text></g><g class="b"><rect x="136" y="92" width="196" height="58" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="234.0" y="117.1" style="fill:var(--ink);font-size:12px;text-anchor:middle">整合性、統合性、品質</text><text x="234.0" y="133.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">ここに振り向ける</text></g><path d="M91 76L110 76L110 35L133 35" style="fill:none;stroke:var(--sub);stroke-width:1.6;stroke-dasharray:4 3"/><path d="M133 35L126 31L126 39Z" style="fill:var(--sub)"/><path d="M91 94L110 94L110 121L133 121" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M133 121L126 117L126 125Z" style="fill:var(--ok)"/></svg></figure>
+<p>これは、AI を使いこなす戦略として、一皮むけているのではないでしょうか。</p>
+</main></body></html>

@@ -50,6 +50,7 @@ ART = {
     "contracts": box(46, 16, 36, 32, "s") + txt(64, 37, "f", 16, "w") + arrow(26, 32, 41, 32) + arrow(82, 32, 97, 32) + line("M12 32" + OK) + line("M106 32" + OK),
     "const": txt(32, 38, "60*60", 14) + arrow(57, 33, 74, 33) + box(80, 18, 42, 28, "s") + txt(101, 37, "3600", 14, "w"),
     "testing": "".join(box(32, y, 13, 13, "f", 3) + box(53, y + 3, w, 6, "s", 2) for y, w in ((6, 44), (25, 32), (44, 40))) + line("M34.500 12" + OK) + line("M34.500 31" + OK) + line("M35 47" + NG),
+    "perf": line("M28 50A36 36 0 1 1 100 50", "f") + line("M64 46L86 24", "thick") + dot(64, 46, 5) + line("M36 36L41 39M64 14V20M92 36L87 39"),
     "chart": dot(64, 6, 4) + line("M64 10V18") + box(48, 18, 32, 13, "s", 4) + arrow(56, 31, 36, 45) + arrow(72, 31, 92, 45) + box(14, 47, 34, 13, "f", 4) + box(80, 47, 34, 13, "f", 4),
     "statechart": line("M54 28V20a10 10 0 0 1 20 0V28") + box(47, 28, 34, 26, "s") + dot(64, 41, 4, "f") + '<path d="M38 50A28 28 0 0 1 36 18" class="l" marker-end="url(#a)"/><path d="M90 18A28 28 0 0 1 92 50" class="l" marker-end="url(#a)"/>',
     "ui": box(22, 6, 84, 52) + line("M22 18H106") + dot(29, 12, 2) + dot(36, 12, 2) + box(44, 30, 40, 16, "s", 8) + line("M76 40L90 46L84 48L81 55Z", "f"),
@@ -62,6 +63,8 @@ ART = {
     "errors": line("M64 6L96 58H32Z", "f") + line("M64 24V40", "thick") + dot(64, 49, 3),
     "when": line("M14 28H114") + "".join(dot(x, 28, 7, c) + txt(x, 54, s, 10) for x, c, s in ((24, "s", "check"), (64, "f", "test"), (104, "f", "run"))),
     "changes": box(6, 20, 44, 24, "f", 4) + txt(28, 36, ".23", 13) + arrow(55, 32, 73, 32) + box(78, 20, 44, 24, "s", 4) + txt(100, 36, ".30", 13, "w"),
+    "impression": line("M30 8H98V40H62L50 52V40H30Z", "f") + line("M42 20H86M42 29H74"),
+    "uncovered": box(14, 12, 28, 40, "s") + box(50, 12, 28, 40, "f") + box(86, 12, 28, 40, "d") + txt(100, 39, "?", 20),
     "library": "".join(box(x, y, w, 56 - y, c, 2) for x, y, w, c in ((30, 12, 13, "s"), (45, 8, 10, "f"), (57, 16, 15, "s"), (74, 10, 11, "f"), (87, 14, 12, "s"))) + line("M22 58H108"),
 }
 
@@ -75,6 +78,7 @@ LEAD = {
     "画面を作る": "窓、ブラウザ、ターミナル",
     "ほかの言語から来た人へ": "知っている言葉との違い",
     "早見表": "困ったときに引く",
+    "まとめ": "使ってみた感想と、まだのこと",
 }
 HUES = [350, 12, 332, 22, 0, 342, 16, 326]  # 赤系統
 
@@ -130,8 +134,8 @@ svg text{font-family:"SF Mono",Menlo,"Hiragino Sans",monospace;font-weight:700;t
 NEW = ' <span class="new">NEW</span>'  # bundle.json の章に "new": true を書くと付く。古くなったら消す
 
 
-STAR = {"shapes", "borrow", "box", "testing", "statechart", "args"}  # おすすめの章の id。見た目は Rattle ノートと同じ
-STAR_CSS = ".rec{display:inline-block;margin-left:.45rem;padding:.1rem .5rem;border-radius:999px;background:#ffe08a;color:#5c3900;font-size:.68rem;font-weight:700;font-style:normal;line-height:1.5;white-space:nowrap;vertical-align:.12em}"
+STAR = {"shapes", "borrow", "box", "testing", "statechart", "args"}  # おすすめの章の id。形は Rattle ノートと同じで、色は寒色
+STAR_CSS = ".rec{display:inline-block;margin-left:.45rem;padding:.1rem .5rem;border-radius:999px;background:#cfe6ff;color:#0b3a66;font-size:.68rem;font-weight:700;font-style:normal;line-height:1.5;white-space:nowrap;vertical-align:.12em}"
 
 
 def star(pid, lang):
@@ -143,7 +147,7 @@ def parts(pages):
     out = {}
     for g in dict.fromkeys(p["group"] for p in pages):
         num, _, rest = g.partition("　")
-        n, label = ("".join(filter(str.isdigit, num)), rest) if rest else ({"早見表": "≡", "Quick reference": "≡"}.get(g, "⇄"), g)
+        n, label = ("".join(filter(str.isdigit, num)), rest) if rest else ({"早見表": "≡", "Quick reference": "≡", "まとめ": "✓", "Summary": "✓"}.get(g, "⇄"), g)
         out[g] = (n, label, HUES[len(out) % len(HUES)])
     return out
 

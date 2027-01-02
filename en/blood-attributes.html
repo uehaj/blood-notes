@@ -46,7 +46,7 @@ ul{margin:0;padding-left:1.3em}li{margin:6px 0}
 @media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
 <body><main>
 <h1>The @ list: markers for types and functions</h1>
-<p class="sub">A collection of markers starting with <code>@</code> that appear in Blood 0.0.23's bundled docs.</p>
+<p class="sub">A collection of markers starting with <code>@</code> that appear in Blood 0.0.30's bundled docs.</p>
 
 <h2 id="goal">What I wanted to do</h2>
 <p>Say you make a type for a point, and want to compare two points for equality and display them. The way to compare and the way to display are both boilerplate, and you don't want to write them yourself. So you write <code>@derive(…)</code> before the type, and have the compiler generate them.</p>
@@ -79,6 +79,8 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 <h2 id="derive-special">@derive: for specific purposes</h2>
 <div class="scroll"><table><thead><tr><th>Name</th><th>What it gives you</th><th>Checked</th></tr></thead><tbody>
 <tr><td><code>cli.Command</code></td><td>Build command-line argument parsing from a struct or function</td><td><span class="tag ok">Ran it</span></td></tr>
+<tr><td><code>std.JsonSchema</code></td><td>Build a description of the JSON shape (JSON Schema) from a type. Call it as <code>Item.json_schema()</code>. Not in 0.0.23</td><td><span class="tag ok">Ran it</span></td></tr>
+<tr><td><code>http.Api</code></td><td>Build a web API server and client from functions marked with <code>@http.get</code> and similar. Needs the official <code>http</code> package</td><td><span class="tag doc">Docs only</span></td></tr>
 <tr><td><code>bind.Pack</code></td><td>Pack into bytes, and unpack</td><td><span class="tag run">Checked only</span></td></tr>
 <tr><td><code>std.Draw</code></td><td>Generate varied values for tests</td><td><span class="tag run">Checked only</span></td></tr>
 <tr><td><code>std.SoA</code></td><td>Keep each field in a separate <code>Vec</code></td><td><span class="tag run">Checked only</span></td></tr>
@@ -90,7 +92,7 @@ hint: add `@derive(std.Eq)` on `hello.Point`</pre>
 <tr><td><code>@inline</code>, <code>@inline(always)</code>, <code>@inline(never)</code></td><td>Whether to inline the body at the call site. In order: suggest it, always, never.</td><td><span class="tag ok">Ran it</span></td></tr>
 <tr><td><code>@cold</code></td><td>Tell the compiler this function is rarely called</td><td><span class="tag ok">Ran it</span></td></tr>
 <tr><td><code>@overflow(wrap)</code></td><td>Don't trap on overflow in addition, subtraction, or multiplication; wrap around instead. For <code>u8</code>, 255 + 1 becomes 0.</td><td><span class="tag ok">Ran it</span></td></tr>
-<tr><td><code>@budget(max_heap_allocs: 0)</code></td><td>Cap the number of things like memory allocations, and stop if it's exceeded. Only confirmed that it passes within the cap.</td><td><span class="tag ok">Ran it</span></td></tr>
+<tr><td><code>@budget(max_heap_allocs: 0)</code></td><td>Cap the number of things like memory allocations, and stop if it's exceeded. See "<a href="blood-perf.html">Measuring speed and memory</a>".</td><td><span class="tag ok">Ran it</span></td></tr>
 </tbody></table></div>
 
 <p class="sub gap">For <code>@inline</code> and <code>@cold</code>, I only confirmed that the function they're attached to still works correctly. I didn't measure their effect on speed.</p>

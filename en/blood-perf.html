@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Measuring speed and memory: compare before and after in numbers</title>
+<style>
+:root{--bg:#f8f5f4;--panel:#fff;--ink:#1c1718;--sub:#6b5a5c;--line:#e0d3d2;--code:#fbf8f7;--ok:#0b7a5c;--ok-b:#dcf2ea;--run:#96590a;--run-b:#fbefd9;--ng:#b3261e;--ng-b:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--panel:#161413;--ink:#f1ecea;--sub:#b3a8a6;--line:#3a3130;--code:#110f0f;--ok:#5fcfa9;--ok-b:#143a30;--run:#f0b860;--run-b:#3d2e14;--ng:#ff9d94;--ng-b:#48211f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.4;margin:0 0 8px}
+h2{font-size:1.25rem;margin:48px 0 8px}
+h3{font-size:1.02rem;margin:0 0 6px;color:var(--c)}
+p{margin:0 0 14px;max-width:46em}
+.sub{color:var(--sub)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em}
+code{white-space:nowrap}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--b);border:2px solid var(--c);border-radius:12px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.ok{--c:var(--ok);--b:var(--ok-b)}.run{--c:var(--run);--b:var(--run-b)}.ng{--c:var(--ng);--b:var(--ng-b)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--sub);font-size:.88rem}
+.tag{display:inline-block;background:var(--b);color:var(--c);font-weight:700;border-radius:6px;padding:1px 10px;white-space:nowrap}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr) 7.5rem;gap:6px 1rem;align-items:center}
+.row code{white-space:normal}
+.track{position:relative;height:24px;background:var(--code);border-radius:4px}
+.track::before{content:"";position:absolute;inset:-6px auto -6px 0;width:50%;border-right:2px dashed var(--sub)}
+.track i{position:absolute;top:4px;bottom:4px;left:0;background:var(--c);border-radius:3px}
+.scale{color:var(--sub);font-size:.84rem}
+.scale .track{background:none;height:1.6em}.scale .track::before{display:none}
+.scale b{position:absolute;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+.scale b:first-child{transform:none}.scale b:last-child{transform:translateX(-100%)}
+ul{margin:0;padding-left:1.3em}li{margin:6px 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 7rem}.row .track{grid-column:1/-1;grid-row:2}}
+.path{display:grid;gap:4px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.path div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.path .pv{border:2px solid var(--c);font-weight:700}
+.path div+div::before{content:"↓ ";color:var(--sub)}
+.err{border-left:5px solid var(--ng);white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{margin-top:14px}.tl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:12px;align-items:center;margin:0 0 12px}.tl>div{position:relative;height:var(--h,28px);background:var(--code);border-radius:6px}.tl i{position:absolute;height:26px;top:1px;border-radius:5px;color:#fff;font-style:normal;font-weight:700;font-size:.8rem;text-align:center;line-height:26px;background:#1f5fd0}.tl i.B{background:#a35708}.tl i.C{background:#0b7a5c}.par{--h:84px}.par i.B{top:29px}.par i.C{top:57px}
+.tls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;font-weight:600}.flow span{border:2px solid var(--line);border-radius:10px;padding:8px 14px}.flow .q{border-color:var(--run);background:var(--run-b);color:var(--run)}
+pre+.scroll,pre+p,.scroll+p,.two+p{margin-top:14px}.col{margin:22px 0;padding:14px 18px 6px;background:var(--ok-b);border-left:6px solid var(--ok);border-radius:0 12px 12px 0}.col h3{color:var(--ink);margin:0 0 8px}.col .scroll{margin:0 0 14px}
+</style><style id="hl">.hl-k{color:#9a2458}.hl-s{color:#0a684b}.hl-n{color:#1a56c0}.hl-c{color:#5a687a}.hl-t{color:#7d4a00}.hl-f{color:#5b3fb5}
+@media(prefers-color-scheme:dark){.hl-k{color:#ff93b8}.hl-s{color:#7fd6a8}.hl-n{color:#8ab4ff}.hl-c{color:#9caabc}.hl-t{color:#f0b860}.hl-f{color:#c3b0ff}}</style></head>
+<body><main>
+<h1>Measuring speed and memory: compare before and after in numbers</h1>
+<p class="sub">Measured with Blood 0.0.30 on macOS arm64 (Apple M4 Pro). The numbers are only a guide, from this one Mac.</p>
+
+<h2 id="goal">What we want to do</h2>
+<p>From a shop's visit records, we count <b>how many different customers</b> came. With 20,000 names, the whole program took about 0.19 seconds. We want it faster, but fixing by guesswork can mean fixing the wrong place. So we go in this order.</p>
+<figure class="fig" data-fig="perf-loop" style="margin:1.2rem 0"><svg viewBox="0 0 340 146" role="img" aria-label="Measure, find the spot, fix it, compare, then keep watch" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><g class="b"><rect x="4" y="8" width="96" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="52.0" y="27.1" style="fill:var(--ink);font-size:12px;text-anchor:middle">measure</text><text x="52.0" y="43.6" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">bench</text></g><g class="b"><rect x="122" y="8" width="96" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="170.0" y="27.1" style="fill:var(--ink);font-size:12px;text-anchor:middle">find the spot</text><text x="170.0" y="43.6" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">profile</text></g><g class="b"><rect x="240" y="8" width="96" height="46" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="288.0" y="27.1" style="fill:var(--ink);font-size:12px;text-anchor:middle">fix it</text><text x="288.0" y="43.6" style="fill:var(--ink);font-size:12px;text-anchor:middle">code</text></g><g class="b"><rect x="240" y="92" width="96" height="46" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="288.0" y="111.1" style="fill:var(--ink);font-size:12px;text-anchor:middle">compare</text><text x="288.0" y="127.6" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">--compare</text></g><g class="b"><rect x="122" y="92" width="96" height="46" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="170.0" y="111.1" style="fill:var(--ink);font-size:12px;text-anchor:middle">keep watch</text><text x="170.0" y="127.6" style="fill:var(--ink);font-size:12px;text-anchor:middle;font-family:ui-monospace,Menlo,monospace">@budget</text></g><path d="M102 31L119 31" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M119 31L112 27L112 35Z" style="fill:var(--sub)"/><path d="M220 31L237 31" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M237 31L230 27L230 35Z" style="fill:var(--sub)"/><path d="M288 56L288 89" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M288 89L284 82L292 82Z" style="fill:var(--sub)"/><path d="M238 115L221 115" style="fill:none;stroke:var(--sub);stroke-width:1.6"/><path d="M221 115L228 119L228 111Z" style="fill:var(--sub)"/><path d="M120 115L52 115L52 57" style="fill:none;stroke:var(--sub);stroke-width:1.6;stroke-dasharray:4 3"/><path d="M52 57L56 64L48 64Z" style="fill:var(--sub)"/><text x="4" y="134" style="fill:var(--sub);font-size:11.5px;text-anchor:start">repeat if needed</text></svg></figure>
+<p>All the tools come with the <code>blood</code> command and the standard library.</p>
+
+<h2 id="bench">Compare functions: blood bench</h2>
+<p>Here are two ways to count. One keeps the names it has seen in a <code>Vec</code>, the other in a <code>Set</code>.</p>
+<pre><span class="hl-s">/// Number of distinct names. Names already seen go into a Vec
+</span><span class="hl-k">fn</span> <span class="hl-f">count_vec</span>(names: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">let</span> seen: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; = []
+    <span class="hl-k">for</span> n <span class="hl-k">in</span> names {
+        <span class="hl-k">if</span> !seen.contains(n) { seen.push(n.clone()) }
+    }
+    seen.len()
+}
+
+<span class="hl-s">/// The same count, using a Set
+</span><span class="hl-k">fn</span> <span class="hl-f">count_set</span>(names: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">let</span> seen: <span class="hl-t">Set</span>&lt;<span class="hl-t">str</span>&gt; = <span class="hl-t">Set</span>.new()
+    <span class="hl-k">for</span> n <span class="hl-k">in</span> names {
+        <span class="hl-k">if</span> !seen.contains(n) { <span class="hl-k">let</span> _ = seen.insert(n.clone()) }
+    }
+    seen.len()
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">both give the same answer</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> names: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; = [<span class="hl-s">"</span><span class="hl-s">Sato</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">Abe</span><span class="hl-s">"</span>, <span class="hl-s">"</span><span class="hl-s">Sato</span><span class="hl-s">"</span>]
+    <span class="hl-k">assert</span> count_vec(names) == <span class="hl-n">2</span>
+    <span class="hl-k">assert</span> count_set(names) == <span class="hl-n">2</span>
+}</pre>
+<p>A function to measure has a name starting with <code>bench_</code> and is <code>pub</code>. While <code>b.step()</code> is true, the body is run again and again and timed.</p>
+<pre><span class="hl-s">/// Make n names to try
+</span><span class="hl-k">fn</span> <span class="hl-f">people</span>(n: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; {
+    <span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; = []
+    <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">0</span>..n { v.push(<span class="hl-s">"</span><span class="hl-s">customer-$i</span><span class="hl-s">"</span>) }
+    v
+}
+
+<span class="hl-k">pub</span> <span class="hl-k">fn</span> <span class="hl-f">bench_vec_1000</span>(<span class="hl-k">mut</span> b: std.perf.<span class="hl-t">Bencher</span>) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">let</span> names = people(<span class="hl-n">1000</span>)          <span class="hl-c">// setup, not timed
+</span>    <span class="hl-k">let</span> last: <span class="hl-t">u64</span> = <span class="hl-n">0</span>
+    <span class="hl-k">while</span> b.step() {                  <span class="hl-c">// this part is run many times and timed
+</span>        last = count_vec(names)
+    }
+    last
+}</pre>
+<p>It returns <code>last</code> so that the answer is used. The compiler may remove a calculation nobody uses. The official guide gives <code>x.black_box()</code> as a way to keep a value. I made versions for <code>Set</code>, and for 10 and 100 names, in the same shape.</p>
+<pre>$ blood bench
+name                 median ns/iter  p95 ns/iter  peak RSS
+----------------------------------------------------------
+shop.bench_set_10             147.0        162.7   1.9 MiB
+shop.bench_set_100           1554.9       1684.4   2.0 MiB
+shop.bench_set_1000          8333.0       8766.4   2.3 MiB
+shop.bench_vec_10             115.3        119.9   1.8 MiB
+shop.bench_vec_100           6527.3       6718.8   1.9 MiB
+shop.bench_vec_1000          551831       565349   2.1 MiB</pre>
+<p>Look at the <code>median</code>. It is the time for one call, in nanoseconds (billionths of a second).</p>
+<figure class="fig" data-fig="perf-bench" style="margin:1.2rem 0"><svg viewBox="0 0 340 238" role="img" aria-label="Time per call. Vec is shorter at 10 names; Set is shorter at 100 and 1,000. Bars are scaled within each group" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="4" y="18" style="fill:var(--ink);font-size:12.5px;text-anchor:start;font-weight:700">10 names</text><text x="4" y="40" style="fill:var(--ink);font-size:12px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">Vec</text><g class="b"><rect x="38" y="26" width="149" height="20" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="112.5" y="40.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="193" y="40" style="fill:var(--ink);font-size:12px;text-anchor:start">115 ns</text><text x="4" y="64" style="fill:var(--ink);font-size:12px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">Set</text><g class="b"><rect x="38" y="50" width="190" height="20" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="133.0" y="64.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="234" y="64" style="fill:var(--ink);font-size:12px;text-anchor:start">147 ns</text><text x="4" y="96" style="fill:var(--ink);font-size:12.5px;text-anchor:start;font-weight:700">100 names</text><text x="4" y="118" style="fill:var(--ink);font-size:12px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">Vec</text><g class="b"><rect x="38" y="104" width="190" height="20" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="133.0" y="118.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="234" y="118" style="fill:var(--ink);font-size:12px;text-anchor:start">6,527 ns</text><text x="4" y="142" style="fill:var(--ink);font-size:12px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">Set</text><g class="b"><rect x="38" y="128" width="45" height="20" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="60.5" y="142.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="89" y="142" style="fill:var(--ink);font-size:12px;text-anchor:start">1,555 ns</text><text x="4" y="174" style="fill:var(--ink);font-size:12.5px;text-anchor:start;font-weight:700">1,000 names</text><text x="4" y="196" style="fill:var(--ink);font-size:12px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">Vec</text><g class="b"><rect x="38" y="182" width="190" height="20" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="133.0" y="196.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="234" y="196" style="fill:var(--ink);font-size:12px;text-anchor:start">551,831 ns</text><text x="4" y="220" style="fill:var(--ink);font-size:12px;text-anchor:start;font-family:ui-monospace,Menlo,monospace">Set</text><g class="b"><rect x="38" y="206" width="3" height="20" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="39.5" y="220.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="47" y="220" style="fill:var(--ink);font-size:12px;text-anchor:start">8,333 ns</text></svg></figure>
+<p class="sub">Within each group, bars are scaled to the longer one.</p>
+<p><b>At 10 names <code>Vec</code> was faster; at 1,000 names <code>Set</code> was about 66 times faster</b> (when every name is different). At 10 names the gap was about 30 nanoseconds. Three runs all showed the same pattern. "A <code>Set</code> is faster" is not always true. Measure with the size you will use.</p>
+
+<h2 id="profile">Find where the time goes: blood profile</h2>
+<p>When you have no candidates to compare yet, run the whole program and see which functions take the time. I looked at a <code>main</code> that counts 20,000 names with <code>count_vec</code>.</p>
+<pre>$ blood profile shop.main --sample --lines
+HOT FUNCTIONS (sample @ 1000Hz, 100/100 mapped)
+  83.0% (83.0%)  std.str_eq     via std.Eq_for_str
+  17.0% (100.0%)  std.Eq_for_str  via std.Vec.contains
+  …</pre>
+<p>It checked what was running 1,000 times a second (output shortened). In 83 of 100 checks, the program was inside <code>std.str_eq</code>, which compares two strings. Following <code>via</code> leads to <code>Vec.contains</code>.</p>
+<p>With only about 100 checks, the share changes from run to run. When I measured again, it was 82–95%. The function on the second line may change too.</p>
+<figure class="fig" data-fig="perf-scan" style="margin:1.2rem 0"><svg viewBox="0 0 340 204" role="img" aria-label="contains on a Vec compares from the front; a Set looks at the place computed from the name" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="4" y="14" style="fill:var(--run);font-size:12.5px;text-anchor:start;font-weight:700">Vec: compare from the front</text><text x="4" y="122" style="fill:var(--ok);font-size:12.5px;text-anchor:start;font-weight:700">Set: look where the name's hash points</text><g class="b"><rect x="78" y="62" width="44" height="28" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="100.0" y="80.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">A</text></g><g class="b"><rect x="78" y="170" width="44" height="28" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="100.0" y="188.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">D</text></g><g class="b"><rect x="130" y="62" width="44" height="28" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="152.0" y="80.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">B</text></g><g class="b"><rect x="130" y="170" width="44" height="28" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="152.0" y="188.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">A</text></g><g class="b"><rect x="182" y="62" width="44" height="28" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="204.0" y="80.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">C</text></g><g class="b"><rect x="182" y="170" width="44" height="28" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="204.0" y="188.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">E</text></g><g class="b"><rect x="234" y="62" width="44" height="28" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="256.0" y="80.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">D</text></g><g class="b"><rect x="234" y="170" width="44" height="28" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="256.0" y="188.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">B</text></g><g class="b"><rect x="286" y="62" width="44" height="28" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="308.0" y="80.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">E</text></g><g class="b"><rect x="286" y="170" width="44" height="28" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="308.0" y="188.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">C</text></g><g class="b"><rect x="4" y="24" width="56" height="26" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="32.0" y="41.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">E?</text></g><path d="M64 37L308 37L308 59" style="fill:none;stroke:var(--run);stroke-width:1.6"/><path d="M308 59L304 52L312 52Z" style="fill:var(--run)"/><g class="b"><rect x="4" y="132" width="56" height="26" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="32.0" y="149.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">E?</text></g><path d="M64 145L204 145L204 167" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M204 167L200 160L208 160Z" style="fill:var(--ok)"/><text x="100" y="54" style="fill:var(--run);font-size:11px;text-anchor:middle">1</text><text x="152" y="54" style="fill:var(--run);font-size:11px;text-anchor:middle">2</text><text x="204" y="54" style="fill:var(--run);font-size:11px;text-anchor:middle">3</text><text x="256" y="54" style="fill:var(--run);font-size:11px;text-anchor:middle">4</text></svg></figure>
+<p><code>contains</code> on a <code>Vec</code> compares from the front, so each check takes longer as names pile up. A <code>Set</code> looks at the place computed from the name, so the number of comparisons grows little. This is where the choice in "<a href="blood-containers.html">Vec, Map, and Set</a>" matters.</p>
+
+<h2 id="allocations">Find copies you didn't notice</h2>
+<p>Calculation is not the only cause of slowness. Allocating memory takes time too. <code>std.perf.heap_allocs()</code> returns how many allocations the current thread has made so far, so the difference before and after tells you how many a function made.</p>
+<pre><span class="hl-s">/// Total length, reading with get
+</span><span class="hl-k">fn</span> <span class="hl-f">total_get</span>(notes: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;) -&gt; <span class="hl-t">u64</span> <span class="hl-k">fails</span> { <span class="hl-t">NotFound</span> } {
+    <span class="hl-k">let</span> sum: <span class="hl-t">u64</span> = <span class="hl-n">0</span>
+    <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">0</span>..notes.len() { sum += notes.get(i)?.len() }
+    sum
+}
+
+<span class="hl-s">/// Total length, borrowing with [i]
+</span><span class="hl-k">fn</span> <span class="hl-f">total_borrow</span>(notes: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;) -&gt; <span class="hl-t">u64</span> {
+    <span class="hl-k">let</span> sum: <span class="hl-t">u64</span> = <span class="hl-n">0</span>
+    <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">0</span>..notes.len() { sum += notes[i].len() }
+    sum
+}
+
+<span class="hl-s">/// Make n longish notes
+</span><span class="hl-k">fn</span> <span class="hl-f">memos</span>(n: <span class="hl-t">u64</span>) -&gt; <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; {
+    <span class="hl-k">let</span> v: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt; = []
+    <span class="hl-k">for</span> i <span class="hl-k">in</span> <span class="hl-n">0</span>..n { v.push(<span class="hl-s">"</span><span class="hl-s">a memo that is longer than 23 bytes, no. $i</span><span class="hl-s">"</span>) }
+    v
+}
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">count the allocations</span><span class="hl-s">"</span> {
+    <span class="hl-k">let</span> notes = memos(<span class="hl-n">100</span>)
+    <span class="hl-k">let</span> start = std.perf.heap_allocs()
+    <span class="hl-k">let</span> a = total_get(notes) ?? <span class="hl-n">0</span>
+    <span class="hl-k">let</span> after_get = std.perf.heap_allocs()
+    <span class="hl-k">let</span> b = total_borrow(notes)
+    <span class="hl-k">let</span> after_borrow = std.perf.heap_allocs()
+    <span class="hl-k">assert</span> a == b
+    <span class="hl-k">assert</span> after_get - start == <span class="hl-n">100</span>
+    <span class="hl-k">assert</span> after_borrow - after_get == <span class="hl-n">0</span>
+}</pre>
+<p>The two look almost the same, but one made 100 allocations and the other 0 (I didn't measure the difference in time).</p>
+<figure class="fig" data-fig="perf-copy" style="margin:1.2rem 0"><svg viewBox="0 0 340 182" role="img" aria-label="Reading 100 notes: get allocates 100 times, square brackets 0 times" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="4" y="18" style="fill:var(--ng);font-size:12.5px;text-anchor:start;font-family:ui-monospace,Menlo,monospace;font-weight:700">notes.get(i)?</text><g class="b"><rect x="4" y="30" width="96" height="40" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="52.0" y="54.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">long note</text></g><path d="M104 50L146 50" style="fill:none;stroke:var(--ng);stroke-width:1.6"/><path d="M146 50L139 46L139 54Z" style="fill:var(--ng)"/><g class="b"><rect x="150" y="30" width="96" height="40" rx="6" style="fill:var(--ng-b);stroke:var(--ng)"/><text x="198.0" y="54.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">long note</text></g><text x="198" y="86" style="fill:var(--sub);font-size:12px;text-anchor:middle">returns a copy</text><text x="298" y="44" style="fill:var(--sub);font-size:12px;text-anchor:middle">allocations</text><text x="298" y="64" style="fill:var(--ng);font-size:15px;text-anchor:middle;font-weight:700">100</text><text x="4" y="110" style="fill:var(--ok);font-size:12.5px;text-anchor:start;font-family:ui-monospace,Menlo,monospace;font-weight:700">notes[i]</text><g class="b"><rect x="4" y="122" width="96" height="40" rx="6" style="fill:var(--panel);stroke:var(--line)"/><text x="52.0" y="146.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">long note</text></g><path d="M104 142L146 142" style="fill:none;stroke:var(--ok);stroke-width:1.6"/><path d="M146 142L139 138L139 146Z" style="fill:var(--ok)"/><g class="b"><rect x="150" y="122" width="96" height="40" rx="6" style="fill:var(--ok-b);stroke:var(--ok);stroke-dasharray:4 3"/><text x="198.0" y="146.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle">just looks</text></g><text x="198" y="178" style="fill:var(--sub);font-size:12px;text-anchor:middle">only borrows</text><text x="298" y="136" style="fill:var(--sub);font-size:12px;text-anchor:middle">allocations</text><text x="298" y="156" style="fill:var(--ok);font-size:15px;text-anchor:middle;font-weight:700">0</text></svg></figure>
+<p><code>get(i)?</code> returns a <b>copy</b> of the element. <code>[i]</code> only borrows it. For reading, <code>[i]</code> is enough (reading out of range stops the program). When the element may be missing and you don't want a copy, there is <code>get_view(i)</code>.</p>
+<p>There is a reason the notes are long. A <code>str</code> of up to 23 bytes is stored inside the value itself, so copying it allocates nothing. If you try only short strings, you won't notice this difference.</p>
+
+<h3 id="capacity">See where allocations happen: --alloc</h3>
+<p><code>--alloc</code> shows the places. <code>people</code>, which makes the 20,000 names, allocated 14 times. If you know how many there will be, say so at the start, and once is enough.</p>
+<figure class="fig" data-fig="perf-grow" style="margin:1.2rem 0"><svg viewBox="0 0 340 162" role="img" aria-label="Pushing onto an empty Vec moves to a bigger place again and again; with_capacity does it once" style="display:block;width:100%;max-width:430px;height:auto;margin:0 auto"><text x="4" y="14" style="fill:var(--run);font-size:12.5px;text-anchor:start;font-weight:700">start with [] and push</text><text x="4" y="96" style="fill:var(--ok);font-size:12.5px;text-anchor:start;font-family:ui-monospace,Menlo,monospace;font-weight:700">Vec.with_capacity(n)</text><g class="b"><rect x="4" y="26" width="12" height="30" rx="6" style="fill:var(--run-b);stroke:var(--run);stroke-dasharray:4 3"/><text x="10.0" y="45.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="22" y="46" style="fill:var(--sub);font-size:14px;text-anchor:middle">›</text><g class="b"><rect x="28" y="26" width="20" height="30" rx="6" style="fill:var(--run-b);stroke:var(--run);stroke-dasharray:4 3"/><text x="38.0" y="45.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="54" y="46" style="fill:var(--sub);font-size:14px;text-anchor:middle">›</text><g class="b"><rect x="60" y="26" width="34" height="30" rx="6" style="fill:var(--run-b);stroke:var(--run);stroke-dasharray:4 3"/><text x="77.0" y="45.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="100" y="46" style="fill:var(--sub);font-size:14px;text-anchor:middle">›</text><g class="b"><rect x="106" y="26" width="58" height="30" rx="6" style="fill:var(--run-b);stroke:var(--run);stroke-dasharray:4 3"/><text x="135.0" y="45.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="170" y="46" style="fill:var(--sub);font-size:14px;text-anchor:middle">›</text><g class="b"><rect x="176" y="26" width="104" height="30" rx="6" style="fill:var(--run-b);stroke:var(--run)"/><text x="228.0" y="45.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="4" y="74" style="fill:var(--sub);font-size:11.5px;text-anchor:start">gets a bigger place each time it runs out (14×, 1.5 MiB)</text><g class="b"><rect x="4" y="108" width="104" height="30" rx="6" style="fill:var(--ok-b);stroke:var(--ok)"/><text x="56.0" y="127.5" style="fill:var(--ink);font-size:12.5px;text-anchor:middle"></text></g><text x="4" y="156" style="fill:var(--sub);font-size:11.5px;text-anchor:start">once, at the start (1×, about 0.46 MiB)</text></svg></figure>
+<div class="scroll"><table style="min-width:0"><thead><tr><th>Code</th><th>Allocations in <code>people</code></th><th>Allocated</th></tr></thead><tbody>
+<tr><td><code>let v: Vec&lt;str&gt; = []</code></td><td>14</td><td>1.5 MiB</td></tr>
+<tr><td><code>let v: Vec&lt;str&gt; = Vec.with_capacity(n)</code></td><td>1</td><td>468.8 KiB</td></tr>
+</tbody></table></div>
+
+<h2 id="compare">Compare after the fix: --save and --compare</h2>
+<p>Save the result before the fix under a name, then compare after it. First, I switched the function <code>main</code> calls from <code>count_vec</code> to <code>count_set</code>.</p>
+<pre>$ blood profile shop.main --save v1        # before
+$ blood profile shop.main --compare v1     # after switching to Set
+COMPARE (v1): SLOWER — heap_allocs grew
+  pmu: insns -99.54%  cycles -99.12%  …
+  run: wall -98.71%  …  allocs +21  …</pre>
+<p>The time dropped by about 99%, yet the verdict was <b>SLOWER</b>, and the exit status was 2 (failure). That is because there were 21 more allocations. When you add to an empty <code>Set</code>, it has to enlarge its inner tables again and again.</p>
+<p>So I used the same trick as in the last section: <code>Vec.with_capacity(n)</code> in <code>people</code>, and <code>Set.with_capacity(names.len())</code> in <code>count_set</code>.</p>
+<pre>$ blood profile shop.main --compare v1     # with capacity too
+COMPARE (v1): FASTER — insns improved
+  pmu: insns -99.55%  cycles -99.14%  …
+  run: wall -98.77%  …  allocs -22  …</pre>
+<p>The verdict changed to <b>FASTER</b>, with exit status 0.</p>
+<div class="scroll"><table style="min-width:0"><thead><tr><th></th><th>Before</th><th>Switched to Set</th><th>With capacity too</th></tr></thead><tbody>
+<tr><td>Time (whole program)</td><td>191 ms</td><td>2.5 ms</td><td>2.4 ms</td></tr>
+<tr><td>Instructions run</td><td>about 5.3 billion</td><td>about 24 million</td><td>about 24 million</td></tr>
+<tr><td>Allocations</td><td>28</td><td><b>49</b></td><td><b>6</b></td></tr>
+<tr><td>Peak memory</td><td>2.9 MiB</td><td>3.3 MiB</td><td>3.0 MiB</td></tr>
+</tbody></table></div>
+<p>According to the official guide, <code>--compare</code> exits with 2 if instructions, allocations, or copies go up. I confirmed it here for allocations and, in the paragraph below, for instructions. Comparing with no change at all was judged to be within noise, with exit status 0.</p>
+<p>You don't have to give up a fix because of the verdict. <b>See which number went up</b>, and you'll know what to fix next.</p>
+<p><code>blood bench</code> also has <code>--save</code> and <code>--compare</code>. When I added one needless copy to <code>count_vec</code>, it noticed 8% more instructions in the 10-name version and reported it with exit status 2. The median time showed no difference.</p>
+
+<h2 id="budget">Keep it from coming back: @budget</h2>
+<p>Allocations you removed can return with a later change. Write the limit in the code, and a test will tell you.</p>
+<pre>@budget(max_heap_allocs: <span class="hl-n">0</span>)
+<span class="hl-k">fn</span> <span class="hl-f">total_checked</span>(notes: <span class="hl-t">Vec</span>&lt;<span class="hl-t">str</span>&gt;) -&gt; <span class="hl-t">u64</span> { total_borrow(notes) }
+
+<span class="hl-k">test</span> <span class="hl-s">"</span><span class="hl-s">allocates nothing</span><span class="hl-s">"</span> {
+    <span class="hl-k">assert</span> total_checked(memos(<span class="hl-n">100</span>)) &gt; <span class="hl-n">0</span>
+}</pre>
+<p>When I called <code>total_get</code> inside instead of <code>total_borrow</code>, it stopped at the first allocation.</p>
+<pre class="err">trap: heap_budget_exceeded</pre>
+<p>According to the official guide, a function with a budget is no longer inlined into its callers. It advises putting the budget on a small function for tests, as above, rather than on the function you ship. You can also limit steps (<code>max_steps</code>) and buffer copies (<code>max_buffer_copies</code>); I haven't tried those.</p>
+
+<h2 id="choose">Which one to use</h2>
+<div class="scroll"><table style="min-width:0"><thead><tr><th>What you want to know</th><th>What to use</th></tr></thead><tbody>
+<tr><td>Which of two versions is faster</td><td><code>blood bench</code></td></tr>
+<tr><td>Where the program spends its time</td><td><code>blood profile ENTRY --sample --lines</code></td></tr>
+<tr><td>Where it allocates memory</td><td><code>blood profile ENTRY --alloc</code></td></tr>
+<tr><td>How many times a function allocates</td><td>the difference of <code>std.perf.heap_allocs()</code></td></tr>
+<tr><td>Whether it got worse than before</td><td><code>--save</code> and <code>--compare</code></td></tr>
+<tr><td>Whether it stays that way</td><td><code>@budget</code></td></tr>
+</tbody></table></div>
+
+<aside class="col" id="measuring-tips"><h3>What to watch for when measuring</h3>
+<ul>
+<li><b>Fix one thing at a time.</b> Fix two at once and you can't tell which one helped. In the example above, measuring after only the switch to <code>Set</code> showed where the extra allocations came from.</li>
+<li><b>Measure several times.</b> Times wobble when other programs are running. Instruction counts can also catch small changes that times don't show.</li>
+<li><b>Measure with realistic sizes.</b> At 10 names and at 1,000, the winner was different.</li>
+<li><b>Stop when it is fast enough.</b> Nobody notices 0.0025 seconds being halved.</li>
+</ul></aside>
+
+<h2 id="untested">Not tried</h2>
+<ul>
+<li>Comparing speed with other languages.</li>
+<li>Measuring on Linux or Windows.</li>
+<li><code>--against</code>, which compares two programs by running them in turn. The official guide advises using the same machine, making one change, and alternating old and new runs.</li>
+<li>Measuring concurrent programs, and optimizing from a recorded run (PGO).</li>
+<li>Speed on records with repeated names. Here, every name was different.</li>
+</ul>
+<p class="sub">Some output has been shortened. The descriptions of the tools follow <a href="https://github.com/anomalyco/blood/blob/v0.0.30/docs/guide/perf.md">the official performance guide</a> for Blood 0.0.30 (<code>blood guide perf</code>).</p>
+</main></body></html>
