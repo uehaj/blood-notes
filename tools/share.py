@@ -25,8 +25,8 @@ def icon(name):
     return f'<svg viewBox="0 0 24 24" aria-hidden="true" fill="{color}"><path d="{d}"/></svg>'
 
 
-WORDS = {"ja": ("共有する", "{}で共有（新しいタブ）", "リンクをコピー", "コピーしました", "このリンクをコピーしてください", "いいね", "ありがとう！"),
-         "en": ("Share", "Share on {} (new tab)", "Copy link", "Copied", "Copy this link", "Like", "Thank you!")}
+WORDS = {"ja": ("共有する", "{}で共有（新しいタブ）", "リンクをコピー", "コピーしました", "このリンクをコピーしてください", "いいね", "ありがとう！", "数えない設定のため、送れません"),
+         "en": ("Share", "Share on {} (new tab)", "Copy link", "Copied", "Copy this link", "Like", "Thank you!", "Not available while counting is off")}
 
 
 def home_url(lang):
@@ -37,9 +37,18 @@ def card_url(pid, lang):
     return f"{home_url(lang)}s/{pid or 'home'}.html"
 
 
-def share(title, pid="", lang="ja", mini=False):
-    """pid があれば、その章を開く URL を共有する。mini は、目次の右上に置くアイコンだけの版。"""
-    head, label, copy_it, copied, ask, like, thanks = WORDS[lang]
+def good(pid, lang, count=None):
+    """「いいね」ボタン。送るのは build.py の HIT の liker で、公開サイトでだけ押せる。count は、目次の右上に置く数の入った版で、手元でも数は見える。"""
+    like, thanks, no = WORDS[lang][5:]
+    if count is not None:
+        like = f"{like} {count}"
+        thanks, no = f"{like}　{thanks}", f"{like}　{no}"
+    return f"""<button type="button" class="like" {"hidden" if count is None else "disabled"}><span aria-hidden="true">👍</span><span role="status">{like}</span></button><script>if(parent.liker)parent.liker(document.currentScript.previousElementSibling,'{pid or "home"}',document.title,'{thanks}','{no}')</script>"""
+
+
+def share(title, pid="", lang="ja", mini=False, count=None):
+    """pid があれば、その章を開く URL を共有する。mini は、目次の右上に置くアイコンだけの版で、count はそこに出す「いいね」の数。"""
+    head, label, copy_it, copied, ask = WORDS[lang][:5]
     link = card_url(pid, lang) if pid else home_url(lang)  # トップの URL だけでカードが出る。s/home.html は、貼られたリンクのために残す
     u, t = quote(link, safe=""), quote(title, safe="")
     to = [
@@ -52,11 +61,9 @@ def share(title, pid="", lang="ja", mini=False):
     show = lambda n: "Hatena Bookmark" if lang == "en" and n == "はてなブックマーク" else n
     links = "".join(f'<a href="{html.escape(h)}" target="_blank" rel="noopener noreferrer" aria-label="{label.format(show(n))}">{icon(n)}{"" if mini else show(n)}</a>' for n, h in to)
     if mini:
-        return f'{CSS}<div class="share mini">{links}</div>'
+        return f'{CSS}<div class="share mini">{good(pid, lang, count)}{links}</div>'
     copy = f"""<button type="button" onclick="var b=this;navigator.clipboard.writeText('{link}').then(function(){{b.lastChild.textContent='{copied}'}},function(){{prompt('{ask}','{link}')}})">{CHAIN}<span>{copy_it}</span></button>"""
-    # 公開サイトでだけ出す。送るのは build.py の HIT の liker
-    good = f"""<button type="button" class="like" hidden><span aria-hidden="true">👍</span><span role="status">{like}</span></button><script>if(parent.liker)parent.liker(document.querySelector('.like'),'{pid or "home"}',document.title,'{thanks}')</script>"""
-    return f'{CSS}<div class="share">{good}<b>{head}</b>{links}{copy}</div>'
+    return f'{CSS}<div class="share">{good(pid, lang)}<b>{head}</b>{links}{copy}</div>'
 
 
 def ogp(title, text, lang="ja", site="", url=""):

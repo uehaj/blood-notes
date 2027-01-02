@@ -153,15 +153,9 @@ def parts(pages):
     return out
 
 
-def views(lang):
-    """「いいね」と、各ページの訪問数の合計。題のすぐ下に出す。views.json は tools/views.py が作る。"""
-    v = json.loads((pathlib.Path(__file__).resolve().parent / "views.json").read_text(encoding="utf-8"))
-    like, n = f'{v["likes"]:,}', f'{v["total"]:,}'
-    if lang == "en":
-        a, b = f'👍 <b>Likes: {like}</b>　<b>Sum of visits to each page: {n}</b>', f'Retrieved on {v["when"]}. A person who visits several pages is counted on each page, so it is not the number of readers.'
-    else:
-        a, b = f'👍 <b>いいね {like}</b>　<b>各ページの訪問数の合計 {n}</b>', f'{v["when"]} に取得。1人が複数のページを開くと、ページごとに数えます。読んだ人の数ではありません。'
-    return f'<p style="margin:0 0 1.1rem;font-size:.9rem;line-height:1.7">{a}<br><small>{b}</small></p>'
+def likes():
+    """「いいね」の合計。likes.json は tools/likes.py が作る。"""
+    return f'{json.loads((pathlib.Path(__file__).resolve().parent / "likes.json").read_text(encoding="utf-8"))["likes"]:,}'
 
 
 def home(title, sub, pages, note, lang="ja"):
@@ -169,7 +163,7 @@ def home(title, sub, pages, note, lang="ja"):
     intro, lead, routes = (en.INTRO, en.LEAD, en.ROUTES) if lang == "en" else (INTRO, LEAD, ROUTES)
     href = {p["id"]: pathlib.Path(p["file"]).name for p in pages}
     name = {p["id"]: p["label"] for p in pages}
-    out = [CSS, f"<style>{STAR_CSS}</style>", share(title, "", lang, mini=True), f'<div class="top"><h1>{DROP}{e(title)}</h1><p>{e(sub)}</p></div>', views(lang), intro, note, '<div class="go">']
+    out = [CSS, f"<style>{STAR_CSS}</style>", share(title, "", lang, mini=True, count=likes()), f'<div class="top"><h1>{DROP}{e(title)}</h1><p>{e(sub)}</p></div>', intro, note, '<div class="go">']
     for who, ids in routes:
         steps = "".join(f'<li><a href="{href[i]}">{e(name[i])}</a></li>' for i in ids)
         out.append(f"<section><h2>{e(who)}</h2><ol>{steps}</ol></section>")

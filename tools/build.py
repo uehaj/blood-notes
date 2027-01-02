@@ -71,14 +71,17 @@ HIT = """<script>(function(){
     ref = '';
     navigator.sendBeacon('https://uehaj.goatcounter.com/count?' + new URLSearchParams(q));
   };
-  // 「いいね」（share.py のボタン）。数えない設定の人には出さない。押したことはブラウザに控え、日英で共通にする
-  window.liker = function(b, id, title, thanks){
-    var key = 'blood-notes-like:' + id;
-    function done(){ b.disabled = true; b.lastChild.textContent = thanks; }
-    try { if (off || localStorage.getItem('nocount')) return; if (localStorage.getItem(key)) done(); } catch (e) { return; }
-    b.hidden = false;
+  // 「いいね」（share.py の good）。押したことはブラウザに控え、日英で共通にする。目次には2つあるので、片方を押したら両方を変える。数えない設定なら、押せない理由を出す
+  var all = {};
+  window.liker = function(b, id, title, thanks, no){
+    var key = 'blood-notes-like:' + id, same = all[id] = all[id] || [];
+    function show(s){ b.hidden = false; b.disabled = true; b.lastChild.textContent = s; }
+    same.push(function(){ show(thanks); });
+    function done(){ same.forEach(function(f){ f(); }); }
+    try { if (off || localStorage.getItem('nocount')) return show(no); if (localStorage.getItem(key)) return show(thanks); } catch (e) { return; }
+    b.hidden = b.disabled = false;
     b.onclick = function(){
-      try { if (off || localStorage.getItem('nocount')) { b.hidden = true; return; } if (localStorage.getItem(key)) return done(); } catch (e) { b.hidden = true; return; }  // 数えてよいか分からなければ、送らない
+      try { if (off || localStorage.getItem('nocount')) return show(no); if (localStorage.getItem(key)) return done(); } catch (e) { b.hidden = true; return; }  // 数えてよいか分からなければ、送らない
       var q = {p: 'like/blood-notes/' + id, t: title, e: 'true', rnd: Math.random().toString(36).slice(2, 7)};
       try { localStorage.setItem(key, '1'); } catch (e) { b.hidden = true; return; }  // 控えられなければ、何度も送れてしまうので送らない
       var ok = false; try { ok = navigator.sendBeacon('https://uehaj.goatcounter.com/count?' + new URLSearchParams(q)); } catch (e) {}
